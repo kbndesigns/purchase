@@ -1,432 +1,1363 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport"
-    content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-  <meta name="theme-color" content="#3B82F6">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="KBN TaskApp">
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1H_eLljrOQ03gk1CXoB_odFrtjOdjTW26">
-  <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1H_eLljrOQ03gk1CXoB_odFrtjOdjTW26">
-  <link rel="shortcut icon" href="https://lh3.googleusercontent.com/d/1H_eLljrOQ03gk1CXoB_odFrtjOdjTW26">
-  <title>KBN TaskApp</title>
-
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://kbndesigns.com">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <!-- External Assets -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link
-    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800&display=swap"
-    rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
-  <!-- ── App Config: GAS_URL aur constants — sirf yahan change karo ── -->
-  <script src="appconfig.js"></script>
-  
-  <!-- Firebase client — live ver listener (Phase 2) -->
-  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-firestore-compat.js"></script>
-  
-  <!-- ── App Core: GAS bridge + date/string utilities ── -->
-  <script src="app.js"></script>
-  <!-- Early session check: prevents login screen flash when valid session exists -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProcureFlow — B2B Purchase Flow & Receiving</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script>
-    (function () {
-      try {
-        var raw = localStorage.getItem('kbndesigns_session_v1');
-        if (raw) {
-          var s = JSON.parse(raw);
-          var validName = s && s.user && s.user.name && s.user.name !== 'User' && s.user.name !== 'Staff' && s.user.name.trim() !== '';
-          if (s && s.user && s.token && s.user.emp_code && validName && Date.now() < (s.exp || 0)) {
-            // Valid session found early — add pre-hidden class to sLogin
-            // This runs before DOMContentLoaded so we use document.write trick via style
-            // Instead, mark body with a class the CSS can pick up
-            document.documentElement.classList.add('has-session');
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              900: '#0f294a',
+            }
           }
         }
-      } catch (e) { }
-    })();
+      }
+    };
   </script>
+  <style>
+    /* Custom subtle polish & print support */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f4f6f9;
+      color: #0f172a;
+    }
 
-  <link rel="stylesheet" href="app.css?v=33">
+    @keyframes pulseRoute {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2.5px); }
+    }
+
+    .truck-float {
+      animation: pulseRoute 2.2s ease-in-out infinite;
+    }
+
+    .tab-btn-active {
+      color: #1d4ed8;
+      border-bottom-color: #1d4ed8;
+      background-color: #eff6ff;
+    }
+
+    /* Custom scrollbar for drawers/tables */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
 </head>
+<body class="min-h-screen flex flex-col antialiased">
 
-<body>
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-[#0f294a] text-white shadow-md no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="w-9 h-9 rounded-lg bg-blue-500/20 border border-blue-400/40 flex items-center justify-center">
+          <svg class="w-5 h-5 text-blue-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-lg tracking-tight">ProcureFlow</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+              B2B Flow
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-300 hidden md:block">Quotation → PO → Follow-up → Dispatch → GRN</p>
+        </div>
+      </div>
 
-  <!-- ═══════════════════════════════════════════════════════════
-     LOGIN SCREEN
-═══════════════════════════════════════════════════════════ -->
-  <div class="scr on" id="sLogin">
-    <div class="login-grid"></div>
+      <!-- Search Bar -->
+      <div class="hidden lg:flex flex-1 max-w-md mx-4">
+        <div class="relative w-full">
+          <input
+            id="globalSearchInput"
+            type="text"
+            placeholder="Search PO, Quotation, Item, Salesperson..."
+            class="w-full bg-white/10 text-white placeholder-slate-300 text-sm rounded-lg pl-9 pr-3 py-1.5 border border-white/15 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:bg-white/15 transition"
+          />
+          <svg class="w-4 h-4 text-slate-300 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+          </svg>
+        </div>
+      </div>
 
-    <!-- Mobile top brand (small screens only — CSS handles hide/show) -->
-    <div class="l-mob-brand">
-      <div class="l-mob-logo">
-        <img src="https://lh3.googleusercontent.com/d/1H_eLljrOQ03gk1CXoB_odFrtjOdjTW26" alt="KBN Designs"
-          onerror="this.parentElement.innerHTML='<span class=\'l-mob-txt\'>KBN Designs</span>'">
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <button
+          id="openDrawerBtn"
+          type="button"
+          class="relative p-2.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 transition"
+          aria-label="Open Salesperson Notifications"
+          title="Salesperson Notifications Log"
+        >
+          <svg class="w-5 h-5 text-slate-100" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+          </svg>
+          <span id="notifBadge" class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-400 text-slate-950 text-[11px] font-bold flex items-center justify-center">
+            2
+          </span>
+        </button>
+
+        <button
+          id="resetDemoBtn"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/20 border border-white/15 text-slate-100 transition"
+          title="Reset demo data to initial state"
+        >
+          Reset Demo
+        </button>
+
+        <div class="flex items-center gap-2 pl-2 border-l border-white/15">
+          <div class="w-8 h-8 rounded-full bg-blue-500 text-white font-semibold text-xs flex items-center justify-center">
+            AV
+          </div>
+          <div class="hidden sm:block text-left leading-tight">
+            <div class="text-xs font-semibold">Amit Verma</div>
+            <div class="text-[10px] text-slate-300">Procurement Lead</div>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="lbox">
-      <div class="l-logo-wrap" id="lDeskLogo">
-        <img src="https://lh3.googleusercontent.com/d/1H_eLljrOQ03gk1CXoB_odFrtjOdjTW26" alt="KBN Designs"
-          onerror="this.style.display='none';document.getElementById('lgFallback').style.display='flex'">
-        <div class="l-logo-fallback" id="lgFallback" style="display:none">JL</div>
-      </div>
+    <!-- Tab Bar -->
+    <nav class="bg-white text-slate-700 border-b border-slate-200" aria-label="Purchase flow tabs">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1 sm:gap-2 overflow-x-auto">
+        <button data-tab="quotations" class="tab-btn tab-btn-active flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-transparent whitespace-nowrap transition rounded-t-lg">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          1. Quotations &amp; Approval
+        </button>
 
-      <div class="l-title">Welcome back</div>
-      <div class="l-sub">Sign in to continue</div>
+        <button data-tab="followup" class="tab-btn flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-transparent whitespace-nowrap transition rounded-t-lg hover:text-blue-700 hover:bg-slate-50">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+          2. Item Follow-up
+        </button>
 
-      <div class="l-field">
-        <label>Email</label>
-        <input type="email" id="femail" placeholder="you@kbndesigns.com" autocomplete="email"
-          onkeydown="if(event.key==='Enter')document.getElementById('fpass').focus()">
-        <span class="l-ico"><i class="fas fa-envelope"></i></span>
-      </div>
+        <button data-tab="dispatch" class="tab-btn flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-transparent whitespace-nowrap transition rounded-t-lg hover:text-blue-700 hover:bg-slate-50">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 17h8M8 17a2 2 0 11-4 0 2 2 0 014 0zm8 0a2 2 0 104 0 2 2 0 00-4 0zM3 9h13l3 4v4h-3M3 9V6a1 1 0 011-1h10a1 1 0 011 1v3" />
+          </svg>
+          3. Dispatch Details
+        </button>
 
-      <div class="l-field">
-        <label>Password</label>
-        <input type="password" id="fpass" placeholder="••••••••" autocomplete="current-password"
-          onkeydown="if(event.key==='Enter')_doLogin()">
-        <span class="l-ico"><i class="fas fa-lock"></i></span>
-        <button type="button" class="l-eye" id="eyeToggle"
-          onclick="(function(){var i=document.getElementById('fpass'),e=document.getElementById('eyeToggle').querySelector('i');i.type=i.type==='password'?'text':'password';e.className=i.type==='password'?'fas fa-eye':'fas fa-eye-slash';})()"
-          aria-label="Toggle password visibility">
-          <i class="fas fa-eye"></i>
+        <button data-tab="receiving" class="tab-btn flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-transparent whitespace-nowrap transition rounded-t-lg hover:text-blue-700 hover:bg-slate-50">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          4. Received Items &amp; Upload
         </button>
       </div>
+    </nav>
+  </header>
 
-      <button class="l-btn" id="btnLogin" onclick="_doLogin()">
-        Sign In
-      </button>
-      <div class="l-err" id="loginErr"></div>
-      <div class="l-footer">© KBN Designs</div>
-    </div>
-  </div>
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-  <!-- ═══════════════════════════════════════════════════════════
-     APP SCREEN
-═══════════════════════════════════════════════════════════ -->
-  <!-- Sidebar overlay (mobile tap-to-close) -->
-  <div class="sb-overlay" id="sbOverlay" onclick="_sbClose()"></div>
-
-  <!-- ── SPLASH LOADER — shown during getAllData, hidden once data arrives ── -->
-  <div id="fkSplash" style="display:none;position:fixed;inset:0;z-index:9999;
-    background:linear-gradient(150deg,#111111 0%,#2A2A2A 55%,#3D3D3D 100%);
-    flex-direction:column;align-items:center;justify-content:center;gap:0">
-    <div
-      style="animation:splashPop .5s cubic-bezier(.34,1.56,.64,1) both;display:flex;flex-direction:column;align-items:center;gap:20px">
-      <div style="position:relative;width:92px;height:92px">
-        <div style="position:absolute;inset:0;border-radius:50%;background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.15)">
+    <!-- ========================================================= -->
+    <!-- TAB 1: QUOTATIONS & APPROVAL                              -->
+    <!-- ========================================================= -->
+    <section id="tab-quotations" class="tab-panel space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900">Quotations Approval &amp; Order Placement</h1>
+          <p class="text-sm text-slate-500">Get order after quotation approval → Order all items &amp; notify salesperson</p>
         </div>
-        <div
-          style="position:absolute;inset:-5px;border-radius:50%;border:3.5px solid transparent;border-top-color:#111111;border-right-color:#B76E79;animation:fkLogoSpin .9s linear infinite">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="poStatusPill" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            Approved — Ready to Order
+          </span>
+          <button
+            id="topOrderAllBtn"
+            type="button"
+            class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+            Order All Items (Create PO)
+          </button>
         </div>
-        <img src="https://lh3.googleusercontent.com/d/1H_eLljrOQ03gk1CXoB_odFrtjOdjTW26" alt="KBN Designs"
-          style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:14px;border-radius:50%"
-          onerror="this.style.display='none'">
       </div>
-      <div style="color:#fff;font-size:22px;font-weight:900;letter-spacing:-.4px;text-align:center;
-        text-shadow:0 2px 12px rgba(0,0,0,.2)">KBN TaskApp</div>
-      <div id="fkSplashMsg" style="color:rgba(255,255,255,.8);font-size:13.5px;font-weight:600;
-        text-align:center;letter-spacing:.2px;margin-top:4px">Loading your workspace…</div>
-      <div style="display:flex;gap:6px;margin-top:12px">
-        <div class="fk-dot" style="animation-delay:0s"></div>
-        <div class="fk-dot" style="animation-delay:.2s"></div>
-        <div class="fk-dot" style="animation-delay:.4s"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Left 2 Cols: Approved Quotation + Table -->
+        <div class="lg:col-span-2 space-y-6">
+          <!-- Approved Quotation Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2.5">
+                  <span class="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md">Quotation #QT-2026-8842</span>
+                  <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md">Approved by Manager</span>
+                </div>
+                <h2 class="text-lg font-bold text-slate-900 mt-2.5">Apex Industries — Industrial Supply</h2>
+                <p class="text-sm text-slate-500 mt-0.5">Valid through Dec 31, 2026 • Payment Terms: Net 30 • Linked PO: <strong id="linkedPoLabel" class="text-slate-800">Pending</strong></p>
+              </div>
+              <div class="text-right">
+                <div class="text-xs text-slate-500">Approved Quote Total</div>
+                <div id="quoteGrandTotalTop" class="text-2xl font-extrabold text-slate-900">$14,962.50</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Detailed Order Table -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+              <h3 class="font-bold text-slate-900">Detailed Order Items to Order</h3>
+              <span class="text-xs text-slate-500">Select items or order all at once</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                    <th class="py-3 px-4 w-10">
+                      <input id="selectAllQuoteItems" type="checkbox" checked class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+                    </th>
+                    <th class="py-3 px-4">Item</th>
+                    <th class="py-3 px-4">Qty</th>
+                    <th class="py-3 px-4">Unit Price</th>
+                    <th class="py-3 px-4 text-right">Total</th>
+                  </tr>
+                </thead>
+                <tbody id="quotationItemsBody" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+
+            <!-- Totals & Actions -->
+            <div class="p-5 bg-slate-50/70 border-t border-slate-200 flex flex-col md:flex-row md:items-end justify-between gap-6">
+              <div class="flex flex-wrap gap-2.5">
+                <button
+                  id="convertPoBtn"
+                  type="button"
+                  class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition"
+                >
+                  Convert to Purchase Order
+                </button>
+                <button
+                  id="orderAllItemsBtn"
+                  type="button"
+                  class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition"
+                >
+                  Order All Items
+                </button>
+                <button
+                  id="notifySalesBtn"
+                  type="button"
+                  class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-sm font-semibold transition"
+                >
+                  Notify Sales Team
+                </button>
+              </div>
+
+              <div class="w-full md:w-72 space-y-1.5 text-sm">
+                <div class="flex justify-between text-slate-600">
+                  <span>Subtotal</span>
+                  <span id="quoteSubtotal" class="font-medium text-slate-900">$14,250.00</span>
+                </div>
+                <div class="flex justify-between text-slate-600">
+                  <span>Tax &amp; Fees (5%)</span>
+                  <span id="quoteTax" class="font-medium text-slate-900">$712.50</span>
+                </div>
+                <div class="flex justify-between text-base font-bold text-slate-900 pt-2 border-t border-slate-200">
+                  <span>Grand Total</span>
+                  <span id="quoteGrandTotal">$14,962.50</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Col: Salesperson Notification Preview -->
+        <div class="space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-slate-900">Salesperson Notification Preview</h3>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700">Auto-Alert</span>
+            </div>
+
+            <div class="rounded-xl bg-blue-50/80 border border-blue-200 p-4 space-y-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
+                  RK
+                </div>
+                <div>
+                  <div class="text-sm font-bold text-slate-900">Rajesh Kumar</div>
+                  <div class="text-xs text-slate-600">Assigned Salesperson • Apex Industries</div>
+                </div>
+              </div>
+              <p class="text-xs text-slate-700 leading-relaxed pt-1">
+                Will be notified instantly via <strong>Slack, Email &amp; WhatsApp</strong> when PO is generated, items are followed up, dispatched, or received.
+              </p>
+            </div>
+
+            <div class="space-y-2 text-xs">
+              <label class="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50">
+                <span class="font-medium text-slate-700">Slack Channel Alert (#sales-orders)</span>
+                <input id="channelSlack" type="checkbox" checked class="rounded text-blue-600" />
+              </label>
+              <label class="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50">
+                <span class="font-medium text-slate-700">Email Confirmation + PO PDF</span>
+                <input id="channelEmail" type="checkbox" checked class="rounded text-blue-600" />
+              </label>
+              <label class="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50">
+                <span class="font-medium text-slate-700">WhatsApp Delivery &amp; Photo Alert</span>
+                <input id="channelWhatsapp" type="checkbox" checked class="rounded text-blue-600" />
+              </label>
+            </div>
+
+            <div id="quoteActionBanner" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs text-emerald-900 font-medium"></div>
+          </div>
+        </div>
       </div>
-    </div>
-    <div style="position:absolute;bottom:40px;color:rgba(255,255,255,.45);font-size:11px">
-      © 2026 KBN Designs &nbsp;·&nbsp; All rights reserved
-    </div>
-  </div>
+    </section>
 
-  <div class="scr" id="sApp">
-    <!-- Pull-to-refresh indicator (mobile) -->
-    <div id="fkPtr"></div>
-    <!-- Global GAS call loading bar + chip so user always sees activity -->
-    <div id="fkLb"
-      style="position:fixed;top:0;left:0;right:0;height:3px;z-index:9999;background:linear-gradient(90deg,var(--P),var(--Pd),var(--T),var(--G),var(--Pd),var(--P));background-size:300% 100%;animation:loadBarSweep 1.4s linear infinite;opacity:0;transition:opacity .2s;pointer-events:none">
-    </div>
-    <div id="fkBusyChip"
-      style="position:fixed;top:12px;left:50%;transform:translateX(-50%) translateY(-120%);z-index:10000;background:#111827;color:#fff;padding:8px 16px;border-radius:999px;font-size:12px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;align-items:center;gap:8px;opacity:0;transition:transform .22s ease,opacity .22s ease;pointer-events:none">
-      <i class="fas fa-spinner fa-spin"></i><span>Processing…</span>
-    </div>
+    <!-- ========================================================= -->
+    <!-- TAB 2: ITEM FOLLOW-UP & STATUS TRACKING                   -->
+    <!-- ========================================================= -->
+    <section id="tab-followup" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900">Item Follow-up &amp; Status Tracking</h1>
+          <p class="text-sm text-slate-500">Follow-up of all items, vendor reminders, and salesperson alerts</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="advanceStageBtn" type="button" class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">
+            Advance Follow-up Stage
+          </button>
+          <button id="batchReminderBtn" type="button" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+            Send Batch Reminder to Vendor
+          </button>
+          <button id="exportTrackingBtn" type="button" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
+            Export Tracking CSV
+          </button>
+        </div>
+      </div>
 
-    <!-- Mobile sidebar overlay -->
-    <div class="mob-ov" id="mobOv" onclick="_closeSb()"></div>
+      <!-- Progress Stepper -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <div id="progressStepper" class="grid grid-cols-2 sm:grid-cols-5 gap-3"></div>
+      </div>
 
-    <!-- ────────── SIDEBAR ────────── -->
-    <aside class="sb" id="sb">
-      <div class="sb-hd">
-        <div class="sb-brand">
-          <img src="https://lh3.googleusercontent.com/d/1H_eLljrOQ03gk1CXoB_odFrtjOdjTW26" alt="KBN Designs"
-            onerror="this.style.display='none'">
+      <!-- Filters -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <input id="followupSearch" type="text" placeholder="Search item, PO, vendor..." class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <select id="followupStatusFilter" class="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="ALL">Status: All</option>
+          <option value="Order Confirmed">Order Confirmed</option>
+          <option value="In Production">In Production</option>
+          <option value="Dispatched">Dispatched</option>
+          <option value="In Transit">In Transit</option>
+          <option value="Delivered">Delivered</option>
+        </select>
+        <select id="followupVendorFilter" class="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="ALL">Vendor: All</option>
+          <option value="Apex Manufacturing">Apex Manufacturing</option>
+          <option value="Delta Seals">Delta Seals</option>
+        </select>
+        <select id="followupSalesFilter" class="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="ALL">Salesperson: All</option>
+          <option value="Rajesh Kumar">Rajesh Kumar</option>
+          <option value="Neha Sharma">Neha Sharma</option>
+        </select>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Items Table -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                  <th class="py-3 px-4">Item &amp; PO</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4">Salesperson Notified</th>
+                  <th class="py-3 px-4">Est. Delivery</th>
+                  <th class="py-3 px-4 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="followupTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Salesperson Activities & Notifications Log -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-slate-900">Salesperson Activities &amp; Alerts</h3>
+            <span class="text-xs text-slate-500">Live Log</span>
+          </div>
+          <div id="followupLogList" class="space-y-3 max-h-[420px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: DISPATCH DETAILS & LOGISTICS TRACKING              -->
+    <!-- ========================================================= -->
+    <section id="tab-dispatch" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900">Dispatch &amp; Logistics Tracking (Dispatch #DS-2026-4421)</h1>
+          <p class="text-sm text-slate-500">Connected to Order #PO-9941 • Live route, waybill docs &amp; salesperson alerts</p>
+        </div>
+        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+          <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
+          <span id="dispatchStatusText">In Transit (On the Way)</span>
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 print-card">
+        <!-- Carrier & Docs -->
+        <div class="lg:col-span-4 bg-slate-900 text-slate-100 rounded-2xl p-5 space-y-5 shadow-sm">
           <div>
-            <div class="sb-brand-txt">KBN Designs</div>
-            <div class="sb-brand-ver" style="display:none !important"></div>
+            <div class="text-xs uppercase tracking-wider text-amber-400 font-semibold">Dispatch Status</div>
+            <div id="dispatchCardStatus" class="text-lg font-bold mt-1">In Transit (On the Way)</div>
+            <div class="mt-3 flex items-center justify-between text-[11px] text-slate-400">
+              <span class="text-emerald-400 font-semibold">● Dispatched</span>
+              <span class="text-amber-400 font-semibold">● En Route</span>
+              <span>○ Out</span>
+              <span>○ Delivered</span>
+            </div>
+          </div>
+
+          <div class="border-t border-slate-800 pt-4 space-y-2 text-sm">
+            <div class="flex justify-between gap-2"><span class="text-slate-400">Carrier</span><span class="font-semibold text-right">VRL Logistics / BlueDart</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-400">Vehicle No</span><span class="font-mono font-semibold">MH-12-QW-7842</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-400">Driver</span><span class="font-semibold text-right">Suresh Yadav (+91 98765 43210)</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-400">Dispatch Date</span><span class="font-medium">18 Dec 2026, 09:30 AM</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-400">Expected ETA</span><span id="dispatchEtaValue" class="font-semibold text-amber-300">20 Dec 2026, Evening</span></div>
+          </div>
+
+          <div class="border-t border-slate-800 pt-4 space-y-2">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Attached Documents</div>
+            <button data-doc="Waybill_WB99214.pdf" class="doc-download-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium transition">
+              <span>📄 Waybill_WB99214.pdf</span>
+              <span class="text-blue-300">Download</span>
+            </button>
+            <button data-doc="Packing_Slip_Apex.pdf" class="doc-download-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium transition">
+              <span>📄 Packing_Slip_Apex.pdf</span>
+              <span class="text-blue-300">Download</span>
+            </button>
+            <button data-doc="Gate_Pass_GP-883.pdf" class="doc-download-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium transition">
+              <span>📄 Gate_Pass_GP-883.pdf</span>
+              <span class="text-blue-300">Download</span>
+            </button>
           </div>
         </div>
-        <div class="sb-prof" onclick="_loadV('profile')">
-          <div class="sb-ava" id="sbAva">
-            <span id="sbAvaInitials">?</span>
-            <div class="online-dot"></div>
+
+        <!-- Interactive SVG Route Map + Timeline -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-slate-900">Live Route / Dispatch Progress Map</h3>
+            <span id="gpsProgressLabel" class="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">58% Complete</span>
           </div>
-          <div class="sb-prof-info">
-            <div class="sb-name" id="sbName">KBN Staff</div>
-            <div class="sb-role" id="sbRole">Staff</div>
+
+          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+            <svg viewBox="0 0 520 250" class="w-full h-auto block" role="img" aria-label="Route map from Pune Hub to Delhi NCR Warehouse">
+              <defs>
+                <pattern id="gridPattern" width="24" height="24" patternUnits="userSpaceOnUse">
+                  <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e2e8f0" stroke-width="1" />
+                </pattern>
+              </defs>
+              <rect width="520" height="250" fill="url(#gridPattern)" />
+
+              <!-- Highway curves -->
+              <path d="M 70 205 Q 190 165 260 128 T 445 55" fill="none" stroke="#cbd5e1" stroke-width="10" stroke-linecap="round" />
+              <path id="routeCompletedPath" d="M 70 205 Q 190 165 260 128 T 445 55" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-dasharray="520" stroke-dashoffset="218" />
+
+              <!-- Origin Node -->
+              <g transform="translate(70, 205)">
+                <circle r="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5" />
+                <text y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Vendor Warehouse</text>
+                <text y="41" text-anchor="middle" font-size="10" fill="#64748b">(Pune Hub)</text>
+              </g>
+
+              <!-- Destination Node -->
+              <g transform="translate(445, 55)">
+                <circle r="14" fill="#fef3c7" stroke="#d97706" stroke-width="2.5" />
+                <text y="-22" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Destination Warehouse</text>
+                <text y="-9" text-anchor="middle" font-size="10" fill="#64748b">(Delhi NCR Bay 4)</text>
+              </g>
+
+              <!-- Truck Marker -->
+              <g id="truckMarker" transform="translate(278, 120)" class="truck-float">
+                <rect x="-18" y="-12" width="36" height="22" rx="6" fill="#f59e0b" stroke="#fff" stroke-width="2" />
+                <text y="3" text-anchor="middle" font-size="12">🚚</text>
+              </g>
+            </svg>
           </div>
-          <i class="fas fa-chevron-right" style="font-size:10px;color:#475569;margin-left:auto;flex-shrink:0"></i>
+
+          <div class="space-y-2.5 text-xs text-slate-600 border-t border-slate-100 pt-3">
+            <div class="flex items-start gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600 mt-1 shrink-0"></span>
+              <span><strong>18 Dec, 14:15</strong> — Departed transit hub, Jhansi highway</span>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500 mt-1 shrink-0"></span>
+              <span><strong>18 Dec, 09:30</strong> — Dispatched from Apex Pune plant, Gate pass generated</span>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-400 mt-1 shrink-0"></span>
+              <span><strong>17 Dec, 18:00</strong> — Packed and loaded into vehicle MH-12-QW-7842</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dispatched Summary & Actions -->
+        <div class="lg:col-span-3 space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+            <h3 class="font-bold text-slate-900 text-sm">Items Dispatched Summary</h3>
+            <div class="space-y-2 text-xs">
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="font-bold text-slate-900">500× Steel Ball Bearings</div>
+                <div class="text-slate-500">Batch B-11</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="font-bold text-slate-900">20× Hydraulic Actuators</div>
+                <div class="text-slate-500">Batch A-04</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="font-bold text-slate-900">160× Seal Kits</div>
+                <div class="text-slate-500">Batch S-02</div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900">
+              <strong>Salesperson Rajesh Kumar</strong> notified via app &amp; SMS.
+            </div>
+
+            <div class="space-y-2 pt-1">
+              <button id="trackGpsBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs transition">
+                📍 Track Live GPS (Ping)
+              </button>
+              <button id="updateEtaBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition">
+                ↻ Update ETA &amp; Notify Sales
+              </button>
+              <button id="printWaybillBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-semibold text-xs transition">
+                🖨 Print Waybill
+              </button>
+            </div>
+          </div>
         </div>
       </div>
+    </section>
 
-      <nav class="sb-nav" id="sbNav">
-
-        <!-- Main -->
-        <div class="nv-section">
-          <div class="nv-section-label">Main</div>
-          <div class="nv on" id="nv-dash" onclick="_loadV('dash')">
-            <i class="fas fa-chart-pie"></i> Dashboard
-            <span class="nv-tag">Home</span>
-          </div>
-          <div class="nv" id="nv-ann" onclick="_loadV('ann')">
-            <i class="fas fa-bullhorn"></i> Announcements
-            <span class="nv-badge" id="annBadge" style="display:none">0</span>
-          </div>
+    <!-- ========================================================= -->
+    <!-- TAB 4: RECEIVED ITEMS & PHOTO UPLOAD (GRN)                -->
+    <!-- ========================================================= -->
+    <section id="tab-receiving" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900">Goods Receipt &amp; Verification (GRN-2026-0941)</h1>
+          <p class="text-sm text-slate-500">Verify received quantities, upload delivery photo/challan, and notify salesperson</p>
         </div>
-
-        <!-- My Work -->
-        <div class="nv-section">
-          <div class="nv-section-label">My Work</div>
-          <div class="nv" id="nv-check" onclick="_loadV('check')">
-            <i class="fas fa-list-check"></i> Checklist
-          </div>
-          <div class="nv" id="nv-deleg" onclick="_loadV('deleg')">
-            <i class="fas fa-people-arrows"></i> Delegation
-          </div>
-          <div class="nv" id="nv-attend" onclick="_loadV('attend')">
-            <i class="fas fa-calendar-check"></i> Attendance
-          </div>
-        </div>
-
-        <!-- Manager section — hidden for staff -->
-        <div class="nv-section" id="mgrNav" style="display:none">
-          <div class="nv-section-label">Manager</div>
-          <div class="nv" id="nv-em" onclick="_loadV('em')">
-            <i class="fas fa-table-cells-large"></i> EM Dashboard
-          </div>
-          <div class="nv" id="nv-empdir" onclick="_loadV('empdir')">
-            <i class="fas fa-address-book"></i> Employee Directory
-          </div>
-          <div class="nv" id="nv-clana" onclick="_loadV('clana')">
-            <i class="fas fa-list-check"></i> Checklist Analytics
-          </div>
-          <div class="nv" id="nv-delana" onclick="_loadV('delana')">
-            <i class="fas fa-diagram-project"></i> Delegation Analytics
-          </div>
-          <div class="nv" id="nv-attana" onclick="_loadV('attana')">
-            <i class="fas fa-user-clock"></i> Attendance Analytics
-          </div>
-          <div class="nv" id="nv-payroll" onclick="_loadV('payroll')">
-            <i class="fas fa-file-invoice-dollar"></i> Salary Sheet
-          </div>
-        </div>
-
-        <hr class="nv-sep">
-
-        <div class="nv" id="nv-profile" onclick="_loadV('profile')">
-          <i class="fas fa-circle-user"></i> My Profile
-        </div>
-        <div class="nv" onclick="_setCacheToggle(!_cacheOk)" title="Toggle data cache" style="font-size:11px">
-          <i class="fas fa-database"></i>
-          <span id="cacheLbl">Cache: <span id="cacheState">auto</span></span>
-        </div>
-        <div class="nv nv-danger" onclick="_soShow()">
-          <i class="fas fa-right-from-bracket"></i> Sign Out
-        </div>
-      </nav>
-
-      <div class="sb-ft">
-        <div class="sb-ft-txt">KBN TaskApp</div>
-        <div class="sb-ft-copy">&copy; 2026 KBN Designs. All rights reserved.</div>
+        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+          Connected to PO: #PO-9941 (Apex Industries)
+        </span>
       </div>
-    </aside>
 
-    <!-- ────────── MAIN CONTENT ────────── -->
-    <div class="main" id="mainArea">
-      <!-- Top Bar -->
-      <header class="topbar">
-        <div class="tb-left">
-          <button class="ico-btn ham" id="hamBtn" onclick="_mobToggleSb()" title="Menu">
-            <i class="fas fa-bars"></i>
-          </button>
-          <button type="button" class="ico-btn sb-toggle" id="sbToggle" onclick="_toggleSbCollapse()"
-            title="Collapse sidebar">
-            <i class="fas fa-angles-left" id="sbToggleIco"></i>
-          </button>
-          <div class="tb-title-wrap">
-            <div class="tb-title" id="tbTitle">Dashboard</div>
-            <div class="tb-breadcrumb" id="tbDate"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Checklist -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-bold text-slate-900">Items Checklist &amp; Quantity Verification</h2>
+            <button id="markAllReceivedBtn" type="button" class="text-xs font-semibold text-blue-600 hover:text-blue-700">
+              Match All Ordered Qty
+            </button>
+          </div>
+
+          <div id="receivingChecklist" class="space-y-3"></div>
+
+          <div id="receivingSummaryBar" class="rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs font-medium text-emerald-900"></div>
+        </div>
+
+        <!-- Photo Upload & GRN Submission -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <h2 class="font-bold text-slate-900">Upload Receiving Photo &amp; Delivery Proof</h2>
+
+          <div
+            id="dropZone"
+            class="border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-2xl p-6 text-center bg-slate-50/70 transition cursor-pointer"
+          >
+            <input id="receivingPhotoInput" type="file" accept="image/*,.pdf" class="hidden" />
+            <svg class="w-10 h-10 text-slate-400 mx-auto mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <p class="text-sm font-medium text-slate-700">
+              Drag and drop delivery photo or challan here, or <span class="text-blue-600 underline">Browse Files</span>
+            </p>
+            <p class="text-xs text-slate-400 mt-1">Supports JPG, PNG, PDF up to 10MB</p>
+          </div>
+
+          <!-- Uploaded File Preview Card -->
+          <div id="photoPreviewCard" class="rounded-xl border border-slate-200 p-3 flex items-center gap-3 bg-slate-50">
+            <img
+              id="photoPreviewImg"
+              src="https://placehold.co/120x84/e2e8f0/334155?text=GRN+Photo"
+              onerror="this.src='https://placehold.co/120x84/e2e8f0/334155?text=Photo';"
+              alt="Receiving photo preview"
+              class="w-20 h-14 object-cover rounded-lg border border-slate-300 shrink-0"
+            />
+            <div class="min-w-0 flex-1">
+              <div id="photoFileName" class="text-sm font-semibold text-slate-900 truncate">receiving_pallet_apex_PO9941.jpg</div>
+              <div id="photoFileMeta" class="text-xs text-emerald-700 font-medium">✓ Uploaded • Geotag: Delhi NCR Bay 4</div>
+            </div>
+            <button id="clearPhotoBtn" type="button" class="text-xs text-slate-400 hover:text-rose-600 px-2 py-1" title="Remove file">✕</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Challan / Invoice Number</label>
+              <input id="challanInput" type="text" value="DC-883492" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Receiver Name</label>
+              <input id="receiverInput" type="text" value="Amit Verma (Warehouse Head)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Condition Notes</label>
+            <input id="notesInput" type="text" value="All items inspected, intact packaging" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+
+          <div class="rounded-xl bg-blue-50 border border-blue-200 px-3.5 py-2.5 text-xs text-blue-900 flex items-center gap-2">
+            <span>🔔</span>
+            <span>Salesperson <strong>Rajesh Kumar</strong> will be notified immediately upon saving GRN.</span>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+            <button id="downloadGrnBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-sm font-semibold transition">
+              Download GRN Summary
+            </button>
+            <button id="saveGrnBtn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
+              Save &amp; Submit Receipt (Generate GRN)
+            </button>
           </div>
         </div>
-        <div class="tb-right">
-          <!-- Quick search trigger -->
-          <div class="tb-search" onclick="_openGS()" role="button" title="Quick search (⌘K)">
-            <i class="fas fa-search"></i>
-            <span>Search anything...</span>
-            <kbd>⌘K</kbd>
-          </div>
-          <div class="tb-divider"></div>
-          <!-- Notification bell -->
-          <button class="ico-btn" id="ntfBtn" onclick="_toggleNtf()" title="Notifications">
-            <i class="fas fa-bell"></i>
-            <span class="ntf-dot" id="ntfDot" style="display:none"></span>
-          </button>
-          <!-- Dark mode toggle -->
-          <button class="ico-btn" onclick="_toggleDark()" title="Toggle dark mode">
-            <i class="fas fa-moon" id="darkIco"></i>
-          </button>
-          <!-- Refresh current view -->
-          <button class="ico-btn" onclick="_refresh()" title="Refresh page">
-            <i class="fas fa-rotate-right"></i>
-          </button>
-          <!-- Manager: clear GAS cache + force Firebase snapshot -->
-          <button class="ico-btn" id="tbCacheBtn" onclick="_forcePortalCacheClear()"
-            title="Clear server cache & push latest sheet data to Firebase"
-            style="display:none">
-            <i class="fas fa-cloud-arrow-down" id="tbCacheIco"></i>
-          </button>
-        </div>
-      </header>
+      </div>
+    </section>
+  </main>
 
-      <!-- Content pane -->
-      <div id="content"></div>
+  <!-- Notification Drawer -->
+  <aside id="notifDrawer" class="fixed inset-0 z-50 hidden no-print" aria-modal="true" role="dialog">
+    <div id="notifBackdrop" class="fixed inset-0 bg-slate-950/50 backdrop-blur-[1px]"></div>
+    <div class="fixed right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl flex flex-col">
+      <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-slate-900">Salesperson Notifications Log</h3>
+          <p class="text-xs text-slate-500">Alerts triggered across PO, Follow-up, Dispatch &amp; GRN</p>
+        </div>
+        <button id="closeDrawerBtn" type="button" class="p-2 rounded-lg hover:bg-slate-100 text-slate-600">✕</button>
+      </div>
+      <div id="drawerLogList" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+      <div class="p-4 border-t border-slate-200 flex justify-between items-center bg-slate-50">
+        <button id="clearLogsBtn" type="button" class="text-xs font-semibold text-rose-600 hover:underline">Clear History</button>
+        <button id="closeDrawerBtn2" type="button" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold">Done</button>
+      </div>
     </div>
-  </div><!-- #sApp -->
+  </aside>
 
-  <!-- ═══════════════════════════════════════════════════════════
-     OVERLAYS & GLOBAL DIALOGS
-═══════════════════════════════════════════════════════════ -->
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2.5 max-w-sm w-full pointer-events-none no-print"></div>
 
-  <!-- Sign-out confirmation -->
-  <div class="so-ov" id="soOv" onclick="if(event.target===this)_soHide()">
-    <div class="so-box">
-      <div
-        style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--bg);border-radius:14px;border:1px solid var(--bdr);margin-bottom:16px;text-align:left">
-        <div
-          style="width:40px;height:40px;border-radius:50%;background:var(--P);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0">
-          <i class="fas fa-user" style="font-size:15px"></i>
-        </div>
-        <div style="min-width:0">
-          <div id="soUserName" style="font-size:14px;font-weight:800;color:var(--tx)">—</div>
-          <div id="soUserDept" style="font-size:12px;color:var(--tx2);margin-top:2px">Staff</div>
-        </div>
-      </div>
-      <div style="font-size:32px;margin-bottom:8px;text-align:center">👋</div>
-      <h3 style="text-align:center">Sign Out?</h3>
-      <p style="text-align:center;font-size:13px;color:var(--tx3)">You'll be returned to the login screen.</p>
-      <div class="so-btns">
-        <button class="btn btn-outline" onclick="_soHide()"><i class="fas fa-times"></i> Cancel</button>
-        <button class="btn btn-red" onclick="_signOut()"><i class="fas fa-sign-out-alt"></i> Sign Out</button>
-      </div>
-    </div>
-  </div>
+  <script>
+    (function () {
+      'use strict';
 
-  <!-- Modal overlay + box -->
-  <div class="modal-ov" id="mOv" class="modal-ov" onclick="if(event.target===this)_closeModal()">
-    <div class="modal-box" id="modal" style="display:none">
-      <div class="modal-title" id="mTitle">Confirm</div>
-      <div class="modal-body" id="mBody"></div>
-      <div class="modal-foot" id="mFoot"></div>
-    </div>
-  </div>
+      const STORAGE_KEY = 'procureflow_state_v1';
 
-  <!-- Notification panel -->
-  <div class="ntf-panel" id="ntfPanel">
-    <div class="ntf-hd">
-      <div class="ntf-hd-title">
-        <i class="fas fa-bell" style="color:var(--O)"></i>
-        Notifications
-        <span class="ntf-count" id="ntfCnt" style="display:none">0</span>
-      </div>
-      <button class="btn btn-ghost btn-xs" onclick="_markAllRead()">Mark all read</button>
-    </div>
-    <div class="ntf-list" id="ntfList">
-      <div class="ntf-empty">
-        <i class="fas fa-bell-slash" style="font-size:22px;display:block;margin-bottom:10px;opacity:.4"></i>
-        No notifications yet
-      </div>
-    </div>
-    <div class="ntf-ft">
-      <button class="btn btn-ghost btn-xs" style="width:100%;color:var(--tx2)" onclick="_clearNtfs()">
-        <i class="fas fa-trash"></i> Clear all
-      </button>
-    </div>
-  </div>
+      const DEFAULT_STATE = {
+        activeTab: 'quotations',
+        poNumber: null,
+        quotationItems: [
+          { id: 'q1', name: 'Industrial Steel Ball Bearings (Grade A)', qty: 500, price: 12.50, selected: true },
+          { id: 'q2', name: 'Heavy Duty Hydraulic Actuators', qty: 20, price: 320.00, selected: true },
+          { id: 'q3', name: 'Reinforced Seal Kits (Type B)', qty: 160, price: 10.00, selected: true }
+        ],
+        stageIndex: 2, // 0: Confirmed, 1: Production, 2: Dispatched, 3: In Transit, 4: Delivered
+        followupItems: [
+          {
+            id: 'f1',
+            name: 'Industrial Steel Ball Bearings (500 Units)',
+            po: '#PO-9941',
+            vendor: 'Apex Manufacturing',
+            status: 'In Transit',
+            salesperson: 'Rajesh Kumar',
+            alertStatus: 'Alert Sent 10m ago',
+            eta: 'Dec 22, 2026'
+          },
+          {
+            id: 'f2',
+            name: 'Heavy Duty Hydraulic Actuators (20 Units)',
+            po: '#PO-9941',
+            vendor: 'Apex Manufacturing',
+            status: 'Dispatched',
+            salesperson: 'Rajesh Kumar',
+            alertStatus: 'Delivered Alert Pending',
+            eta: 'Dec 23, 2026'
+          },
+          {
+            id: 'f3',
+            name: 'Reinforced Seal Kits (160 Units)',
+            po: '#PO-9942',
+            vendor: 'Delta Seals',
+            status: 'In Production',
+            salesperson: 'Neha Sharma',
+            alertStatus: 'Notified',
+            eta: 'Dec 25, 2026'
+          }
+        ],
+        dispatch: {
+          status: 'In Transit (On the Way)',
+          eta: '20 Dec 2026, Evening',
+          gpsProgress: 58
+        },
+        receiving: [
+          { id: 'r1', name: 'Industrial Steel Ball Bearings', ordered: 500, received: 500, damaged: 0, checked: true },
+          { id: 'r2', name: 'Heavy Duty Hydraulic Actuators', ordered: 20, received: 20, damaged: 0, checked: true },
+          { id: 'r3', name: 'Reinforced Seal Kits', ordered: 160, received: 160, damaged: 0, checked: true }
+        ],
+        photoMeta: {
+          name: 'receiving_pallet_apex_PO9941.jpg',
+          meta: '✓ Uploaded • Geotag: Delhi NCR Bay 4',
+          dataUrl: 'https://placehold.co/120x84/e2e8f0/334155?text=GRN+Photo'
+        },
+        notifications: [
+          {
+            id: 'n1',
+            salesperson: 'Rajesh Kumar',
+            channel: 'Slack & Email',
+            message: 'PO #PO-9941 items dispatched from Pune warehouse.',
+            time: 'Today, 12:03 PM'
+          },
+          {
+            id: 'n2',
+            salesperson: 'Neha Sharma',
+            channel: 'WhatsApp',
+            message: 'Follow-up reminder sent for Reinforced Seal Kits (#PO-9942).',
+            time: 'Today, 12:06 PM'
+          }
+        ]
+      };
 
-  <!-- Global search overlay -->
-  <div class="gs-overlay" id="gsOv" onclick="if(event.target===this)_closeGS()">
-    <div class="gs-dialog">
-      <div class="gs-inp-wrap">
-        <i class="fas fa-search"></i>
-        <input class="gs-inp" id="gsInput" placeholder="Search employees, tasks, announcements..."
-          oninput="_gsSearch(this.value)" onkeydown="_gsKey(event)" autocomplete="off">
-        <button class="gs-esc" onclick="_closeGS()">ESC</button>
-      </div>
-      <div class="gs-results" id="gsResults">
-        <div class="gs-empty">
-          <i class="fas fa-search"></i>
-          Start typing to search...
-        </div>
-      </div>
-      <div class="gs-ft">
-        <div class="gs-hint"><kbd class="gs-kbd">↑↓</kbd> Navigate</div>
-        <div class="gs-hint"><kbd class="gs-kbd">↵</kbd> Select</div>
-        <div class="gs-hint"><kbd class="gs-kbd">ESC</kbd> Close</div>
-      </div>
-    </div>
-  </div>
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(DEFAULT_STATE);
+          return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+        } catch (err) {
+          console.error('Failed to load state:', err);
+          return structuredClone(DEFAULT_STATE);
+        }
+      }
 
-  <!-- Toast notification -->
-  <div id="toast"></div>
+      let state = loadState();
 
-  <!-- ═══════════════════════════════════════════════════════════
-     JAVASCRIPT ENGINE
-═══════════════════════════════════════════════════════════ -->
-  <script src="core.js?v=33"></script>
-  <!-- ── Mobile Bottom Navigation ── -->
-  <nav class="mob-nav" id="mobNav" aria-label="Mobile navigation" style="display:none">
-    <div class="mob-nav-inner">
-      <button class="mob-nav-item active" id="mbn-home" onclick="_mbNav('dash')" aria-label="Home">
-        <span class="mob-nav-pill"><i class="fas fa-house"></i></span>
-        <span>Home</span>
-      </button>
-      <button class="mob-nav-item" id="mbn-check" onclick="_mbNav('check')" aria-label="Tasks">
-        <span class="mob-nav-pill"><i class="fas fa-list-check"></i></span>
-        <span>Tasks</span>
-      </button>
-      <button class="mob-nav-item" id="mbn-attend" onclick="_mbNav('attend')" aria-label="Attend">
-        <span class="mob-nav-pill"><i class="fas fa-clock"></i></span>
-        <span>Attend</span>
-      </button>
-      <button class="mob-nav-item" id="mbn-deleg" onclick="_mbNav('deleg')" aria-label="Delegate">
-        <span class="mob-nav-pill"><i class="fas fa-people-arrows"></i></span>
-        <span>Delegate</span>
-      </button>
-      <button class="mob-nav-item" id="mbn-profile" onclick="_mbNav('profile')" aria-label="Profile">
-        <span class="mob-nav-pill"><i class="fas fa-circle-user"></i></span>
-        <span>Me</span>
-      </button>
-    </div>
-  </nav>
-  <div class="safe-bot"></div>
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn('Storage quota/error:', err);
+        }
+      }
+
+      function showToast(title, message, tone = 'success') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        const tones = {
+          success: 'border-emerald-500 bg-white text-slate-900',
+          info: 'border-blue-500 bg-white text-slate-900',
+          warn: 'border-amber-500 bg-white text-slate-900'
+        };
+        toast.className = `pointer-events-auto border-l-4 ${tones[tone] || tones.info} rounded-xl shadow-lg p-3.5 border border-slate-200 transition-all`;
+        toast.innerHTML = `
+          <div class="text-xs font-bold text-slate-900">${escapeHtml(title)}</div>
+          <div class="text-xs text-slate-600 mt-0.5">${escapeHtml(message)}</div>
+        `;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(6px)';
+          setTimeout(() => toast.remove(), 220);
+        }, 3200);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function notifySalesperson(salesperson, message, channel = 'Slack, Email & WhatsApp') {
+        const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        state.notifications.unshift({
+          id: 'n_' + Date.now(),
+          salesperson,
+          channel,
+          message,
+          time: `Today, ${now}`
+        });
+        saveState();
+        renderNotifications();
+      }
+
+      function formatCurrency(num) {
+        return '$' + Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      // ---------------- TAB NAVIGATION ----------------
+      function setActiveTab(tabName) {
+        state.activeTab = tabName;
+        saveState();
+
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const isMatch = btn.dataset.tab === tabName;
+          btn.classList.toggle('tab-btn-active', isMatch);
+        });
+
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          panel.classList.toggle('hidden', panel.id !== 'tab-' + tabName);
+        });
+      }
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+      });
+
+      // ---------------- TAB 1: QUOTATIONS ----------------
+      function renderQuotations() {
+        const tbody = document.getElementById('quotationItemsBody');
+        tbody.innerHTML = '';
+
+        let subtotal = 0;
+        let selectedCount = 0;
+
+        state.quotationItems.forEach((item) => {
+          const lineTotal = item.qty * item.price;
+          if (item.selected) {
+            subtotal += lineTotal;
+            selectedCount++;
+          }
+
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50/80';
+          tr.innerHTML = `
+            <td class="py-3 px-4">
+              <input type="checkbox" data-qid="${item.id}" class="quote-check rounded border-slate-300 text-blue-600" ${item.selected ? 'checked' : ''} />
+            </td>
+            <td class="py-3 px-4 font-medium text-slate-900">${escapeHtml(item.name)}</td>
+            <td class="py-3 px-4 text-slate-600">${item.qty} units</td>
+            <td class="py-3 px-4 text-slate-600">${formatCurrency(item.price)}</td>
+            <td class="py-3 px-4 text-right font-semibold text-slate-900">${formatCurrency(lineTotal)}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        const tax = subtotal * 0.05;
+        const grand = subtotal + tax;
+
+        document.getElementById('quoteSubtotal').textContent = formatCurrency(subtotal);
+        document.getElementById('quoteTax').textContent = formatCurrency(tax);
+        document.getElementById('quoteGrandTotal').textContent = formatCurrency(grand);
+        document.getElementById('quoteGrandTotalTop').textContent = formatCurrency(grand);
+        document.getElementById('selectAllQuoteItems').checked = selectedCount === state.quotationItems.length;
+
+        const poLabel = document.getElementById('linkedPoLabel');
+        const statusPill = document.getElementById('poStatusPill');
+        if (state.poNumber) {
+          poLabel.textContent = state.poNumber;
+          statusPill.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200';
+          statusPill.innerHTML = `<span class="w-2 h-2 rounded-full bg-blue-600"></span>PO Generated: ${escapeHtml(state.poNumber)}`;
+        } else {
+          poLabel.textContent = 'Pending';
+        }
+
+        tbody.querySelectorAll('.quote-check').forEach((chk) => {
+          chk.addEventListener('change', (e) => {
+            const target = state.quotationItems.find((i) => i.id === e.target.dataset.qid);
+            if (target) target.selected = e.target.checked;
+            saveState();
+            renderQuotations();
+          });
+        });
+      }
+
+      function createOrderFromQuotation(modeLabel) {
+        const selected = state.quotationItems.filter((i) => i.selected);
+        if (selected.length === 0) {
+          showToast('No items selected', 'Please select at least one item to generate a Purchase Order.', 'warn');
+          return;
+        }
+        state.poNumber = 'PO-' + Math.floor(10000 + Math.random() * 89999);
+        saveState();
+        renderQuotations();
+
+        const banner = document.getElementById('quoteActionBanner');
+        banner.classList.remove('hidden');
+        banner.textContent = `${modeLabel}: Generated ${state.poNumber} for ${selected.length} item(s). Salesperson Rajesh Kumar has been notified.`;
+
+        notifySalesperson(
+          'Rajesh Kumar',
+          `${modeLabel}: ${state.poNumber} created from Quotation #QT-2026-8842 (${selected.length} items).`
+        );
+        showToast('Purchase Order Created', `${state.poNumber} generated & Rajesh Kumar notified.`, 'success');
+      }
+
+      document.getElementById('selectAllQuoteItems').addEventListener('change', (e) => {
+        state.quotationItems.forEach((i) => (i.selected = e.target.checked));
+        saveState();
+        renderQuotations();
+      });
+
+      document.getElementById('topOrderAllBtn').addEventListener('click', () => createOrderFromQuotation('Order All Items'));
+      document.getElementById('orderAllItemsBtn').addEventListener('click', () => createOrderFromQuotation('Order All Items'));
+      document.getElementById('convertPoBtn').addEventListener('click', () => createOrderFromQuotation('Converted to PO'));
+      document.getElementById('notifySalesBtn').addEventListener('click', () => {
+        notifySalesperson('Rajesh Kumar', 'Manual alert: Quotation #QT-2026-8842 is approved and ready for fulfillment.');
+        showToast('Sales Team Notified', 'Rajesh Kumar received the quotation approval alert.', 'info');
+      });
+
+      // ---------------- TAB 2: FOLLOW-UP ----------------
+      const STAGES = ['Order Confirmed', 'In Production', 'Dispatched', 'In Transit', 'Delivered'];
+
+      function renderFollowup() {
+        const stepper = document.getElementById('progressStepper');
+        stepper.innerHTML = '';
+        STAGES.forEach((stage, idx) => {
+          const done = idx < state.stageIndex;
+          const active = idx === state.stageIndex;
+          const div = document.createElement('div');
+          div.className = `p-3 rounded-xl border text-center transition ${
+            done ? 'bg-emerald-50 border-emerald-200 text-emerald-800' :
+            active ? 'bg-blue-50 border-blue-300 text-blue-900 ring-2 ring-blue-100' :
+            'bg-slate-50 border-slate-200 text-slate-400'
+          }`;
+          div.innerHTML = `
+            <div class="text-xs font-bold">${done ? '✓ Done' : active ? '● In Progress' : '○ Pending'}</div>
+            <div class="text-xs font-semibold mt-0.5">${escapeHtml(stage)}</div>
+          `;
+          stepper.appendChild(div);
+        });
+
+        const search = (document.getElementById('followupSearch').value || document.getElementById('globalSearchInput').value || '').toLowerCase().trim();
+        const statusFilter = document.getElementById('followupStatusFilter').value;
+        const vendorFilter = document.getElementById('followupVendorFilter').value;
+        const salesFilter = document.getElementById('followupSalesFilter').value;
+
+        const tbody = document.getElementById('followupTableBody');
+        tbody.innerHTML = '';
+
+        const filtered = state.followupItems.filter((item) => {
+          const matchesSearch = !search || `${item.name} ${item.po} ${item.vendor} ${item.salesperson}`.toLowerCase().includes(search);
+          const matchesStatus = statusFilter === 'ALL' || item.status === statusFilter;
+          const matchesVendor = vendorFilter === 'ALL' || item.vendor === vendorFilter;
+          const matchesSales = salesFilter === 'ALL' || item.salesperson === salesFilter;
+          return matchesSearch && matchesStatus && matchesVendor && matchesSales;
+        });
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">No items match the current filter.</td></tr>`;
+          return;
+        }
+
+        filtered.forEach((item) => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50';
+          tr.innerHTML = `
+            <td class="py-3 px-4">
+              <div class="font-semibold text-slate-900">${escapeHtml(item.name)}</div>
+              <div class="text-xs text-slate-500">${escapeHtml(item.po)} • ${escapeHtml(item.vendor)}</div>
+            </td>
+            <td class="py-3 px-4">
+              <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700">${escapeHtml(item.status)}</span>
+            </td>
+            <td class="py-3 px-4">
+              <div class="font-medium text-slate-800">${escapeHtml(item.salesperson)}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(item.alertStatus)}</div>
+            </td>
+            <td class="py-3 px-4 text-slate-700">${escapeHtml(item.eta)}</td>
+            <td class="py-3 px-4 text-right">
+              <button data-fid="${item.id}" class="ping-item-btn px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700">
+                Notify Sales
+              </button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        tbody.querySelectorAll('.ping-item-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const item = state.followupItems.find((f) => f.id === btn.dataset.fid);
+            if (!item) return;
+            item.alertStatus = 'Notified just now';
+            saveState();
+            renderFollowup();
+            notifySalesperson(item.salesperson, `Follow-up update for ${item.name} (${item.po}) — Status: ${item.status}.`);
+            showToast('Salesperson Alerted', `${item.salesperson} notified about ${item.po}.`, 'info');
+          });
+        });
+      }
+
+      ['followupSearch', 'followupStatusFilter', 'followupVendorFilter', 'followupSalesFilter', 'globalSearchInput'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', renderFollowup);
+        document.getElementById(id).addEventListener('change', renderFollowup);
+      });
+
+      document.getElementById('advanceStageBtn').addEventListener('click', () => {
+        state.stageIndex = (state.stageIndex + 1) % STAGES.length;
+        const currentStage = STAGES[state.stageIndex];
+        state.followupItems.forEach((f) => (f.status = currentStage));
+        saveState();
+        renderFollowup();
+        notifySalesperson('Rajesh Kumar', `Order pipeline moved to "${currentStage}".`);
+        showToast('Stage Updated', `All items now marked as ${currentStage}.`, 'success');
+      });
+
+      document.getElementById('batchReminderBtn').addEventListener('click', () => {
+        notifySalesperson('Rajesh Kumar', 'Batch reminder dispatched to vendors for pending POs.');
+        showToast('Reminders Sent', 'Batch vendor reminders logged & salesperson notified.', 'info');
+      });
+
+      document.getElementById('exportTrackingBtn').addEventListener('click', () => {
+        const rows = [['Item', 'PO', 'Vendor', 'Status', 'Salesperson', 'ETA']];
+        state.followupItems.forEach((f) => rows.push([f.name, f.po, f.vendor, f.status, f.salesperson, f.eta]));
+        const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'procureflow_tracking.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Export Complete', 'Downloaded procureflow_tracking.csv', 'success');
+      });
+
+      // ---------------- TAB 3: DISPATCH ----------------
+      function renderDispatch() {
+        document.getElementById('dispatchStatusText').textContent = state.dispatch.status;
+        document.getElementById('dispatchCardStatus').textContent = state.dispatch.status;
+        document.getElementById('dispatchEtaValue').textContent = state.dispatch.eta;
+        document.getElementById('gpsProgressLabel').textContent = `${state.dispatch.gpsProgress}% Complete`;
+
+        const path = document.getElementById('routeCompletedPath');
+        const totalLen = 520;
+        const offset = Math.max(0, Math.round(totalLen - (totalLen * state.dispatch.gpsProgress) / 100));
+        path.setAttribute('stroke-dashoffset', String(offset));
+
+        const truck = document.getElementById('truckMarker');
+        const x = Math.round(70 + (375 * state.dispatch.gpsProgress) / 100);
+        const y = Math.round(205 - (150 * state.dispatch.gpsProgress) / 100);
+        truck.setAttribute('transform', `translate(${x}, ${y})`);
+      }
+
+      document.getElementById('trackGpsBtn').addEventListener('click', () => {
+        state.dispatch.gpsProgress = Math.min(100, state.dispatch.gpsProgress + 12);
+        if (state.dispatch.gpsProgress === 100) {
+          state.dispatch.status = 'Arrived at Delhi NCR Bay 4';
+        }
+        saveState();
+        renderDispatch();
+        showToast('GPS Pinged', `Vehicle MH-12-QW-7842 is now at ${state.dispatch.gpsProgress}% of route.`, 'info');
+      });
+
+      document.getElementById('updateEtaBtn').addEventListener('click', () => {
+        state.dispatch.eta = '20 Dec 2026, 04:30 PM (Updated)';
+        saveState();
+        renderDispatch();
+        notifySalesperson('Rajesh Kumar', 'Dispatch #DS-2026-4421 ETA updated to 20 Dec 2026, 04:30 PM.');
+        showToast('ETA Updated', 'Rajesh Kumar notified about revised delivery time.', 'success');
+      });
+
+      document.getElementById('printWaybillBtn').addEventListener('click', () => window.print());
+
+      document.querySelectorAll('.doc-download-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const docName = btn.dataset.doc;
+          const blob = new Blob([`ProcureFlow Document: ${docName}\nDispatch: DS-2026-4421\nPO: #PO-9941\n`], { type: 'application/pdf' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = docName;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('Document Downloaded', docName, 'info');
+        });
+      });
+
+      // ---------------- TAB 4: RECEIVING & GRN ----------------
+      function renderReceiving() {
+        const container = document.getElementById('receivingChecklist');
+        container.innerHTML = '';
+
+        let totalOrdered = 0;
+        let totalReceived = 0;
+        let totalDamaged = 0;
+
+        state.receiving.forEach((item) => {
+          totalOrdered += item.ordered;
+          totalReceived += item.received;
+          totalDamaged += item.damaged;
+
+          const row = document.createElement('div');
+          row.className = 'p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2.5';
+          row.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex items-center gap-2.5 font-semibold text-sm text-slate-900 cursor-pointer">
+                <input type="checkbox" data-rid="${item.id}" class="rec-check rounded text-emerald-600" ${item.checked ? 'checked' : ''} />
+                <span>${escapeHtml(item.name)}</span>
+              </label>
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${item.damaged > 0 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                ${item.damaged > 0 ? 'Damaged Noted' : 'Verified'}
+              </span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div class="bg-white rounded-lg border border-slate-200 px-2.5 py-1.5">
+                <span class="text-slate-400">Ordered:</span> <strong>${item.ordered}</strong>
+              </div>
+              <label class="bg-white rounded-lg border border-slate-200 px-2.5 py-1 flex items-center justify-between gap-1">
+                <span class="text-slate-500">Received:</span>
+                <input type="number" min="0" data-rid="${item.id}" data-field="received" class="rec-num w-14 text-right font-semibold focus:outline-none" value="${item.received}" />
+              </label>
+              <label class="bg-white rounded-lg border border-slate-200 px-2.5 py-1 flex items-center justify-between gap-1">
+                <span class="text-slate-500">Damaged:</span>
+                <input type="number" min="0" data-rid="${item.id}" data-field="damaged" class="rec-num w-14 text-right font-semibold text-rose-600 focus:outline-none" value="${item.damaged}" />
+              </label>
+            </div>
+          `;
+          container.appendChild(row);
+        });
+
+        document.getElementById('receivingSummaryBar').textContent =
+          `✓ ${state.receiving.length} items inspected. ${totalReceived}/${totalOrdered} total units received. ${totalDamaged} damaged.`;
+
+        container.querySelectorAll('.rec-check').forEach((chk) => {
+          chk.addEventListener('change', (e) => {
+            const target = state.receiving.find((r) => r.id === e.target.dataset.rid);
+            if (target) target.checked = e.target.checked;
+            saveState();
+          });
+        });
+
+        container.querySelectorAll('.rec-num').forEach((inp) => {
+          inp.addEventListener('change', (e) => {
+            const target = state.receiving.find((r) => r.id === e.target.dataset.rid);
+            if (!target) return;
+            const val = Math.max(0, parseInt(e.target.value, 10) || 0);
+            target[e.target.dataset.field] = val;
+            saveState();
+            renderReceiving();
+          });
+        });
+
+        document.getElementById('photoFileName').textContent = state.photoMeta.name;
+        document.getElementById('photoFileMeta').textContent = state.photoMeta.meta;
+        document.getElementById('photoPreviewImg').src = state.photoMeta.dataUrl;
+      }
+
+      document.getElementById('markAllReceivedBtn').addEventListener('click', () => {
+        state.receiving.forEach((r) => {
+          r.received = r.ordered;
+          r.damaged = 0;
+          r.checked = true;
+        });
+        saveState();
+        renderReceiving();
+        showToast('Checklist Matched', 'All received quantities matched to ordered qty.', 'info');
+      });
+
+      const dropZone = document.getElementById('dropZone');
+      const photoInput = document.getElementById('receivingPhotoInput');
+
+      dropZone.addEventListener('click', () => photoInput.click());
+      dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('border-blue-500', 'bg-blue-50/60');
+      });
+      dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('border-blue-500', 'bg-blue-50/60');
+      });
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('border-blue-500', 'bg-blue-50/60');
+        const file = e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) handleUploadedPhoto(file);
+      });
+      photoInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handleUploadedPhoto(file);
+      });
+
+      function handleUploadedPhoto(file) {
+        const sizeKb = (file.size / 1024).toFixed(1);
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.photoMeta = {
+            name: file.name,
+            meta: `✓ Uploaded (${sizeKb} KB) • Ready for GRN`,
+            dataUrl: file.type.startsWith('image/') ? String(reader.result) : 'https://placehold.co/120x84/dbeafe/1d4ed8?text=PDF+Doc'
+          };
+          saveState();
+          renderReceiving();
+          showToast('Photo Attached', `${file.name} attached to GRN-2026-0941.`, 'success');
+        };
+        reader.readAsDataURL(file);
+      }
+
+      document.getElementById('clearPhotoBtn').addEventListener('click', () => {
+        state.photoMeta = {
+          name: 'No photo attached',
+          meta: 'Please upload a delivery photo or challan',
+          dataUrl: 'https://placehold.co/120x84/f1f5f9/64748b?text=Empty'
+        };
+        saveState();
+        renderReceiving();
+      });
+
+      function buildGrnText() {
+        const challan = document.getElementById('challanInput').value.trim();
+        const receiver = document.getElementById('receiverInput').value.trim();
+        const notes = document.getElementById('notesInput').value.trim();
+        const lines = state.receiving.map((r) => `- ${r.name}: Ordered ${r.ordered}, Received ${r.received}, Damaged ${r.damaged}`).join('\n');
+        return [
+          'PROCUREFLOW — GOODS RECEIPT NOTE (GRN-2026-0941)',
+          'Connected PO: #PO-9941 (Apex Industries)',
+          `Challan / Invoice: ${challan}`,
+          `Receiver: ${receiver}`,
+          `Photo Proof: ${state.photoMeta.name}`,
+          `Condition Notes: ${notes}`,
+          '',
+          'Items:',
+          lines
+        ].join('\n');
+      }
+
+      document.getElementById('downloadGrnBtn').addEventListener('click', () => {
+        const blob = new Blob([buildGrnText()], { type: 'text/plain;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'GRN-2026-0941-Summary.txt';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('GRN Exported', 'Downloaded GRN-2026-0941-Summary.txt', 'success');
+      });
+
+      document.getElementById('saveGrnBtn').addEventListener('click', () => {
+        const challan = document.getElementById('challanInput').value.trim() || 'N/A';
+        const receiver = document.getElementById('receiverInput').value.trim() || 'Warehouse Team';
+        state.stageIndex = 4; // Delivered
+        state.followupItems.forEach((f) => {
+          if (f.po === '#PO-9941') {
+            f.status = 'Delivered';
+            f.alertStatus = 'GRN Notified';
+          }
+        });
+        saveState();
+        renderFollowup();
+        notifySalesperson(
+          'Rajesh Kumar',
+          `GRN-2026-0941 saved (Challan ${challan}) by ${receiver}. Photo proof: ${state.photoMeta.name}.`
+        );
+        showToast('GRN Submitted', 'Receiving saved & Salesperson Rajesh Kumar notified!', 'success');
+      });
+
+      // ---------------- NOTIFICATIONS DRAWER ----------------
+      function renderNotifications() {
+        const badge = document.getElementById('notifBadge');
+        badge.textContent = String(state.notifications.length);
+
+        const drawerList = document.getElementById('drawerLogList');
+        const followupList = document.getElementById('followupLogList');
+
+        const html = state.notifications.length
+          ? state.notifications
+              .map(
+                (n) => `
+                <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-slate-900">${escapeHtml(n.salesperson)}</span>
+                    <span class="text-slate-400">${escapeHtml(n.time)}</span>
+                  </div>
+                  <div class="text-xs text-slate-700">${escapeHtml(n.message)}</div>
+                  <div class="text-[11px] font-medium text-blue-600">${escapeHtml(n.channel)}</div>
+                </div>
+              `
+              )
+              .join('')
+          : '<p class="text-xs text-slate-400 text-center py-6">No notifications yet.</p>';
+
+        drawerList.innerHTML = html;
+        followupList.innerHTML = html;
+      }
+
+      const drawer = document.getElementById('notifDrawer');
+      function openDrawer() { drawer.classList.remove('hidden'); }
+      function closeDrawer() { drawer.classList.add('hidden'); }
+
+      document.getElementById('openDrawerBtn').addEventListener('click', openDrawer);
+      document.getElementById('notifBackdrop').addEventListener('click', closeDrawer);
+      document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+      document.getElementById('closeDrawerBtn2').addEventListener('click', closeDrawer);
+      document.getElementById('clearLogsBtn').addEventListener('click', () => {
+        state.notifications = [];
+        saveState();
+        renderNotifications();
+      });
+
+      document.getElementById('resetDemoBtn').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state = structuredClone(DEFAULT_STATE);
+        renderAll();
+        showToast('Demo Reset', 'Restored initial ProcureFlow data.', 'info');
+      });
+
+      function renderAll() {
+        setActiveTab(state.activeTab);
+        renderQuotations();
+        renderFollowup();
+        renderDispatch();
+        renderReceiving();
+        renderNotifications();
+      }
+
+      renderAll();
+    })();
+  </script>
 </body>
-
 </html>
