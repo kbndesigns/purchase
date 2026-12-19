@@ -4,9 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ProcureFlow — B2B Purchase Flow & Receiving</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -32,11 +30,18 @@
     };
   </script>
   <style>
-    /* Custom subtle polish & print support */
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #f4f6f9;
+      background:
+        radial-gradient(900px 420px at 8% -4%, rgba(79, 70, 229, 0.08), transparent 60%),
+        radial-gradient(850px 380px at 95% 0%, rgba(14, 165, 233, 0.07), transparent 55%),
+        #f8fafc;
       color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
     }
     @keyframes pulseRoute {
       0%, 100% { transform: translateY(0px); }
@@ -46,11 +51,34 @@
       animation: pulseRoute 2.2s ease-in-out infinite;
     }
     .tab-btn-active {
-      color: #1d4ed8;
-      border-bottom-color: #1d4ed8;
-      background-color: #eff6ff;
+      color: #0f172a;
+      background-color: #ffffff;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(15, 23, 42, 0.08);
     }
-    /* Custom scrollbar for drawers/tables */
+    .saas-card {
+      background: #ffffff;
+      border: 1px solid rgba(226, 232, 240, 0.92);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.06);
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+    .saas-card:hover {
+      border-color: rgba(203, 213, 225, 0.95);
+    }
+    .saas-input-inline {
+      border: 1px solid transparent;
+      background: transparent;
+      transition: all 140ms ease;
+    }
+    .saas-input-inline:hover {
+      border-color: #cbd5e1;
+      background: #ffffff;
+    }
+    .saas-input-inline:focus {
+      border-color: #4f46e5;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+      outline: none;
+    }
     ::-webkit-scrollbar {
       width: 7px;
       height: 7px;
@@ -64,11 +92,10 @@
       body { background: #fff !important; }
       .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
     }
-  
     .login-bg-canvas {
       background:
-        radial-gradient(circle at 12% 18%, rgba(67, 56, 202, 0.11), transparent 38%),
-        radial-gradient(circle at 88% 82%, rgba(234, 88, 12, 0.10), transparent 40%),
+        radial-gradient(circle at 12% 18%, rgba(67, 56, 202, 0.12), transparent 38%),
+        radial-gradient(circle at 88% 82%, rgba(14, 165, 233, 0.11), transparent 40%),
         linear-gradient(to right, rgba(99, 102, 241, 0.06) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(99, 102, 241, 0.06) 1px, transparent 1px),
         #f5f7fc;
@@ -161,649 +188,714 @@
       </form>
     </div>
   </section>
+
   <div id="appShell" class="hidden min-h-screen flex flex-col">
-  <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-30 bg-[#0f294a] text-white shadow-md no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <!-- Brand Logo -->
-      <div class="flex items-center gap-3 shrink-0">
-        <div class="w-9 h-9 rounded-lg bg-blue-500/20 border border-blue-400/40 flex items-center justify-center">
-          <svg class="w-5 h-5 text-blue-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-          </svg>
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-lg tracking-tight">ProcureFlow</span>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
-              B2B Flow
-            </span>
-          </div>
-          <p class="text-[11px] text-slate-300 hidden md:block">Quotation → PO → Follow-up → Dispatch → GRN</p>
-        </div>
-      </div>
-      <!-- Search Bar -->
-      <div class="hidden lg:flex flex-1 max-w-md mx-4">
-        <div class="relative w-full">
-          <input
-            id="globalSearchInput"
-            type="text"
-            placeholder="Search PO, Quotation, Item, Salesperson..."
-            class="w-full bg-white/10 text-white placeholder-slate-300 text-sm rounded-lg pl-9 pr-3 py-1.5 border border-white/15 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:bg-white/15 transition"
-          />
-          <svg class="w-4 h-4 text-slate-300 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
-          </svg>
-        </div>
-      </div>
-      <!-- Right Controls -->
-      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-        <button
-          id="openDrawerBtn"
-          type="button"
-          class="relative p-2.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 transition"
-          aria-label="Open Salesperson Notifications"
-          title="Salesperson Notifications Log"
-        >
-          <svg class="w-5 h-5 text-slate-100" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-          </svg>
-          <span id="notifBadge" class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-400 text-slate-950 text-[11px] font-bold flex items-center justify-center">
-            2
-          </span>
-        </button>
-        <button
-          id="resetDemoBtn"
-          type="button"
-          class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/20 border border-white/15 text-slate-100 transition"
-          title="Reset demo data to initial state"
-        >
-          Reset Demo
-        </button>
-        <button
-          id="logoutBtn"
-          type="button"
-          class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-100 transition"
-        >
-          Logout
-        </button>
-        <div class="flex items-center gap-2 pl-2 border-l border-white/15">
-          <div class="w-8 h-8 rounded-full bg-blue-500 text-white font-semibold text-xs flex items-center justify-center">
-            AV
-          </div>
-          <div class="hidden sm:block text-left leading-tight">
-            <div class="text-xs font-semibold">Amit Verma</div>
-            <div class="text-[10px] text-slate-300">Procurement Lead</div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <!-- Tab Bar -->
-    <nav class="bg-white text-slate-700 border-b border-slate-200" aria-label="Purchase flow tabs">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1 sm:gap-2 overflow-x-auto">
-        <button data-tab="quotations" class="tab-btn tab-btn-active flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-transparent whitespace-nowrap transition rounded-t-lg">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-          1. Quotations &amp; Approval
-        </button>
-        <button data-tab="followup" class="tab-btn flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-transparent whitespace-nowrap transition rounded-t-lg hover:text-blue-700 hover:bg-slate-50">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-          </svg>
-          2. Item Follow-up
-        </button>
-        <button data-tab="dispatch" class="tab-btn flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-transparent whitespace-nowrap transition rounded-t-lg hover:text-blue-700 hover:bg-slate-50">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 17h8M8 17a2 2 0 11-4 0 2 2 0 014 0zm8 0a2 2 0 104 0 2 2 0 00-4 0zM3 9h13l3 4v4h-3M3 9V6a1 1 0 011-1h10a1 1 0 011 1v3" />
-          </svg>
-          3. Dispatch Details
-        </button>
-        <button data-tab="receiving" class="tab-btn flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-transparent whitespace-nowrap transition rounded-t-lg hover:text-blue-700 hover:bg-slate-50">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
-          4. Received Items &amp; Upload
-        </button>
-      </div>
-    </nav>
-  </header>
-  <!-- Main Content -->
-  
-  <!-- Backend Sync Status Pill Bar -->
-  <div id="backendStatusBar" class="bg-slate-900 text-slate-200 border-b border-slate-800 text-xs no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <span id="backendDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-        <span id="backendStatusText" class="font-medium">Apps Script Backend: Ready (Local fallback active)</span>
-      </div>
-      <div class="flex items-center gap-3">
-        <a href="https://docs.google.com/spreadsheets/d/1sbH1ZX18y8Gtt08-5LbNa2QB9SSFfB3I2rTvxJHvulI/edit?gid=0#gid=0" target="_blank" rel="noopener noreferrer" class="text-blue-300 hover:underline">Open Master Sheet</a>
-        <button id="syncFromSheetBtn" type="button" class="px-2.5 py-0.5 rounded bg-blue-600 hover:bg-blue-700 text-white font-semibold transition">Sync Sheet</button>
-      </div>
-    </div>
-  </div>
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-    <!-- ========================================================= -->
-    <!-- TAB 1: QUOTATIONS & APPROVAL                              -->
-    <!-- ========================================================= -->
-    <section id="tab-quotations" class="tab-panel space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 class="text-2xl font-bold text-slate-900">Quotations Approval &amp; Order Placement</h1>
-          <p class="text-sm text-slate-500">Get order after quotation approval → Order any number of items &amp; notify salesperson</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <span id="poStatusPill" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            Approved — Ready to Order
-          </span>
-          <button
-            id="topOrderAllBtn"
-            type="button"
-            class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-30 bg-[#0b1220]/95 backdrop-blur-md text-white border-b border-white/10 no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-sky-500 text-white flex items-center justify-center shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
             </svg>
-            Order Selected Items (Create PO)
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-base tracking-tight text-white">ProcureFlow</span>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
+                B2B Flow
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 hidden md:block">Quotation → PO → Follow-up → Dispatch → GRN</p>
+          </div>
+        </div>
+        <!-- Global Search Bar -->
+        <div class="hidden lg:flex flex-1 max-w-md mx-4">
+          <div class="relative w-full">
+            <input
+              id="globalSearchInput"
+              type="text"
+              placeholder="Search PO, Quotation, Item, Salesperson..."
+              class="w-full bg-white/[0.07] text-white placeholder-slate-400 text-sm rounded-xl pl-9 pr-12 py-1.5 border border-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-400/70 focus:bg-white/[0.11] transition"
+            />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+            <span class="hidden xl:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium text-slate-400 bg-white/5 border border-white/10 absolute right-2.5 top-1.5">/</span>
+          </div>
+        </div>
+        <!-- Right Controls -->
+        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <button
+            id="openDrawerBtn"
+            type="button"
+            class="relative p-2 rounded-xl bg-white/[0.07] hover:bg-white/[0.14] border border-white/10 transition"
+            aria-label="Open Salesperson Notifications"
+            title="Salesperson Notifications Log"
+          >
+            <svg class="w-4 h-4 text-slate-100" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+            </svg>
+            <span id="notifBadge" class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-bold flex items-center justify-center tabular-nums">
+              2
+            </span>
+          </button>
+          <button
+            id="resetDemoBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl text-xs font-medium bg-white/[0.07] hover:bg-white/[0.14] border border-white/10 text-slate-200 transition"
+            title="Reset demo data to initial state"
+          >
+            Reset Demo
+          </button>
+          <button
+            id="logoutBtn"
+            type="button"
+            class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/25 text-rose-200 transition"
+          >
+            Logout
+          </button>
+          <div class="flex items-center gap-2 pl-2.5 border-l border-white/10">
+            <div id="userAvatarBadge" class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-blue-600 text-white font-semibold text-xs flex items-center justify-center ring-1 ring-white/20">
+              AV
+            </div>
+            <div class="hidden sm:block text-left leading-tight">
+              <div id="userNameLabel" class="text-xs font-semibold text-white">Amit Verma</div>
+              <div id="userRoleLabel" class="text-[10px] text-slate-400">Procurement Lead</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Tab Bar -->
+      <nav class="bg-slate-100/90 text-slate-600 border-t border-slate-200/80" aria-label="Purchase flow tabs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex items-center gap-1.5 overflow-x-auto">
+          <button data-tab="quotations" class="tab-btn tab-btn-active flex items-center gap-2 px-3.5 py-2 text-xs sm:text-[13px] font-semibold whitespace-nowrap transition rounded-lg">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            1. Quotations &amp; Approval
+          </button>
+          <button data-tab="followup" class="tab-btn flex items-center gap-2 px-3.5 py-2 text-xs sm:text-[13px] font-semibold whitespace-nowrap transition rounded-lg hover:text-slate-900 hover:bg-white/60">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+            2. Item Follow-up
+          </button>
+          <button data-tab="dispatch" class="tab-btn flex items-center gap-2 px-3.5 py-2 text-xs sm:text-[13px] font-semibold whitespace-nowrap transition rounded-lg hover:text-slate-900 hover:bg-white/60">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 17h8M8 17a2 2 0 11-4 0 2 2 0 014 0zm8 0a2 2 0 104 0 2 2 0 00-4 0zM3 9h13l3 4v4h-3M3 9V6a1 1 0 011-1h10a1 1 0 011 1v3" />
+            </svg>
+            3. Dispatch Details
+          </button>
+          <button data-tab="receiving" class="tab-btn flex items-center gap-2 px-3.5 py-2 text-xs sm:text-[13px] font-semibold whitespace-nowrap transition rounded-lg hover:text-slate-900 hover:bg-white/60">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            4. Received Items &amp; Upload
           </button>
         </div>
+      </nav>
+    </header>
+
+    <!-- Backend Sync Status Pill Bar -->
+    <div id="backendStatusBar" class="bg-slate-900/95 text-slate-300 border-b border-slate-800 text-xs no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/10">
+            <span id="backendDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="backendStatusText" class="font-medium text-slate-200">Apps Script Backend: Ready (Local fallback active)</span>
+          </span>
+          <span id="pendingQueueBadge" class="hidden px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30 text-[11px] font-semibold"></span>
+        </div>
+        <div class="flex items-center gap-3">
+          <a href="https://docs.google.com/spreadsheets/d/1sbH1ZX18y8Gtt08-5LbNa2QB9SSFfB3I2rTvxJHvulI/edit?gid=0#gid=0" target="_blank" rel="noopener noreferrer" class="text-sky-300 hover:text-sky-200 font-medium transition">Open Master Sheet ↗</a>
+          <button id="syncFromSheetBtn" type="button" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition shadow-sm">Sync Sheet</button>
+        </div>
       </div>
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Left 2 Cols: Approved Quotation + Table -->
-        <div class="lg:col-span-2 space-y-6">
-          <!-- Approved Quotation Card -->
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-            <div class="flex flex-wrap items-start justify-between gap-4">
-              <div>
-                <div class="flex items-center gap-2.5">
-                  <span class="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md">Quotation #QT-2026-8842</span>
-                  <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md">Approved by Manager</span>
+    </div>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
+      <!-- TAB 1: QUOTATIONS & APPROVAL -->
+      <section id="tab-quotations" class="tab-panel space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-indigo-600 mb-1">
+              <span>Stage 01</span>
+              <span class="text-slate-300">•</span>
+              <span>Procurement</span>
+            </div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Quotations Approval &amp; Order Placement</h1>
+            <p class="text-sm text-slate-500 mt-0.5">Get order after quotation approval → Order any number of items &amp; notify salesperson</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span id="poStatusPill" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 shadow-2xs">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              Approved — Ready to Order
+            </span>
+            <button
+              id="topOrderAllBtn"
+              type="button"
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white text-sm font-semibold shadow-sm shadow-indigo-600/20 transition flex items-center gap-2"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+              Order Selected Items (Create PO)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 space-y-6">
+            <div class="saas-card rounded-2xl p-6">
+              <div class="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-semibold tracking-wide text-indigo-700 bg-indigo-50 border border-indigo-200/70 px-2.5 py-1 rounded-full">Quotation #QT-2026-8842</span>
+                    <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 rounded-full">✓ Approved by Manager</span>
+                  </div>
+                  <h2 class="text-lg font-bold tracking-tight text-slate-900 mt-3">Apex Industries — Industrial Supply</h2>
+                  <p class="text-xs sm:text-sm text-slate-500 mt-1">Valid through Dec 31, 2026 • Payment Terms: Net 30 • Linked PO: <strong id="linkedPoLabel" class="text-slate-900 font-semibold">Pending</strong></p>
                 </div>
-                <h2 class="text-lg font-bold text-slate-900 mt-2.5">Apex Industries — Industrial Supply</h2>
-                <p class="text-sm text-slate-500 mt-0.5">Valid through Dec 31, 2026 • Payment Terms: Net 30 • Linked PO: <strong id="linkedPoLabel" class="text-slate-800">Pending</strong></p>
+                <div class="text-left sm:text-right bg-slate-50 border border-slate-200/80 rounded-xl px-4 py-3">
+                  <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Selected Order Total</div>
+                  <div id="quoteGrandTotalTop" class="text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums mt-0.5">₹14,962.50</div>
+                </div>
               </div>
-              <div class="text-right">
-                <div class="text-xs text-slate-500">Selected Order Total</div>
-                <div id="quoteGrandTotalTop" class="text-2xl font-extrabold text-slate-900">₹14,962.50</div>
+            </div>
+
+            <div class="saas-card rounded-2xl overflow-hidden">
+              <div class="px-6 py-4 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3 bg-slate-50/40">
+                <div>
+                  <h3 class="font-bold text-slate-900 text-base">Detailed Order Items to Order</h3>
+                  <span class="text-xs text-slate-500">Add any number of items, edit qty/price inline, or select any subset to order</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <input id="quoteSearchInput" type="text" placeholder="Filter items..." class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition" />
+                  <button id="addCustomItemBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-2xs transition">
+                    + Add Custom Item
+                  </button>
+                </div>
+              </div>
+
+              <div id="addCustomItemPanel" class="hidden px-5 py-3.5 bg-blue-50/70 border-b border-blue-100">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                  <div class="sm:col-span-5">
+                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">Item Name</label>
+                    <input id="newItemName" type="text" placeholder="e.g. Copper Busbars (Grade C)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">Qty</label>
+                    <input id="newItemQty" type="number" min="1" value="50" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">Unit Price</label>
+                    <input id="newItemPrice" type="number" min="0" step="0.01" value="25.00" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  </div>
+                  <div class="sm:col-span-3 flex gap-2">
+                    <button id="saveCustomItemBtn" type="button" class="flex-1 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">Add</button>
+                    <button id="cancelCustomItemBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-semibold transition">Cancel</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50/90 text-slate-500 text-[11px] font-semibold uppercase tracking-wider border-b border-slate-200/90">
+                      <th class="py-3 px-4 w-10">
+                        <input id="selectAllQuoteItems" type="checkbox" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                      </th>
+                      <th class="py-3 px-4">Item</th>
+                      <th class="py-3 px-4">Qty</th>
+                      <th class="py-3 px-4">Unit Price</th>
+                      <th class="py-3 px-4 text-right">Total</th>
+                      <th class="py-3 px-3 w-14 text-center">Remove</th>
+                    </tr>
+                  </thead>
+                  <tbody id="quotationItemsBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                </table>
+              </div>
+
+              <div class="p-6 bg-slate-50/80 border-t border-slate-200/80 flex flex-col md:flex-row md:items-end justify-between gap-6">
+                <div class="flex flex-wrap gap-2.5">
+                  <button id="convertPoBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition">
+                    Convert Selected to PO
+                  </button>
+                  <button id="orderAllItemsBtn" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-sm shadow-indigo-600/20 transition">
+                    Order Selected Items
+                  </button>
+                  <button id="notifySalesBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300/90 text-sm font-semibold transition">
+                    Notify Sales Team
+                  </button>
+                </div>
+                <div class="w-full md:w-76 bg-white rounded-xl border border-slate-200/90 p-4 space-y-2 text-sm tabular-nums">
+                  <div class="flex justify-between text-slate-500">
+                    <span>Subtotal</span>
+                    <span id="quoteSubtotal" class="font-medium text-slate-800">₹14,250.00</span>
+                  </div>
+                  <div class="flex justify-between text-slate-500">
+                    <span>Tax &amp; Fees (5%)</span>
+                    <span id="quoteTax" class="font-medium text-slate-800">₹712.50</span>
+                  </div>
+                  <div class="flex justify-between text-base font-bold text-slate-900 pt-2 border-t border-slate-200/80">
+                    <span>Grand Total</span>
+                    <span id="quoteGrandTotal" class="text-indigo-700">₹14,962.50</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-          <!-- Detailed Order Table -->
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 class="font-bold text-slate-900">Detailed Order Items to Order</h3>
-                <span class="text-xs text-slate-500">Add any number of items, edit qty/price, or select any subset to order</span>
+
+          <div class="space-y-6">
+            <div class="saas-card rounded-2xl p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-slate-900">Salesperson Notification Preview</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/70">Auto-Alert</span>
               </div>
-              <button id="addCustomItemBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
-                + Add Custom Item
+              <div class="rounded-xl bg-gradient-to-br from-indigo-50/90 to-sky-50/70 border border-indigo-200/70 p-4 space-y-2.5">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-600 to-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-xs">
+                    RK
+                  </div>
+                  <div>
+                    <div class="text-sm font-bold text-slate-900">Rajesh Kumar</div>
+                    <div class="text-xs text-slate-600">Assigned Salesperson • Apex Industries</div>
+                  </div>
+                </div>
+                <p class="text-xs text-slate-700 leading-relaxed">
+                  Will be notified instantly via <strong>Slack, Email &amp; WhatsApp</strong> when PO is generated, items are followed up, dispatched, or received.
+                </p>
+              </div>
+              <div class="space-y-2 text-xs">
+                <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200/90 cursor-pointer hover:bg-slate-50 transition">
+                  <span class="font-medium text-slate-700">Slack Channel Alert (#sales-orders)</span>
+                  <input id="channelSlack" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500" />
+                </label>
+                <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200/90 cursor-pointer hover:bg-slate-50 transition">
+                  <span class="font-medium text-slate-700">Email Confirmation + PO PDF</span>
+                  <input id="channelEmail" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500" />
+                </label>
+                <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200/90 cursor-pointer hover:bg-slate-50 transition">
+                  <span class="font-medium text-slate-700">WhatsApp Delivery &amp; Photo Alert</span>
+                  <input id="channelWhatsapp" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500" />
+                </label>
+              </div>
+              <div id="quoteActionBanner" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs text-emerald-900 font-medium"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ITEM FOLLOW-UP & STATUS TRACKING -->
+      <section id="tab-followup" class="tab-panel hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900">Item Follow-up &amp; Status Tracking</h1>
+            <p class="text-sm text-slate-500">Follow-up of all items, vendor reminders, and salesperson alerts</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="toggleCreateFollowupBtn" type="button" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
+              + Create Follow-up
+            </button>
+            <button id="advanceStageBtn" type="button" class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">
+              Advance Follow-up Stage
+            </button>
+            <button id="batchReminderBtn" type="button" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+              Send Batch Reminder to Vendor
+            </button>
+            <button id="exportTrackingBtn" type="button" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
+              Export Tracking CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div id="progressStepper" class="grid grid-cols-2 sm:grid-cols-5 gap-3"></div>
+        </div>
+
+        <div id="createFollowupCard" class="hidden bg-white rounded-2xl border border-blue-200 shadow-sm p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Create New Follow-up</h2>
+              <p class="text-xs text-slate-500">Add item, PO, vendor, status, salesperson, estimated delivery, and optional note</p>
+            </div>
+            <button id="closeCreateFollowupBtn" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2 py-1 rounded-lg hover:bg-slate-100">Close</button>
+          </div>
+          <form id="createFollowupForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+            <div class="lg:col-span-2">
+              <label for="fuItemName" class="block text-xs font-semibold text-slate-700 mb-1">Item Name *</label>
+              <input id="fuItemName" type="text" required placeholder="e.g. Stainless Steel Bolts (200 Units)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label for="fuPoNumber" class="block text-xs font-semibold text-slate-700 mb-1">PO Number *</label>
+              <input id="fuPoNumber" type="text" required value="#PO-9941" placeholder="#PO-9941" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label for="fuVendor" class="block text-xs font-semibold text-slate-700 mb-1">Vendor *</label>
+              <input id="fuVendor" type="text" required list="fuVendorList" placeholder="Apex Manufacturing" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <datalist id="fuVendorList">
+                <option value="Apex Manufacturing"></option>
+                <option value="Delta Seals"></option>
+              </datalist>
+            </div>
+            <div>
+              <label for="fuStatus" class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+              <select id="fuStatus" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="Order Confirmed">Order Confirmed</option>
+                <option value="In Production" selected>In Production</option>
+                <option value="Dispatched">Dispatched</option>
+                <option value="In Transit">In Transit</option>
+                <option value="Delivered">Delivered</option>
+              </select>
+            </div>
+            <div>
+              <label for="fuSalesperson" class="block text-xs font-semibold text-slate-700 mb-1">Salesperson</label>
+              <input id="fuSalesperson" type="text" required list="fuSalesList" value="Rajesh Kumar" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <datalist id="fuSalesList">
+                <option value="Rajesh Kumar"></option>
+                <option value="Neha Sharma"></option>
+              </datalist>
+            </div>
+            <div>
+              <label for="fuEta" class="block text-xs font-semibold text-slate-700 mb-1">Est. Delivery</label>
+              <input id="fuEta" type="text" value="Dec 28, 2026" placeholder="Dec 28, 2026" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div class="lg:col-span-3">
+              <label for="fuNote" class="block text-xs font-semibold text-slate-700 mb-1">Follow-up Note (Optional)</label>
+              <input id="fuNote" type="text" placeholder="e.g. Confirming dispatch batch & challan copy" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div class="lg:col-span-2 flex items-end">
+              <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer pb-2">
+                <input id="fuNotifyCheckbox" type="checkbox" checked class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+                <span>Notify salesperson immediately</span>
+              </label>
+            </div>
+            <div class="flex items-end justify-end gap-2">
+              <button type="submit" class="w-full px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">
+                Save Follow-up
               </button>
             </div>
-            <!-- Add Custom Item Inline Form -->
-            <div id="addCustomItemPanel" class="hidden px-5 py-3.5 bg-blue-50/70 border-b border-blue-100">
-              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
-                <div class="sm:col-span-5">
-                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">Item Name</label>
-                  <input id="newItemName" type="text" placeholder="e.g. Copper Busbars (Grade C)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                </div>
-                <div class="sm:col-span-2">
-                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">Qty</label>
-                  <input id="newItemQty" type="number" min="1" value="50" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                </div>
-                <div class="sm:col-span-2">
-                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">Unit Price</label>
-                  <input id="newItemPrice" type="number" min="0" step="0.01" value="25.00" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                </div>
-                <div class="sm:col-span-3 flex gap-2">
-                  <button id="saveCustomItemBtn" type="button" class="flex-1 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">Add</button>
-                  <button id="cancelCustomItemBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-semibold transition">Cancel</button>
-                </div>
-              </div>
-            </div>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <input id="followupSearch" type="text" placeholder="Search item, PO, vendor..." class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <select id="followupStatusFilter" class="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">Status: All</option>
+            <option value="Order Confirmed">Order Confirmed</option>
+            <option value="In Production">In Production</option>
+            <option value="Dispatched">Dispatched</option>
+            <option value="In Transit">In Transit</option>
+            <option value="Delivered">Delivered</option>
+            <option value="In Stitching">In Stitching</option>
+            <option value="Ready for Dispatch to Customer">Ready for Dispatch to Customer</option>
+          </select>
+          <select id="followupVendorFilter" class="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">Vendor: All</option>
+          </select>
+          <select id="followupSalesFilter" class="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">Salesperson: All</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
                 <thead>
                   <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
-                    <th class="py-3 px-4 w-10">
-                      <input id="selectAllQuoteItems" type="checkbox" checked class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
-                    </th>
-                    <th class="py-3 px-4">Item</th>
-                    <th class="py-3 px-4">Qty</th>
-                    <th class="py-3 px-4">Unit Price</th>
-                    <th class="py-3 px-4 text-right">Total</th>
-                    <th class="py-3 px-3 w-12 text-center">Remove</th>
+                    <th class="py-3 px-4">Item &amp; PO</th>
+                    <th class="py-3 px-4">Status</th>
+                    <th class="py-3 px-4">Salesperson Notified</th>
+                    <th class="py-3 px-4">Est. Delivery</th>
+                    <th class="py-3 px-4 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody id="quotationItemsBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                <tbody id="followupTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
               </table>
             </div>
-            <!-- Totals & Actions -->
-            <div class="p-5 bg-slate-50/70 border-t border-slate-200 flex flex-col md:flex-row md:items-end justify-between gap-6">
-              <div class="flex flex-wrap gap-2.5">
-                <button
-                  id="convertPoBtn"
-                  type="button"
-                  class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition"
-                >
-                  Convert Selected to PO
-                </button>
-                <button
-                  id="orderAllItemsBtn"
-                  type="button"
-                  class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition"
-                >
-                  Order Selected Items
-                </button>
-                <button
-                  id="notifySalesBtn"
-                  type="button"
-                  class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-sm font-semibold transition"
-                >
-                  Notify Sales Team
-                </button>
-              </div>
-              <div class="w-full md:w-72 space-y-1.5 text-sm">
-                <div class="flex justify-between text-slate-600">
-                  <span>Subtotal</span>
-                  <span id="quoteSubtotal" class="font-medium text-slate-900">₹14,250.00</span>
-                </div>
-                <div class="flex justify-between text-slate-600">
-                  <span>Tax &amp; Fees (5%)</span>
-                  <span id="quoteTax" class="font-medium text-slate-900">₹712.50</span>
-                </div>
-                <div class="flex justify-between text-base font-bold text-slate-900 pt-2 border-t border-slate-200">
-                  <span>Grand Total</span>
-                  <span id="quoteGrandTotal">₹14,962.50</span>
-                </div>
-              </div>
-            </div>
           </div>
-        </div>
-        <!-- Right Col: Salesperson Notification Preview -->
-        <div class="space-y-6">
+
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
             <div class="flex items-center justify-between">
-              <h3 class="font-bold text-slate-900">Salesperson Notification Preview</h3>
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700">Auto-Alert</span>
+              <h3 class="font-bold text-slate-900">Salesperson Activities &amp; Alerts</h3>
+              <span class="text-xs text-slate-500">Live Log</span>
             </div>
-            <div class="rounded-xl bg-blue-50/80 border border-blue-200 p-4 space-y-2">
-              <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
-                  RK
+            <div id="followupLogList" class="space-y-3 max-h-[420px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: DISPATCH DETAILS & LOGISTICS TRACKING -->
+      <section id="tab-dispatch" class="tab-panel hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900">Dispatch &amp; Logistics Tracking (Dispatch #DS-2026-4421)</h1>
+            <p class="text-sm text-slate-500">Connected to Order #PO-9941 • Live route, waybill docs &amp; salesperson alerts</p>
+          </div>
+          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+            <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
+            <span id="dispatchStatusText">In Transit (On the Way)</span>
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 print-card">
+          <div class="lg:col-span-4 bg-slate-900 text-slate-100 rounded-2xl p-5 space-y-5 shadow-sm">
+            <div>
+              <div class="text-xs uppercase tracking-wider text-amber-400 font-semibold">Dispatch Status</div>
+              <div id="dispatchCardStatus" class="text-lg font-bold mt-1">In Transit (On the Way)</div>
+              <div class="mt-3 flex items-center justify-between text-[11px] text-slate-400">
+                <span class="text-emerald-400 font-semibold">● Dispatched</span>
+                <span class="text-amber-400 font-semibold">● En Route</span>
+                <span>○ Out</span>
+                <span>○ Delivered</span>
+              </div>
+            </div>
+            <div class="border-t border-slate-800 pt-4 space-y-2 text-sm">
+              <div class="flex justify-between gap-2"><span class="text-slate-400">Carrier</span><span class="font-semibold text-right">VRL Logistics / BlueDart</span></div>
+              <div class="flex justify-between gap-2"><span class="text-slate-400">Vehicle No</span><span class="font-mono font-semibold">MH-12-QW-7842</span></div>
+              <div class="flex justify-between gap-2"><span class="text-slate-400">Driver</span><span class="font-semibold text-right">Suresh Yadav (+91 98765 43210)</span></div>
+              <div class="flex justify-between gap-2"><span class="text-slate-400">Dispatch Date</span><span class="font-medium">18 Dec 2026, 09:30 AM</span></div>
+              <div class="flex justify-between gap-2"><span class="text-slate-400">Expected ETA</span><span id="dispatchEtaValue" class="font-semibold text-amber-300">20 Dec 2026, Evening</span></div>
+            </div>
+            <div class="border-t border-slate-800 pt-4 space-y-2">
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Attached Documents</div>
+              <button data-doc="Waybill_WB99214.pdf" class="doc-download-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium transition">
+                <span>📄 Waybill_WB99214.pdf</span>
+                <span class="text-blue-300">Download</span>
+              </button>
+              <button data-doc="Packing_Slip_Apex.pdf" class="doc-download-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium transition">
+                <span>📄 Packing_Slip_Apex.pdf</span>
+                <span class="text-blue-300">Download</span>
+              </button>
+              <button data-doc="Gate_Pass_GP-883.pdf" class="doc-download-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium transition">
+                <span>📄 Gate_Pass_GP-883.pdf</span>
+                <span class="text-blue-300">Download</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-slate-900">Live Route / Dispatch Progress Map</h3>
+              <span id="gpsProgressLabel" class="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">58% Complete</span>
+            </div>
+            <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+              <svg viewBox="0 0 520 250" class="w-full h-auto block" role="img" aria-label="Route map from Pune Hub to Delhi NCR Warehouse">
+                <defs>
+                  <pattern id="gridPattern" width="24" height="24" patternUnits="userSpaceOnUse">
+                    <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e2e8f0" stroke-width="1" />
+                  </pattern>
+                </defs>
+                <rect width="520" height="250" fill="url(#gridPattern)" />
+                <path d="M 70 205 Q 190 165 260 128 T 445 55" fill="none" stroke="#cbd5e1" stroke-width="10" stroke-linecap="round" />
+                <path id="routeCompletedPath" d="M 70 205 Q 190 165 260 128 T 445 55" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-dasharray="520" stroke-dashoffset="218" />
+                <g transform="translate(70, 205)">
+                  <circle r="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5" />
+                  <text y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Vendor Warehouse</text>
+                  <text y="41" text-anchor="middle" font-size="10" fill="#64748b">(Pune Hub)</text>
+                </g>
+                <g transform="translate(445, 55)">
+                  <circle r="14" fill="#fef3c7" stroke="#d97706" stroke-width="2.5" />
+                  <text y="-22" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Destination Warehouse</text>
+                  <text y="-9" text-anchor="middle" font-size="10" fill="#64748b">(Delhi NCR Bay 4)</text>
+                </g>
+                <g id="truckMarker" transform="translate(278, 120)" class="truck-float">
+                  <rect x="-18" y="-12" width="36" height="22" rx="6" fill="#f59e0b" stroke="#fff" stroke-width="2" />
+                  <text y="3" text-anchor="middle" font-size="12">🚚</text>
+                </g>
+              </svg>
+            </div>
+            <div class="space-y-2.5 text-xs text-slate-600 border-t border-slate-100 pt-3">
+              <div class="flex items-start gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-blue-600 mt-1 shrink-0"></span>
+                <span><strong>18 Dec, 14:15</strong> — Departed transit hub, Jhansi highway</span>
+              </div>
+              <div class="flex items-start gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500 mt-1 shrink-0"></span>
+                <span><strong>18 Dec, 09:30</strong> — Dispatched from Apex Pune plant, Gate pass generated</span>
+              </div>
+              <div class="flex items-start gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-400 mt-1 shrink-0"></span>
+                <span><strong>17 Dec, 18:00</strong> — Packed and loaded into vehicle MH-12-QW-7842</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-3 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+              <h3 class="font-bold text-slate-900 text-sm">Items Dispatched Summary</h3>
+              <div class="space-y-2 text-xs">
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="font-bold text-slate-900">500× Steel Ball Bearings</div>
+                  <div class="text-slate-500">Batch B-11</div>
                 </div>
-                <div>
-                  <div class="text-sm font-bold text-slate-900">Rajesh Kumar</div>
-                  <div class="text-xs text-slate-600">Assigned Salesperson • Apex Industries</div>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="font-bold text-slate-900">20× Hydraulic Actuators</div>
+                  <div class="text-slate-500">Batch A-04</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="font-bold text-slate-900">160× Seal Kits</div>
+                  <div class="text-slate-500">Batch S-02</div>
                 </div>
               </div>
-              <p class="text-xs text-slate-700 leading-relaxed pt-1">
-                Will be notified instantly via <strong>Slack, Email &amp; WhatsApp</strong> when PO is generated, items are followed up, dispatched, or received.
+              <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900">
+                <strong>Salesperson Rajesh Kumar</strong> notified via app &amp; SMS.
+              </div>
+              <div class="space-y-2 pt-1">
+                <button id="trackGpsBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs transition">
+                  📍 Track Live GPS (Ping)
+                </button>
+                <button id="updateEtaBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition">
+                  ↻ Update ETA &amp; Notify Sales
+                </button>
+                <button id="printWaybillBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-semibold text-xs transition">
+                  🖨 Print Waybill
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: RECEIVED ITEMS & PHOTO UPLOAD (GRN) -->
+      <section id="tab-receiving" class="tab-panel hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900">Goods Receipt &amp; Verification (GRN-2026-0941)</h1>
+            <p class="text-sm text-slate-500">Verify received quantities, choose Stitching or Dispatch to Customer, upload delivery photo/challan, and notify salesperson</p>
+          </div>
+          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+            Connected to PO: #PO-9941 (Apex Industries)
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-bold text-slate-900">Items Checklist &amp; Quantity Verification</h2>
+              <button id="markAllReceivedBtn" type="button" class="text-xs font-semibold text-blue-600 hover:text-blue-700">
+                Match All Ordered Qty
+              </button>
+            </div>
+            <div id="receivingChecklist" class="space-y-3"></div>
+            <div id="receivingSummaryBar" class="rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs font-medium text-emerald-900"></div>
+          </div>
+
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+            <h2 class="font-bold text-slate-900">Upload Receiving Photo &amp; Delivery Proof</h2>
+            <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 space-y-2.5">
+              <div class="text-xs font-bold text-slate-800 uppercase tracking-wide">Receiving Routing Option</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <label class="flex items-start gap-2.5 p-3 rounded-xl border border-indigo-200 bg-white cursor-pointer hover:border-indigo-400 transition">
+                  <input type="radio" name="receivingRoute" value="Stitching" checked class="mt-0.5 text-indigo-600 focus:ring-indigo-500" />
+                  <div>
+                    <div class="text-xs font-bold text-slate-900">🧵 Stitching</div>
+                    <div class="text-[11px] text-slate-500">Send received items to stitching unit</div>
+                  </div>
+                </label>
+                <label class="flex items-start gap-2.5 p-3 rounded-xl border border-emerald-200 bg-white cursor-pointer hover:border-emerald-400 transition">
+                  <input type="radio" name="receivingRoute" value="Dispatch to Customer" class="mt-0.5 text-emerald-600 focus:ring-emerald-500" />
+                  <div>
+                    <div class="text-xs font-bold text-slate-900">🚚 Dispatch to Customer</div>
+                    <div class="text-[11px] text-slate-500">Direct dispatch to customer order</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div
+              id="dropZone"
+              class="border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-2xl p-6 text-center bg-slate-50/70 transition cursor-pointer"
+            >
+              <input id="receivingPhotoInput" type="file" accept="image/*,.pdf" class="hidden" />
+              <svg class="w-10 h-10 text-slate-400 mx-auto mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <p class="text-sm font-medium text-slate-700">
+                Drag and drop delivery photo or challan here, or <span class="text-blue-600 underline">Browse Files</span>
               </p>
+              <p class="text-xs text-slate-400 mt-1">Supports JPG, PNG, PDF up to 10MB</p>
             </div>
-            <div class="space-y-2 text-xs">
-              <label class="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50">
-                <span class="font-medium text-slate-700">Slack Channel Alert (#sales-orders)</span>
-                <input id="channelSlack" type="checkbox" checked class="rounded text-blue-600" />
-              </label>
-              <label class="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50">
-                <span class="font-medium text-slate-700">Email Confirmation + PO PDF</span>
-                <input id="channelEmail" type="checkbox" checked class="rounded text-blue-600" />
-              </label>
-              <label class="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50">
-                <span class="font-medium text-slate-700">WhatsApp Delivery &amp; Photo Alert</span>
-                <input id="channelWhatsapp" type="checkbox" checked class="rounded text-blue-600" />
-              </label>
-            </div>
-            <div id="quoteActionBanner" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs text-emerald-900 font-medium"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-    <!-- ========================================================= -->
-    <!-- TAB 2: ITEM FOLLOW-UP & STATUS TRACKING                   -->
-    <!-- ========================================================= -->
-    <section id="tab-followup" class="tab-panel hidden space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 class="text-2xl font-bold text-slate-900">Item Follow-up &amp; Status Tracking</h1>
-          <p class="text-sm text-slate-500">Follow-up of all items, vendor reminders, and salesperson alerts</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="advanceStageBtn" type="button" class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">
-            Advance Follow-up Stage
-          </button>
-          <button id="batchReminderBtn" type="button" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
-            Send Batch Reminder to Vendor
-          </button>
-          <button id="exportTrackingBtn" type="button" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
-            Export Tracking CSV
-          </button>
-        </div>
-      </div>
-      <!-- Progress Stepper -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-        <div id="progressStepper" class="grid grid-cols-2 sm:grid-cols-5 gap-3"></div>
-      </div>
-      <!-- Filters -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <input id="followupSearch" type="text" placeholder="Search item, PO, vendor..." class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        <select id="followupStatusFilter" class="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-          <option value="ALL">Status: All</option>
-          <option value="Order Confirmed">Order Confirmed</option>
-          <option value="In Production">In Production</option>
-          <option value="Dispatched">Dispatched</option>
-          <option value="In Transit">In Transit</option>
-          <option value="Delivered">Delivered</option>
-        </select>
-        <select id="followupVendorFilter" class="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-          <option value="ALL">Vendor: All</option>
-          <option value="Apex Manufacturing">Apex Manufacturing</option>
-          <option value="Delta Seals">Delta Seals</option>
-        </select>
-        <select id="followupSalesFilter" class="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-          <option value="ALL">Salesperson: All</option>
-          <option value="Rajesh Kumar">Rajesh Kumar</option>
-          <option value="Neha Sharma">Neha Sharma</option>
-        </select>
-      </div>
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Items Table -->
-        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
-                  <th class="py-3 px-4">Item &amp; PO</th>
-                  <th class="py-3 px-4">Status</th>
-                  <th class="py-3 px-4">Salesperson Notified</th>
-                  <th class="py-3 px-4">Est. Delivery</th>
-                  <th class="py-3 px-4 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody id="followupTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
-            </table>
-          </div>
-        </div>
-        <!-- Salesperson Activities & Notifications Log -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 class="font-bold text-slate-900">Salesperson Activities &amp; Alerts</h3>
-            <span class="text-xs text-slate-500">Live Log</span>
-          </div>
-          <div id="followupLogList" class="space-y-3 max-h-[420px] overflow-y-auto pr-1"></div>
-        </div>
-      </div>
-    </section>
-    <!-- ========================================================= -->
-    <!-- TAB 3: DISPATCH DETAILS & LOGISTICS TRACKING              -->
-    <!-- ========================================================= -->
-    <section id="tab-dispatch" class="tab-panel hidden space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 class="text-2xl font-bold text-slate-900">Dispatch &amp; Logistics Tracking (Dispatch #DS-2026-4421)</h1>
-          <p class="text-sm text-slate-500">Connected to Order #PO-9941 • Live route, waybill docs &amp; salesperson alerts</p>
-        </div>
-        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
-          <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
-          <span id="dispatchStatusText">In Transit (On the Way)</span>
-        </span>
-      </div>
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 print-card">
-        <!-- Carrier & Docs -->
-        <div class="lg:col-span-4 bg-slate-900 text-slate-100 rounded-2xl p-5 space-y-5 shadow-sm">
-          <div>
-            <div class="text-xs uppercase tracking-wider text-amber-400 font-semibold">Dispatch Status</div>
-            <div id="dispatchCardStatus" class="text-lg font-bold mt-1">In Transit (On the Way)</div>
-            <div class="mt-3 flex items-center justify-between text-[11px] text-slate-400">
-              <span class="text-emerald-400 font-semibold">● Dispatched</span>
-              <span class="text-amber-400 font-semibold">● En Route</span>
-              <span>○ Out</span>
-              <span>○ Delivered</span>
-            </div>
-          </div>
-          <div class="border-t border-slate-800 pt-4 space-y-2 text-sm">
-            <div class="flex justify-between gap-2"><span class="text-slate-400">Carrier</span><span class="font-semibold text-right">VRL Logistics / BlueDart</span></div>
-            <div class="flex justify-between gap-2"><span class="text-slate-400">Vehicle No</span><span class="font-mono font-semibold">MH-12-QW-7842</span></div>
-            <div class="flex justify-between gap-2"><span class="text-slate-400">Driver</span><span class="font-semibold text-right">Suresh Yadav (+91 98765 43210)</span></div>
-            <div class="flex justify-between gap-2"><span class="text-slate-400">Dispatch Date</span><span class="font-medium">18 Dec 2026, 09:30 AM</span></div>
-            <div class="flex justify-between gap-2"><span class="text-slate-400">Expected ETA</span><span id="dispatchEtaValue" class="font-semibold text-amber-300">20 Dec 2026, Evening</span></div>
-          </div>
-          <div class="border-t border-slate-800 pt-4 space-y-2">
-            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Attached Documents</div>
-            <button data-doc="Waybill_WB99214.pdf" class="doc-download-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium transition">
-              <span>📄 Waybill_WB99214.pdf</span>
-              <span class="text-blue-300">Download</span>
-            </button>
-            <button data-doc="Packing_Slip_Apex.pdf" class="doc-download-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium transition">
-              <span>📄 Packing_Slip_Apex.pdf</span>
-              <span class="text-blue-300">Download</span>
-            </button>
-            <button data-doc="Gate_Pass_GP-883.pdf" class="doc-download-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium transition">
-              <span>📄 Gate_Pass_GP-883.pdf</span>
-              <span class="text-blue-300">Download</span>
-            </button>
-          </div>
-        </div>
-        <!-- Interactive SVG Route Map + Timeline -->
-        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 class="font-bold text-slate-900">Live Route / Dispatch Progress Map</h3>
-            <span id="gpsProgressLabel" class="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">58% Complete</span>
-          </div>
-          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
-            <svg viewBox="0 0 520 250" class="w-full h-auto block" role="img" aria-label="Route map from Pune Hub to Delhi NCR Warehouse">
-              <defs>
-                <pattern id="gridPattern" width="24" height="24" patternUnits="userSpaceOnUse">
-                  <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e2e8f0" stroke-width="1" />
-                </pattern>
-              </defs>
-              <rect width="520" height="250" fill="url(#gridPattern)" />
-              <!-- Highway curves -->
-              <path d="M 70 205 Q 190 165 260 128 T 445 55" fill="none" stroke="#cbd5e1" stroke-width="10" stroke-linecap="round" />
-              <path id="routeCompletedPath" d="M 70 205 Q 190 165 260 128 T 445 55" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-dasharray="520" stroke-dashoffset="218" />
-              <!-- Origin Node -->
-              <g transform="translate(70, 205)">
-                <circle r="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5" />
-                <text y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Vendor Warehouse</text>
-                <text y="41" text-anchor="middle" font-size="10" fill="#64748b">(Pune Hub)</text>
-              </g>
-              <!-- Destination Node -->
-              <g transform="translate(445, 55)">
-                <circle r="14" fill="#fef3c7" stroke="#d97706" stroke-width="2.5" />
-                <text y="-22" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Destination Warehouse</text>
-                <text y="-9" text-anchor="middle" font-size="10" fill="#64748b">(Delhi NCR Bay 4)</text>
-              </g>
-              <!-- Truck Marker -->
-              <g id="truckMarker" transform="translate(278, 120)" class="truck-float">
-                <rect x="-18" y="-12" width="36" height="22" rx="6" fill="#f59e0b" stroke="#fff" stroke-width="2" />
-                <text y="3" text-anchor="middle" font-size="12">🚚</text>
-              </g>
-            </svg>
-          </div>
-          <div class="space-y-2.5 text-xs text-slate-600 border-t border-slate-100 pt-3">
-            <div class="flex items-start gap-2.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-blue-600 mt-1 shrink-0"></span>
-              <span><strong>18 Dec, 14:15</strong> — Departed transit hub, Jhansi highway</span>
-            </div>
-            <div class="flex items-start gap-2.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-amber-500 mt-1 shrink-0"></span>
-              <span><strong>18 Dec, 09:30</strong> — Dispatched from Apex Pune plant, Gate pass generated</span>
-            </div>
-            <div class="flex items-start gap-2.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-slate-400 mt-1 shrink-0"></span>
-              <span><strong>17 Dec, 18:00</strong> — Packed and loaded into vehicle MH-12-QW-7842</span>
-            </div>
-          </div>
-        </div>
-        <!-- Dispatched Summary & Actions -->
-        <div class="lg:col-span-3 space-y-4">
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
-            <h3 class="font-bold text-slate-900 text-sm">Items Dispatched Summary</h3>
-            <div class="space-y-2 text-xs">
-              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                <div class="font-bold text-slate-900">500× Steel Ball Bearings</div>
-                <div class="text-slate-500">Batch B-11</div>
+
+            <div id="photoPreviewCard" class="rounded-xl border border-slate-200 p-3 flex items-center gap-3 bg-slate-50">
+              <img
+                id="photoPreviewImg"
+                src="https://placehold.co/120x84/e2e8f0/334155?text=GRN+Photo"
+                onerror="this.src='https://placehold.co/120x84/e2e8f0/334155?text=Photo';"
+                alt="Receiving photo preview"
+                class="w-20 h-14 object-cover rounded-lg border border-slate-300 shrink-0"
+              />
+              <div class="min-w-0 flex-1">
+                <div id="photoFileName" class="text-sm font-semibold text-slate-900 truncate">receiving_pallet_apex_PO9941.jpg</div>
+                <div id="photoFileMeta" class="text-xs text-emerald-700 font-medium">✓ Uploaded • Geotag: Delhi NCR Bay 4</div>
               </div>
-              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                <div class="font-bold text-slate-900">20× Hydraulic Actuators</div>
-                <div class="text-slate-500">Batch A-04</div>
+              <button id="clearPhotoBtn" type="button" class="text-xs text-slate-400 hover:text-rose-600 px-2 py-1" title="Remove file">✕</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Challan / Invoice Number</label>
+                <input id="challanInput" type="text" value="DC-883492" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
               </div>
-              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                <div class="font-bold text-slate-900">160× Seal Kits</div>
-                <div class="text-slate-500">Batch S-02</div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Receiver Name</label>
+                <input id="receiverInput" type="text" value="Amit Verma (Warehouse Head)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
               </div>
-            </div>
-            <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900">
-              <strong>Salesperson Rajesh Kumar</strong> notified via app &amp; SMS.
-            </div>
-            <div class="space-y-2 pt-1">
-              <button id="trackGpsBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs transition">
-                📍 Track Live GPS (Ping)
-              </button>
-              <button id="updateEtaBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition">
-                ↻ Update ETA &amp; Notify Sales
-              </button>
-              <button id="printWaybillBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-semibold text-xs transition">
-                🖨 Print Waybill
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-    <!-- ========================================================= -->
-    <!-- TAB 4: RECEIVED ITEMS & PHOTO UPLOAD (GRN)                -->
-    <!-- ========================================================= -->
-    <section id="tab-receiving" class="tab-panel hidden space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 class="text-2xl font-bold text-slate-900">Goods Receipt &amp; Verification (GRN-2026-0941)</h1>
-          <p class="text-sm text-slate-500">Verify received quantities, choose Stitching or Dispatch to Customer, upload delivery photo/challan, and notify salesperson</p>
-        </div>
-        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
-          Connected to PO: #PO-9941 (Apex Industries)
-        </span>
-      </div>
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Checklist -->
-        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="font-bold text-slate-900">Items Checklist &amp; Quantity Verification</h2>
-            <button id="markAllReceivedBtn" type="button" class="text-xs font-semibold text-blue-600 hover:text-blue-700">
-              Match All Ordered Qty
-            </button>
-          </div>
-          <div id="receivingChecklist" class="space-y-3"></div>
-          <div id="receivingSummaryBar" class="rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs font-medium text-emerald-900"></div>
-        </div>
-        <!-- Photo Upload & GRN Submission -->
-        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-          <h2 class="font-bold text-slate-900">Upload Receiving Photo &amp; Delivery Proof</h2>
-          <!-- Receiving Routing Option: Stitching vs Dispatch to Customer -->
-          <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 space-y-2.5">
-            <div class="text-xs font-bold text-slate-800 uppercase tracking-wide">Receiving Routing Option</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <label class="flex items-start gap-2.5 p-3 rounded-xl border border-indigo-200 bg-white cursor-pointer hover:border-indigo-400 transition">
-                <input type="radio" name="receivingRoute" value="Stitching" checked class="mt-0.5 text-indigo-600 focus:ring-indigo-500" />
-                <div>
-                  <div class="text-xs font-bold text-slate-900">🧵 Stitching</div>
-                  <div class="text-[11px] text-slate-500">Send received items to stitching unit</div>
-                </div>
-              </label>
-              <label class="flex items-start gap-2.5 p-3 rounded-xl border border-emerald-200 bg-white cursor-pointer hover:border-emerald-400 transition">
-                <input type="radio" name="receivingRoute" value="Dispatch to Customer" class="mt-0.5 text-emerald-600 focus:ring-emerald-500" />
-                <div>
-                  <div class="text-xs font-bold text-slate-900">🚚 Dispatch to Customer</div>
-                  <div class="text-[11px] text-slate-500">Direct dispatch to customer order</div>
-                </div>
-              </label>
-            </div>
-          </div>
-          <div
-            id="dropZone"
-            class="border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-2xl p-6 text-center bg-slate-50/70 transition cursor-pointer"
-          >
-            <input id="receivingPhotoInput" type="file" accept="image/*,.pdf" class="hidden" />
-            <svg class="w-10 h-10 text-slate-400 mx-auto mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-            <p class="text-sm font-medium text-slate-700">
-              Drag and drop delivery photo or challan here, or <span class="text-blue-600 underline">Browse Files</span>
-            </p>
-            <p class="text-xs text-slate-400 mt-1">Supports JPG, PNG, PDF up to 10MB</p>
-          </div>
-          <!-- Uploaded File Preview Card -->
-          <div id="photoPreviewCard" class="rounded-xl border border-slate-200 p-3 flex items-center gap-3 bg-slate-50">
-            <img
-              id="photoPreviewImg"
-              src="https://placehold.co/120x84/e2e8f0/334155?text=GRN+Photo"
-              onerror="this.src='https://placehold.co/120x84/e2e8f0/334155?text=Photo';"
-              alt="Receiving photo preview"
-              class="w-20 h-14 object-cover rounded-lg border border-slate-300 shrink-0"
-            />
-            <div class="min-w-0 flex-1">
-              <div id="photoFileName" class="text-sm font-semibold text-slate-900 truncate">receiving_pallet_apex_PO9941.jpg</div>
-              <div id="photoFileMeta" class="text-xs text-emerald-700 font-medium">✓ Uploaded • Geotag: Delhi NCR Bay 4</div>
-            </div>
-            <button id="clearPhotoBtn" type="button" class="text-xs text-slate-400 hover:text-rose-600 px-2 py-1" title="Remove file">✕</button>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Challan / Invoice Number</label>
-              <input id="challanInput" type="text" value="DC-883492" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Receiver Name</label>
-              <input id="receiverInput" type="text" value="Amit Verma (Warehouse Head)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Condition Notes</label>
+              <input id="notesInput" type="text" value="All items inspected, intact packaging" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div class="rounded-xl bg-blue-50 border border-blue-200 px-3.5 py-2.5 text-xs text-blue-900 flex items-center gap-2">
+              <span>🔔</span>
+              <span>Salesperson <strong>Rajesh Kumar</strong> will be notified immediately upon saving GRN.</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+              <button id="downloadGrnBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-sm font-semibold transition">
+                Download GRN Summary
+              </button>
+              <button id="saveGrnBtn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
+                Save &amp; Submit Receipt (Generate GRN)
+              </button>
             </div>
           </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Notification Drawer -->
+    <aside id="notifDrawer" class="fixed inset-0 z-50 hidden no-print" aria-modal="true" role="dialog">
+      <div id="notifBackdrop" class="fixed inset-0 bg-slate-950/50 backdrop-blur-[1px]"></div>
+      <div class="fixed right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl flex flex-col">
+        <div class="p-5 border-b border-slate-200 flex items-center justify-between">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Condition Notes</label>
-            <input id="notesInput" type="text" value="All items inspected, intact packaging" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <h3 class="font-bold text-slate-900">Salesperson Notifications Log</h3>
+            <p class="text-xs text-slate-500">Alerts triggered across PO, Follow-up, Dispatch &amp; GRN</p>
           </div>
-          <div class="rounded-xl bg-blue-50 border border-blue-200 px-3.5 py-2.5 text-xs text-blue-900 flex items-center gap-2">
-            <span>🔔</span>
-            <span>Salesperson <strong>Rajesh Kumar</strong> will be notified immediately upon saving GRN.</span>
-          </div>
-          <div class="flex flex-wrap items-center justify-end gap-2.5 pt-1">
-            <button id="downloadGrnBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-sm font-semibold transition">
-              Download GRN Summary
-            </button>
-            <button id="saveGrnBtn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
-              Save &amp; Submit Receipt (Generate GRN)
-            </button>
-          </div>
+          <button id="closeDrawerBtn" type="button" class="p-2 rounded-lg hover:bg-slate-100 text-slate-600">✕</button>
+        </div>
+        <div id="drawerLogList" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+        <div class="p-4 border-t border-slate-200 flex justify-between items-center bg-slate-50">
+          <button id="clearLogsBtn" type="button" class="text-xs font-semibold text-rose-600 hover:underline">Clear History</button>
+          <button id="closeDrawerBtn2" type="button" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold">Done</button>
         </div>
       </div>
-    </section>
-  </main>
-  <!-- Notification Drawer -->
-  <aside id="notifDrawer" class="fixed inset-0 z-50 hidden no-print" aria-modal="true" role="dialog">
-    <div id="notifBackdrop" class="fixed inset-0 bg-slate-950/50 backdrop-blur-[1px]"></div>
-    <div class="fixed right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl flex flex-col">
-      <div class="p-5 border-b border-slate-200 flex items-center justify-between">
-        <div>
-          <h3 class="font-bold text-slate-900">Salesperson Notifications Log</h3>
-          <p class="text-xs text-slate-500">Alerts triggered across PO, Follow-up, Dispatch &amp; GRN</p>
-        </div>
-        <button id="closeDrawerBtn" type="button" class="p-2 rounded-lg hover:bg-slate-100 text-slate-600">✕</button>
-      </div>
-      <div id="drawerLogList" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
-      <div class="p-4 border-t border-slate-200 flex justify-between items-center bg-slate-50">
-        <button id="clearLogsBtn" type="button" class="text-xs font-semibold text-rose-600 hover:underline">Clear History</button>
-        <button id="closeDrawerBtn2" type="button" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold">Done</button>
-      </div>
-    </div>
-  </aside>
+    </aside>
   </div>
+
   <!-- Toast Container -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2.5 max-w-sm w-full pointer-events-none no-print"></div>
+
   <script>
     (function () {
       'use strict';
       const STORAGE_KEY = 'procureflow_state_v1';
+      const QUEUE_KEY = 'procureflow_pending_queue_v1';
+      const AUTH_SESSION_KEY = 'procureflow_auth_user_v1';
+      const STAGES = ['Order Confirmed', 'In Production', 'Dispatched', 'In Transit', 'Delivered'];
+
       const DEFAULT_STATE = {
         activeTab: 'quotations',
         poNumber: null,
@@ -812,7 +904,7 @@
           { id: 'q2', name: 'Heavy Duty Hydraulic Actuators', qty: 20, price: 320.00, selected: true },
           { id: 'q3', name: 'Reinforced Seal Kits (Type B)', qty: 160, price: 10.00, selected: true }
         ],
-        stageIndex: 2, // 0: Confirmed, 1: Production, 2: Dispatched, 3: In Transit, 4: Delivered
+        stageIndex: 2,
         followupItems: [
           {
             id: 'f1',
@@ -822,7 +914,8 @@
             status: 'In Transit',
             salesperson: 'Rajesh Kumar',
             alertStatus: 'Alert Sent 10m ago',
-            eta: 'Dec 22, 2026'
+            eta: 'Dec 22, 2026',
+            note: 'Batch B-11'
           },
           {
             id: 'f2',
@@ -832,7 +925,8 @@
             status: 'Dispatched',
             salesperson: 'Rajesh Kumar',
             alertStatus: 'Delivered Alert Pending',
-            eta: 'Dec 23, 2026'
+            eta: 'Dec 23, 2026',
+            note: 'Batch A-04'
           },
           {
             id: 'f3',
@@ -842,10 +936,12 @@
             status: 'In Production',
             salesperson: 'Neha Sharma',
             alertStatus: 'Notified',
-            eta: 'Dec 25, 2026'
+            eta: 'Dec 25, 2026',
+            note: 'Batch S-02'
           }
         ],
         dispatch: {
+          dispatchId: 'DS-2026-4421',
           status: 'In Transit (On the Way)',
           eta: '20 Dec 2026, Evening',
           gpsProgress: 58
@@ -878,25 +974,61 @@
           }
         ]
       };
+
+      function cloneDefault() {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return structuredClone(DEFAULT_STATE);
-          return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+          if (!raw) return cloneDefault();
+          const parsed = JSON.parse(raw);
+          return {
+            ...cloneDefault(),
+            ...parsed,
+            dispatch: { ...cloneDefault().dispatch, ...(parsed.dispatch || {}) },
+            photoMeta: { ...cloneDefault().photoMeta, ...(parsed.photoMeta || {}) }
+          };
         } catch (err) {
           console.error('Failed to load state:', err);
-          return structuredClone(DEFAULT_STATE);
+          return cloneDefault();
         }
       }
+
       let state = loadState();
+      let _pendingUploadFile = null;
+      let _dirtySinceLastSync = false;
+
       function saveState() {
+        _dirtySinceLastSync = true;
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const slimPhoto = state.photoMeta && String(state.photoMeta.dataUrl || '').startsWith('data:')
+            ? { ...state.photoMeta, dataUrl: 'https://placehold.co/120x84/e2e8f0/334155?text=GRN+Photo' }
+            : state.photoMeta;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, photoMeta: slimPhoto }));
         } catch (err) {
           console.warn('Storage quota/error:', err);
         }
       }
-      function showToast(title, message, tone = 'success') {
+
+      function escapeHtml(str) {
+        return String(str === null || str === undefined ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function escapeAttr(str) {
+        return escapeHtml(str).replace(/'/g, '&#39;');
+      }
+
+      function formatCurrency(num) {
+        return '₹' + Number(num || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function showToast(title, message, tone = 'info') {
         const container = document.getElementById('toastContainer');
         const toast = document.createElement('div');
         const tones = {
@@ -916,14 +1048,206 @@
           setTimeout(() => toast.remove(), 220);
         }, 3200);
       }
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+
+      // ---------------- APPS SCRIPT BACKEND BRIDGE & QUEUE ----------------
+      const PF_BACKEND = {
+        webAppUrl: 'https://script.google.com/macros/s/AKfycbzTogNYyhNdtn2wF-6dK8gSbLyxd1Qu5aCVVJUclhBU4DeK8GrWEiyjSKdDezUtF1_k/exec',
+        secret: 'u4r98432j43uf843yt8hf8394yut84j9843fu42u2r2u',
+        user: { email: 'amit.verma@procureflow.local', name: 'Amit Verma', role: 'ADMIN' },
+        online: false
+      };
+
+      function getPendingQueue() {
+        try {
+          const q = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
+          return Array.isArray(q) ? q : [];
+        } catch (_) {
+          return [];
+        }
       }
-      function notifySalesperson(salesperson, message, channel = 'Slack, Email & WhatsApp') {
+
+      function setPendingQueue(q) {
+        try {
+          localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
+        } catch (_) {}
+        renderQueueBadge();
+      }
+
+      function enqueueBackendCall(action, args) {
+        const q = getPendingQueue();
+        q.push({ action, args, ts: Date.now() });
+        setPendingQueue(q);
+      }
+
+      function renderQueueBadge() {
+        const badge = document.getElementById('pendingQueueBadge');
+        const q = getPendingQueue();
+        if (!badge) return;
+        if (q.length > 0) {
+          badge.textContent = `${q.length} queued`;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+
+      function setBackendStatus(online, label) {
+        PF_BACKEND.online = online;
+        const dot = document.getElementById('backendDot');
+        const txt = document.getElementById('backendStatusText');
+        if (dot) dot.className = 'w-2 h-2 rounded-full ' + (online ? 'bg-emerald-400' : 'bg-amber-400');
+        if (txt) txt.textContent = label;
+        renderQueueBadge();
+      }
+
+      async function pfBackendCall(action, args = []) {
+        const payload = JSON.stringify({ action, args, secret: PF_BACKEND.secret });
+        const res = await fetch(PF_BACKEND.webAppUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: payload
+        });
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (_) {
+          throw new Error('Invalid JSON response from Apps Script');
+        }
+        if (!data || data.success === false) {
+          throw new Error((data && data.error) || 'Backend call failed');
+        }
+        return data;
+      }
+
+      async function syncAction(action, args, statusMsg) {
+        const callArgs = args.slice();
+        if (action !== 'authenticateUser' && action !== 'processLogin') {
+          callArgs.push(PF_BACKEND.user);
+        }
+        try {
+          const data = await pfBackendCall(action, callArgs);
+          setBackendStatus(true, statusMsg || 'Apps Script Backend: Synced');
+          flushPendingQueue();
+          return data;
+        } catch (err) {
+          console.warn(`Backend sync failed for ${action}:`, err);
+          if (action !== 'authenticateUser' && action !== 'processLogin') {
+            enqueueBackendCall(action, callArgs);
+          }
+          setBackendStatus(false, 'Apps Script Backend: Offline / Queued');
+          return null;
+        }
+      }
+
+      let _flushing = false;
+      async function flushPendingQueue() {
+        if (_flushing) return;
+        const q = getPendingQueue();
+        if (!q.length) return;
+        _flushing = true;
+        const remaining = [];
+        for (let i = 0; i < q.length; i++) {
+          const item = q[i];
+          try {
+            await pfBackendCall(item.action, item.args || []);
+          } catch (_) {
+            remaining.push(item);
+          }
+        }
+        setPendingQueue(remaining);
+        _flushing = false;
+      }
+
+      function fileToDataUrl(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ''));
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function applyBootstrapData(boot, forceOverwrite = false) {
+        if (!boot) return;
+        if (_dirtySinceLastSync && !forceOverwrite) return;
+
+        if (Array.isArray(boot.quotationItems) && boot.quotationItems.length) {
+          state.quotationItems = boot.quotationItems.map((q, idx) => ({
+            id: q.line_id || q.id || ('q' + (idx + 1)),
+            name: q.item_name || q.name || '',
+            qty: Number(q.qty || 0),
+            price: Number(q.unit_price ?? q.price ?? 0),
+            selected: q.selected !== false && String(q.selected).toLowerCase() !== 'false'
+          }));
+        }
+        if (Array.isArray(boot.purchaseOrders) && boot.purchaseOrders.length) {
+          state.poNumber = boot.purchaseOrders[0].po_id || state.poNumber;
+        }
+        if (Array.isArray(boot.followups) && boot.followups.length) {
+          state.followupItems = boot.followups.map((f, idx) => ({
+            id: f.followup_id || f.id || ('f' + (idx + 1)),
+            name: f.item_name || f.name || '',
+            po: f.po_id ? (String(f.po_id).startsWith('#') ? f.po_id : '#' + f.po_id) : (f.po || '#PO-9941'),
+            vendor: f.vendor_name || f.vendor || 'Apex Manufacturing',
+            status: f.status || 'In Transit',
+            salesperson: f.salesperson || 'Rajesh Kumar',
+            alertStatus: f.alert_status || 'Notified',
+            eta: f.eta || 'Dec 22, 2026',
+            note: f.notes || f.note || ''
+          }));
+          const maxStage = Math.max(...boot.followups.map((f) => Number(f.stage_index || 0)));
+          if (!Number.isNaN(maxStage)) state.stageIndex = Math.min(4, Math.max(0, maxStage));
+        }
+        if (Array.isArray(boot.dispatches) && boot.dispatches.length) {
+          const d = boot.dispatches[0];
+          state.dispatch = {
+            dispatchId: d.dispatch_id || 'DS-2026-4421',
+            status: d.status || state.dispatch.status,
+            eta: d.eta || state.dispatch.eta,
+            gpsProgress: Number(d.gps_progress ?? state.dispatch.gpsProgress)
+          };
+        }
+        if (Array.isArray(boot.notifications) && boot.notifications.length) {
+          state.notifications = boot.notifications.map((n, idx) => ({
+            id: n.notification_id || n.notif_id || ('n_' + idx),
+            salesperson: n.salesperson || 'Rajesh Kumar',
+            channel: n.channel || 'Slack, Email & WhatsApp',
+            message: n.message || '',
+            time: n.time_label || 'Synced'
+          }));
+        }
+        if (Array.isArray(boot.deliveryPhotos) && boot.deliveryPhotos.length) {
+          const latest = boot.deliveryPhotos[0];
+          if (latest.photo_url || latest.photo_view_url) {
+            state.photoMeta = {
+              name: latest.remarks || latest.delivery_id || 'delivery_photo.jpg',
+              meta: '✓ Synced to Sheet/Drive • ' + (latest.geotag || 'Delhi NCR Bay 4'),
+              dataUrl: latest.photo_url || latest.photo_view_url
+            };
+          }
+        }
+        _dirtySinceLastSync = false;
+        saveState();
+        _dirtySinceLastSync = false;
+        renderAll();
+      }
+
+      async function syncFromBackend(showSuccessToast = false, forceOverwrite = false) {
+        await flushPendingQueue();
+        try {
+          const boot = await pfBackendCall('getProcureFlowBootstrap', [PF_BACKEND.user]);
+          applyBootstrapData(boot, forceOverwrite);
+          setBackendStatus(true, 'Apps Script Backend: Connected & Synced');
+          if (showSuccessToast) showToast('Synced', 'Latest data loaded from Google Sheet.', 'success');
+        } catch (err) {
+          setBackendStatus(false, 'Apps Script Backend: Offline / Local fallback');
+          if (showSuccessToast) showToast('Sync Fallback', err.message || 'Using local state.', 'warn');
+        }
+      }
+
+      function notifySalesperson(salesperson, message, channel = 'Slack, Email & WhatsApp', syncRemote = true) {
         const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         state.notifications.unshift({
           id: 'n_' + Date.now(),
@@ -934,32 +1258,40 @@
         });
         saveState();
         renderNotifications();
+        if (syncRemote) {
+          syncAction('notifySalesperson', [{
+            salesperson,
+            message,
+            channel,
+            ref_id: state.poNumber || 'PO-9941'
+          }], 'Apps Script Backend: Notification Logged');
+        }
       }
-      function formatCurrency(num) {
-        return '₹' + Number(num || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      });
-      }
+
       // ---------------- TAB NAVIGATION ----------------
       function setActiveTab(tabName) {
         state.activeTab = tabName;
         saveState();
         document.querySelectorAll('.tab-btn').forEach((btn) => {
-          const isMatch = btn.dataset.tab === tabName;
-          btn.classList.toggle('tab-btn-active', isMatch);
+          btn.classList.toggle('tab-btn-active', btn.dataset.tab === tabName);
         });
         document.querySelectorAll('.tab-panel').forEach((panel) => {
           panel.classList.toggle('hidden', panel.id !== 'tab-' + tabName);
         });
       }
+
       document.querySelectorAll('.tab-btn').forEach((btn) => {
         btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
       });
+
       // ---------------- TAB 1: QUOTATIONS ----------------
       function renderQuotations() {
         const tbody = document.getElementById('quotationItemsBody');
         tbody.innerHTML = '';
+        const qFilter = (document.getElementById('quoteSearchInput').value || document.getElementById('globalSearchInput').value || '').toLowerCase().trim();
         let subtotal = 0;
         let selectedCount = 0;
+
         state.quotationItems.forEach((item) => {
           const qty = Math.max(0, Number(item.qty) || 0);
           const price = Math.max(0, Number(item.price) || 0);
@@ -968,28 +1300,31 @@
             subtotal += lineTotal;
             selectedCount++;
           }
+          if (qFilter && !String(item.name || '').toLowerCase().includes(qFilter)) return;
+
           const tr = document.createElement('tr');
-          tr.className = 'hover:bg-slate-50/80';
+          tr.className = 'hover:bg-slate-50/90 transition-colors';
           tr.innerHTML = `
             <td class="py-3 px-4">
-              <input type="checkbox" data-qid="${item.id}" class="quote-check rounded border-slate-300 text-blue-600" ${item.selected ? 'checked' : ''} />
+              <input type="checkbox" data-qid="${escapeAttr(item.id)}" class="quote-check rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" ${item.selected ? 'checked' : ''} />
             </td>
             <td class="py-3 px-4 font-medium text-slate-900">
-              <input type="text" data-qid="${item.id}" data-field="name" value="${escapeHtml(item.name)}" class="quote-edit-text w-full rounded border border-transparent hover:border-slate-300 focus:border-blue-500 focus:bg-white bg-transparent px-1.5 py-1 text-sm font-medium text-slate-900 focus:outline-none" />
+              <input type="text" data-qid="${escapeAttr(item.id)}" data-field="name" value="${escapeAttr(item.name)}" class="quote-edit-text saas-input-inline w-full rounded-lg px-2 py-1 text-sm font-medium text-slate-900" />
             </td>
             <td class="py-3 px-4 text-slate-600">
-              <input type="number" min="1" data-qid="${item.id}" data-field="qty" value="${qty}" class="quote-edit-num w-20 rounded border border-slate-200 px-2 py-1 text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+              <input type="number" min="1" data-qid="${escapeAttr(item.id)}" data-field="qty" value="${qty}" class="quote-edit-num tabular-nums w-20 rounded-lg border border-slate-200 bg-slate-50/70 focus:bg-white px-2.5 py-1 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
             </td>
             <td class="py-3 px-4 text-slate-600">
-              <input type="number" min="0" step="0.01" data-qid="${item.id}" data-field="price" value="${price}" class="quote-edit-num w-24 rounded border border-slate-200 px-2 py-1 text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+              <input type="number" min="0" step="0.01" data-qid="${escapeAttr(item.id)}" data-field="price" value="${price}" class="quote-edit-num tabular-nums w-24 rounded-lg border border-slate-200 bg-slate-50/70 focus:bg-white px-2.5 py-1 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
             </td>
-            <td class="py-3 px-4 text-right font-semibold text-slate-900">${formatCurrency(lineTotal)}</td>
+            <td class="py-3 px-4 text-right font-semibold text-slate-900 tabular-nums">${formatCurrency(lineTotal)}</td>
             <td class="py-3 px-3 text-center">
-              <button type="button" data-qid="${item.id}" class="quote-remove-btn text-slate-400 hover:text-rose-600 text-xs px-1.5 py-1 rounded" title="Remove item">✕</button>
+              <button type="button" data-qid="${escapeAttr(item.id)}" class="quote-remove-btn text-slate-400 hover:text-rose-600 hover:bg-rose-50 text-xs px-2 py-1 rounded-lg transition" title="Remove item">✕</button>
             </td>
           `;
           tbody.appendChild(tr);
         });
+
         const tax = subtotal * 0.05;
         const grand = subtotal + tax;
         document.getElementById('quoteSubtotal').textContent = formatCurrency(subtotal);
@@ -997,6 +1332,7 @@
         document.getElementById('quoteGrandTotal').textContent = formatCurrency(grand);
         document.getElementById('quoteGrandTotalTop').textContent = formatCurrency(grand);
         document.getElementById('selectAllQuoteItems').checked = state.quotationItems.length > 0 && selectedCount === state.quotationItems.length;
+
         const poLabel = document.getElementById('linkedPoLabel');
         const statusPill = document.getElementById('poStatusPill');
         if (state.poNumber) {
@@ -1005,15 +1341,20 @@
           statusPill.innerHTML = `<span class="w-2 h-2 rounded-full bg-blue-600"></span>PO Generated: ${escapeHtml(state.poNumber)}`;
         } else {
           poLabel.textContent = 'Pending';
+          statusPill.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+          statusPill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span>Approved — Ready to Order`;
         }
+
         tbody.querySelectorAll('.quote-check').forEach((chk) => {
           chk.addEventListener('change', (e) => {
             const target = state.quotationItems.find((i) => i.id === e.target.dataset.qid);
             if (target) target.selected = e.target.checked;
             saveState();
             renderQuotations();
+            syncAction('updateQuotationItems', [{ quotation_id: 'QT-2026-8842', items: state.quotationItems }], 'Apps Script Backend: Quotation Saved');
           });
         });
+
         tbody.querySelectorAll('.quote-edit-text').forEach((inp) => {
           inp.addEventListener('change', (e) => {
             const target = state.quotationItems.find((i) => i.id === e.target.dataset.qid);
@@ -1021,9 +1362,11 @@
               target.name = e.target.value.trim() || target.name;
               saveState();
               renderQuotations();
+              syncAction('updateQuotationItems', [{ quotation_id: 'QT-2026-8842', items: state.quotationItems }], 'Apps Script Backend: Quotation Saved');
             }
           });
         });
+
         tbody.querySelectorAll('.quote-edit-num').forEach((inp) => {
           inp.addEventListener('change', (e) => {
             const target = state.quotationItems.find((i) => i.id === e.target.dataset.qid);
@@ -1033,16 +1376,20 @@
             target[field] = field === 'qty' ? Math.max(1, isNaN(val) ? 1 : val) : Math.max(0, isNaN(val) ? 0 : val);
             saveState();
             renderQuotations();
+            syncAction('updateQuotationItems', [{ quotation_id: 'QT-2026-8842', items: state.quotationItems }], 'Apps Script Backend: Quotation Saved');
           });
         });
+
         tbody.querySelectorAll('.quote-remove-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             state.quotationItems = state.quotationItems.filter((i) => i.id !== btn.dataset.qid);
             saveState();
             renderQuotations();
+            syncAction('updateQuotationItems', [{ quotation_id: 'QT-2026-8842', items: state.quotationItems }], 'Apps Script Backend: Item Removed');
           });
         });
       }
+
       function createOrderFromQuotation(modeLabel) {
         const selected = state.quotationItems.filter((i) => i.selected);
         if (selected.length === 0) {
@@ -1055,12 +1402,21 @@
         const banner = document.getElementById('quoteActionBanner');
         banner.classList.remove('hidden');
         banner.textContent = `${modeLabel}: Generated ${state.poNumber} for ${selected.length} item(s). Salesperson Rajesh Kumar has been notified.`;
-        notifySalesperson(
-          'Rajesh Kumar',
-          `${modeLabel}: Generated ${state.poNumber} (${selected.length} items).`
-        );
+        notifySalesperson('Rajesh Kumar', `${modeLabel}: Generated ${state.poNumber} (${selected.length} items).`, 'Slack, Email & WhatsApp', false);
         showToast('Purchase Order Created', `${state.poNumber} generated & Rajesh Kumar notified.`, 'success');
+
+        syncAction('convertQuotationToPO', [{
+          po_id: state.poNumber,
+          quotation_id: 'QT-2026-8842',
+          vendor_name: 'Apex Manufacturing',
+          vendor_company: 'Apex Industries',
+          salesperson: 'Rajesh Kumar',
+          tax_pct: 5,
+          mode: modeLabel,
+          items: selected.map((i) => ({ name: i.name, qty: i.qty, price: i.price }))
+        }], 'Apps Script Backend: PO Saved to Sheet');
       }
+
       const addCustomItemPanel = document.getElementById('addCustomItemPanel');
       document.getElementById('addCustomItemBtn').addEventListener('click', () => {
         addCustomItemPanel.classList.toggle('hidden');
@@ -1085,15 +1441,21 @@
           selected: true
         });
         document.getElementById('newItemName').value = '';
+        addCustomItemPanel.classList.add('hidden');
         saveState();
         renderQuotations();
         showToast('Item Added', `${name} added to order items.`, 'success');
+        syncAction('updateQuotationItems', [{ quotation_id: 'QT-2026-8842', items: state.quotationItems }], 'Apps Script Backend: Item Added');
       });
+
       document.getElementById('selectAllQuoteItems').addEventListener('change', (e) => {
         state.quotationItems.forEach((i) => (i.selected = e.target.checked));
         saveState();
         renderQuotations();
+        syncAction('updateQuotationItems', [{ quotation_id: 'QT-2026-8842', items: state.quotationItems }], 'Apps Script Backend: Quotation Saved');
       });
+
+      document.getElementById('quoteSearchInput').addEventListener('input', renderQuotations);
       document.getElementById('topOrderAllBtn').addEventListener('click', () => createOrderFromQuotation('Order Selected Items'));
       document.getElementById('orderAllItemsBtn').addEventListener('click', () => createOrderFromQuotation('Order Selected Items'));
       document.getElementById('convertPoBtn').addEventListener('click', () => createOrderFromQuotation('Converted Selected to PO'));
@@ -1101,8 +1463,8 @@
         notifySalesperson('Rajesh Kumar', 'Manual alert: Quotation #QT-2026-8842 is approved and ready for fulfillment.');
         showToast('Sales Team Notified', 'Rajesh Kumar received the quotation approval alert.', 'info');
       });
+
       // ---------------- TAB 2: FOLLOW-UP ----------------
-      const STAGES = ['Order Confirmed', 'In Production', 'Dispatched', 'In Transit', 'Delivered'];
       function renderFollowup() {
         const stepper = document.getElementById('progressStepper');
         stepper.innerHTML = '';
@@ -1121,23 +1483,41 @@
           `;
           stepper.appendChild(div);
         });
+
         const search = (document.getElementById('followupSearch').value || document.getElementById('globalSearchInput').value || '').toLowerCase().trim();
         const statusFilter = document.getElementById('followupStatusFilter').value;
-        const vendorFilter = document.getElementById('followupVendorFilter').value;
-        const salesFilter = document.getElementById('followupSalesFilter').value;
+        const vendorSelect = document.getElementById('followupVendorFilter');
+        const salesSelect = document.getElementById('followupSalesFilter');
+        const prevVendor = vendorSelect.value;
+        const prevSales = salesSelect.value;
+
+        const vendors = Array.from(new Set(['Apex Manufacturing', 'Delta Seals', ...state.followupItems.map(i => i.vendor).filter(Boolean)]));
+        const salespersons = Array.from(new Set(['Rajesh Kumar', 'Neha Sharma', ...state.followupItems.map(i => i.salesperson).filter(Boolean)]));
+
+        vendorSelect.innerHTML = '<option value="ALL">Vendor: All</option>' + vendors.map(v => `<option value="${escapeAttr(v)}">${escapeHtml(v)}</option>`).join('');
+        salesSelect.innerHTML = '<option value="ALL">Salesperson: All</option>' + salespersons.map(s => `<option value="${escapeAttr(s)}">${escapeHtml(s)}</option>`).join('');
+        vendorSelect.value = vendors.includes(prevVendor) || prevVendor === 'ALL' ? prevVendor : 'ALL';
+        salesSelect.value = salespersons.includes(prevSales) || prevSales === 'ALL' ? prevSales : 'ALL';
+
+        const vendorFilter = vendorSelect.value;
+        const salesFilter = salesSelect.value;
+
         const tbody = document.getElementById('followupTableBody');
         tbody.innerHTML = '';
+
         const filtered = state.followupItems.filter((item) => {
-          const matchesSearch = !search || `${item.name} ${item.po} ${item.vendor} ${item.salesperson}`.toLowerCase().includes(search);
+          const matchesSearch = !search || `${item.name} ${item.po} ${item.vendor} ${item.salesperson} ${item.note || ''}`.toLowerCase().includes(search);
           const matchesStatus = statusFilter === 'ALL' || item.status === statusFilter;
           const matchesVendor = vendorFilter === 'ALL' || item.vendor === vendorFilter;
           const matchesSales = salesFilter === 'ALL' || item.salesperson === salesFilter;
           return matchesSearch && matchesStatus && matchesVendor && matchesSales;
         });
+
         if (filtered.length === 0) {
           tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">No items match the current filter.</td></tr>`;
           return;
         }
+
         filtered.forEach((item) => {
           const tr = document.createElement('tr');
           tr.className = 'hover:bg-slate-50';
@@ -1147,21 +1527,39 @@
               <div class="text-xs text-slate-500">${escapeHtml(item.po)} • ${escapeHtml(item.vendor)}</div>
             </td>
             <td class="py-3 px-4">
-              <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700">${escapeHtml(item.status)}</span>
+              <select data-fid="${escapeAttr(item.id)}" class="fu-status-select rounded-lg border border-slate-200 bg-blue-50 text-blue-700 px-2 py-1 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-blue-500">
+                ${['Order Confirmed', 'In Production', 'Dispatched', 'In Transit', 'Delivered', 'In Stitching', 'Ready for Dispatch to Customer']
+                  .map(st => `<option value="${escapeAttr(st)}" ${item.status === st ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('')}
+              </select>
             </td>
             <td class="py-3 px-4">
               <div class="font-medium text-slate-800">${escapeHtml(item.salesperson)}</div>
               <div class="text-[11px] text-slate-500">${escapeHtml(item.alertStatus)}</div>
             </td>
             <td class="py-3 px-4 text-slate-700">${escapeHtml(item.eta)}</td>
-            <td class="py-3 px-4 text-right">
-              <button data-fid="${item.id}" class="ping-item-btn px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700">
+            <td class="py-3 px-4 text-right whitespace-nowrap space-x-1.5">
+              <button data-fid="${escapeAttr(item.id)}" class="ping-item-btn px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700">
                 Notify Sales
+              </button>
+              <button data-fid="${escapeAttr(item.id)}" class="del-followup-btn px-2.5 py-1.5 rounded-lg border border-rose-200 hover:bg-rose-50 text-xs font-semibold text-rose-600" title="Delete follow-up">
+                ✕
               </button>
             </td>
           `;
           tbody.appendChild(tr);
         });
+
+        tbody.querySelectorAll('.fu-status-select').forEach((sel) => {
+          sel.addEventListener('change', (e) => {
+            const item = state.followupItems.find((f) => f.id === e.target.dataset.fid);
+            if (!item) return;
+            item.status = e.target.value;
+            saveState();
+            renderFollowup();
+            syncAction('updateFollowupItem', [{ followup_id: item.id, status: item.status, alert_status: item.alertStatus, eta: item.eta }], 'Apps Script Backend: Follow-up Updated');
+          });
+        });
+
         tbody.querySelectorAll('.ping-item-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             const item = state.followupItems.find((f) => f.id === btn.dataset.fid);
@@ -1170,14 +1568,104 @@
             saveState();
             renderFollowup();
             notifySalesperson(item.salesperson, `Follow-up update for ${item.name} (${item.po}) — Status: ${item.status}.`);
+            syncAction('updateFollowupItem', [{ followup_id: item.id, status: item.status, alert_status: item.alertStatus, eta: item.eta }]);
             showToast('Salesperson Alerted', `${item.salesperson} notified about ${item.po}.`, 'info');
           });
         });
+
+        tbody.querySelectorAll('.del-followup-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const fid = btn.dataset.fid;
+            state.followupItems = state.followupItems.filter((f) => f.id !== fid);
+            saveState();
+            renderFollowup();
+            showToast('Follow-up Removed', 'Entry deleted from tracking list.', 'info');
+            syncAction('deleteFollowup', [fid], 'Apps Script Backend: Follow-up Deleted');
+          });
+        });
       }
-      ['followupSearch', 'followupStatusFilter', 'followupVendorFilter', 'followupSalesFilter', 'globalSearchInput'].forEach((id) => {
-        document.getElementById(id).addEventListener('input', renderFollowup);
-        document.getElementById(id).addEventListener('change', renderFollowup);
+
+      const createFollowupCard = document.getElementById('createFollowupCard');
+      document.getElementById('toggleCreateFollowupBtn').addEventListener('click', () => {
+        createFollowupCard.classList.toggle('hidden');
+        if (!createFollowupCard.classList.contains('hidden')) {
+          document.getElementById('fuItemName').focus();
+        }
       });
+      document.getElementById('closeCreateFollowupBtn').addEventListener('click', () => createFollowupCard.classList.add('hidden'));
+
+      document.getElementById('createFollowupForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = (document.getElementById('fuItemName').value || '').trim();
+        let po = (document.getElementById('fuPoNumber').value || '').trim() || (state.poNumber || '#PO-9941');
+        if (!po.startsWith('#')) po = '#' + po;
+        const vendor = (document.getElementById('fuVendor').value || '').trim() || 'Apex Manufacturing';
+        const status = document.getElementById('fuStatus').value || 'In Production';
+        const salesperson = (document.getElementById('fuSalesperson').value || '').trim() || 'Rajesh Kumar';
+        const eta = (document.getElementById('fuEta').value || '').trim() || 'TBD';
+        const note = (document.getElementById('fuNote').value || '').trim();
+        const shouldNotify = document.getElementById('fuNotifyCheckbox').checked;
+
+        if (!name) {
+          showToast('Item required', 'Please enter an item name for the follow-up.', 'warn');
+          return;
+        }
+
+        const newEntry = {
+          id: 'f_' + Date.now(),
+          name,
+          po,
+          vendor,
+          status,
+          salesperson,
+          alertStatus: shouldNotify ? 'Notified just now' : 'Pending alert',
+          eta,
+          note
+        };
+        state.followupItems.unshift(newEntry);
+        const stageIdx = STAGES.indexOf(status);
+        if (stageIdx >= 0) state.stageIndex = Math.max(state.stageIndex, stageIdx);
+        saveState();
+        renderFollowup();
+
+        if (shouldNotify) {
+          const msg = note
+            ? `New follow-up created for ${name} (${po}) — Status: ${status}, ETA: ${eta}. Note: ${note}`
+            : `New follow-up created for ${name} (${po}) — Status: ${status}, ETA: ${eta}.`;
+          notifySalesperson(salesperson, msg, 'Slack, Email & WhatsApp', false);
+        }
+
+        syncAction('createFollowup', [{
+          followup_id: newEntry.id,
+          po_id: po.replace(/^#/, ''),
+          item_name: name,
+          vendor_name: vendor,
+          status,
+          stage_index: stageIdx >= 0 ? stageIdx : 1,
+          salesperson,
+          eta,
+          note,
+          notify_now: shouldNotify
+        }], 'Apps Script Backend: Follow-up Saved');
+
+        e.target.reset();
+        document.getElementById('fuPoNumber').value = state.poNumber ? '#' + state.poNumber.replace(/^#/, '') : '#PO-9941';
+        document.getElementById('fuSalesperson').value = salesperson;
+        document.getElementById('fuEta').value = 'Dec 28, 2026';
+        document.getElementById('fuNotifyCheckbox').checked = true;
+        createFollowupCard.classList.add('hidden');
+        showToast('Follow-up Created', `${name} added to tracking.`, 'success');
+      });
+
+      ['followupSearch', 'followupStatusFilter', 'followupVendorFilter', 'followupSalesFilter', 'globalSearchInput'].forEach((id) => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', () => {
+          renderFollowup();
+          if (id === 'globalSearchInput') renderQuotations();
+        });
+        el.addEventListener('change', renderFollowup);
+      });
+
       document.getElementById('advanceStageBtn').addEventListener('click', () => {
         state.stageIndex = (state.stageIndex + 1) % STAGES.length;
         const currentStage = STAGES[state.stageIndex];
@@ -1186,11 +1674,16 @@
         renderFollowup();
         notifySalesperson('Rajesh Kumar', `Order pipeline moved to "${currentStage}".`);
         showToast('Stage Updated', `All items now marked as ${currentStage}.`, 'success');
+        syncAction('updateFollowupStage', [state.stageIndex, currentStage], 'Apps Script Backend: Stage Updated');
       });
+
       document.getElementById('batchReminderBtn').addEventListener('click', () => {
-        notifySalesperson('Rajesh Kumar', 'Batch reminder dispatched to vendors for pending POs.');
+        const msg = 'Batch reminder dispatched to vendors for pending POs.';
+        notifySalesperson('Rajesh Kumar', msg, 'WhatsApp & Email', false);
         showToast('Reminders Sent', 'Batch vendor reminders logged & salesperson notified.', 'info');
+        syncAction('sendBatchVendorReminder', [msg], 'Apps Script Backend: Reminder Sent');
       });
+
       document.getElementById('exportTrackingBtn').addEventListener('click', () => {
         const rows = [['Item', 'PO', 'Vendor', 'Status', 'Salesperson', 'ETA']];
         state.followupItems.forEach((f) => rows.push([f.name, f.po, f.vendor, f.status, f.salesperson, f.eta]));
@@ -1204,6 +1697,7 @@
         URL.revokeObjectURL(url);
         showToast('Export Complete', 'Downloaded procureflow_tracking.csv', 'success');
       });
+
       // ---------------- TAB 3: DISPATCH ----------------
       function renderDispatch() {
         document.getElementById('dispatchStatusText').textContent = state.dispatch.status;
@@ -1219,6 +1713,7 @@
         const y = Math.round(205 - (150 * state.dispatch.gpsProgress) / 100);
         truck.setAttribute('transform', `translate(${x}, ${y})`);
       }
+
       document.getElementById('trackGpsBtn').addEventListener('click', () => {
         state.dispatch.gpsProgress = Math.min(100, state.dispatch.gpsProgress + 12);
         if (state.dispatch.gpsProgress === 100) {
@@ -1227,15 +1722,20 @@
         saveState();
         renderDispatch();
         showToast('GPS Pinged', `Vehicle MH-12-QW-7842 is now at ${state.dispatch.gpsProgress}% of route.`, 'info');
+        syncAction('pingDispatchGps', [state.dispatch.dispatchId || 'DS-2026-4421'], 'Apps Script Backend: GPS Updated');
       });
+
       document.getElementById('updateEtaBtn').addEventListener('click', () => {
         state.dispatch.eta = '20 Dec 2026, 04:30 PM (Updated)';
         saveState();
         renderDispatch();
-        notifySalesperson('Rajesh Kumar', 'Dispatch #DS-2026-4421 ETA updated to 20 Dec 2026, 04:30 PM.');
+        notifySalesperson('Rajesh Kumar', 'Dispatch #DS-2026-4421 ETA updated to 20 Dec 2026, 04:30 PM.', 'Slack, Email & WhatsApp', false);
         showToast('ETA Updated', 'Rajesh Kumar notified about revised delivery time.', 'success');
+        syncAction('updateDispatchEta', [state.dispatch.dispatchId || 'DS-2026-4421', state.dispatch.eta], 'Apps Script Backend: ETA Updated');
       });
+
       document.getElementById('printWaybillBtn').addEventListener('click', () => window.print());
+
       document.querySelectorAll('.doc-download-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const docName = btn.dataset.doc;
@@ -1249,6 +1749,7 @@
           showToast('Document Downloaded', docName, 'info');
         });
       });
+
       // ---------------- TAB 4: RECEIVING & GRN ----------------
       function renderReceiving() {
         const container = document.getElementById('receivingChecklist');
@@ -1257,9 +1758,11 @@
         let totalReceived = 0;
         let totalDamaged = 0;
         const activeRoute = state.receivingRoute || 'Stitching';
+
         document.querySelectorAll('input[name="receivingRoute"]').forEach((radio) => {
           radio.checked = radio.value === activeRoute;
         });
+
         state.receiving.forEach((item) => {
           const itemRouting = item.routing || activeRoute;
           totalOrdered += item.ordered;
@@ -1270,11 +1773,11 @@
           row.innerHTML = `
             <div class="flex flex-wrap items-center justify-between gap-2">
               <label class="flex items-center gap-2.5 font-semibold text-sm text-slate-900 cursor-pointer">
-                <input type="checkbox" data-rid="${item.id}" class="rec-check rounded text-emerald-600" ${item.checked ? 'checked' : ''} />
+                <input type="checkbox" data-rid="${escapeAttr(item.id)}" class="rec-check rounded text-emerald-600" ${item.checked ? 'checked' : ''} />
                 <span>${escapeHtml(item.name)}</span>
               </label>
               <div class="flex items-center gap-2">
-                <select data-rid="${item.id}" class="rec-routing rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                <select data-rid="${escapeAttr(item.id)}" class="rec-routing rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
                   <option value="Stitching" ${itemRouting === 'Stitching' ? 'selected' : ''}>Stitching</option>
                   <option value="Dispatch to Customer" ${itemRouting === 'Dispatch to Customer' ? 'selected' : ''}>Dispatch to Customer</option>
                 </select>
@@ -1289,18 +1792,20 @@
               </div>
               <label class="bg-white rounded-lg border border-slate-200 px-2.5 py-1 flex items-center justify-between gap-1">
                 <span class="text-slate-500">Received:</span>
-                <input type="number" min="0" data-rid="${item.id}" data-field="received" value="${item.received}" class="rec-num w-16 text-right font-semibold text-slate-900 focus:outline-none" />
+                <input type="number" min="0" data-rid="${escapeAttr(item.id)}" data-field="received" value="${item.received}" class="rec-num w-16 text-right font-semibold text-slate-900 focus:outline-none" />
               </label>
               <label class="bg-white rounded-lg border border-slate-200 px-2.5 py-1 flex items-center justify-between gap-1">
                 <span class="text-slate-500">Damaged:</span>
-                <input type="number" min="0" data-rid="${item.id}" data-field="damaged" value="${item.damaged}" class="rec-num w-16 text-right font-semibold text-slate-900 focus:outline-none" />
+                <input type="number" min="0" data-rid="${escapeAttr(item.id)}" data-field="damaged" value="${item.damaged}" class="rec-num w-16 text-right font-semibold text-slate-900 focus:outline-none" />
               </label>
             </div>
           `;
           container.appendChild(row);
         });
+
         document.getElementById('receivingSummaryBar').textContent =
           `✓ ${state.receiving.length} items inspected • Routing: ${activeRoute} • ${totalReceived}/${totalOrdered} total units received • ${totalDamaged} damaged.`;
+
         container.querySelectorAll('.rec-check').forEach((chk) => {
           chk.addEventListener('change', (e) => {
             const target = state.receiving.find((r) => r.id === e.target.dataset.rid);
@@ -1308,6 +1813,7 @@
             saveState();
           });
         });
+
         container.querySelectorAll('.rec-routing').forEach((sel) => {
           sel.addEventListener('change', (e) => {
             const target = state.receiving.find((r) => r.id === e.target.dataset.rid);
@@ -1318,6 +1824,7 @@
             }
           });
         });
+
         container.querySelectorAll('.rec-num').forEach((inp) => {
           inp.addEventListener('change', (e) => {
             const target = state.receiving.find((r) => r.id === e.target.dataset.rid);
@@ -1328,10 +1835,12 @@
             renderReceiving();
           });
         });
+
         document.getElementById('photoFileName').textContent = state.photoMeta.name;
         document.getElementById('photoFileMeta').textContent = state.photoMeta.meta;
         document.getElementById('photoPreviewImg').src = state.photoMeta.dataUrl;
       }
+
       document.querySelectorAll('input[name="receivingRoute"]').forEach((radio) => {
         radio.addEventListener('change', (e) => {
           if (!e.target.checked) return;
@@ -1341,6 +1850,7 @@
           renderReceiving();
         });
       });
+
       document.getElementById('markAllReceivedBtn').addEventListener('click', () => {
         state.receiving.forEach((r) => {
           r.received = r.ordered;
@@ -1351,6 +1861,7 @@
         renderReceiving();
         showToast('Checklist Matched', 'All received quantities matched to ordered qty.', 'info');
       });
+
       const dropZone = document.getElementById('dropZone');
       const photoInput = document.getElementById('receivingPhotoInput');
       dropZone.addEventListener('click', () => photoInput.click());
@@ -1371,7 +1882,9 @@
         const file = e.target.files && e.target.files[0];
         if (file) handleUploadedPhoto(file);
       });
+
       function handleUploadedPhoto(file) {
+        _pendingUploadFile = file;
         const sizeKb = (file.size / 1024).toFixed(1);
         const reader = new FileReader();
         reader.onload = () => {
@@ -1386,7 +1899,9 @@
         };
         reader.readAsDataURL(file);
       }
+
       document.getElementById('clearPhotoBtn').addEventListener('click', () => {
+        _pendingUploadFile = null;
         state.photoMeta = {
           name: 'No photo attached',
           meta: 'Please upload a delivery photo or challan',
@@ -1395,6 +1910,7 @@
         saveState();
         renderReceiving();
       });
+
       function buildGrnText() {
         const challan = document.getElementById('challanInput').value.trim();
         const receiver = document.getElementById('receiverInput').value.trim();
@@ -1414,6 +1930,7 @@
           lines
         ].join('\n');
       }
+
       document.getElementById('downloadGrnBtn').addEventListener('click', () => {
         const blob = new Blob([buildGrnText()], { type: 'text/plain;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
@@ -1424,11 +1941,14 @@
         URL.revokeObjectURL(url);
         showToast('GRN Exported', 'Downloaded GRN-2026-0941-Summary.txt', 'success');
       });
-      document.getElementById('saveGrnBtn').addEventListener('click', () => {
+
+      document.getElementById('saveGrnBtn').addEventListener('click', async () => {
         const challan = document.getElementById('challanInput').value.trim() || 'N/A';
         const receiver = document.getElementById('receiverInput').value.trim() || 'Warehouse Team';
+        const notes = document.getElementById('notesInput').value.trim() || '';
         const route = state.receivingRoute || 'Stitching';
-        state.stageIndex = 4; // Delivered
+
+        state.stageIndex = 4;
         state.followupItems.forEach((f) => {
           if (f.po === '#PO-9941') {
             f.status = route === 'Stitching' ? 'In Stitching' : 'Ready for Dispatch to Customer';
@@ -1437,12 +1957,42 @@
         });
         saveState();
         renderFollowup();
-        notifySalesperson(
-          'Rajesh Kumar',
-          `GRN-2026-0941 saved (Challan ${challan}, Routing: ${route}) by ${receiver}. Photo proof: ${state.photoMeta.name}.`
-        );
+        notifySalesperson('Rajesh Kumar', `GRN-2026-0941 saved (Challan ${challan}, Routing: ${route}) by ${receiver}. Photo proof: ${state.photoMeta.name}.`, 'Slack, Email & WhatsApp', false);
         showToast('GRN Submitted', `Saved under ${route} & Rajesh Kumar notified!`, 'success');
+
+        let base64Data = '';
+        let mimeType = 'image/jpeg';
+        let fileName = state.photoMeta.name || 'receiving_photo.jpg';
+        if (_pendingUploadFile) {
+          base64Data = await fileToDataUrl(_pendingUploadFile);
+          mimeType = _pendingUploadFile.type || 'image/jpeg';
+          fileName = _pendingUploadFile.name;
+        }
+
+        const res = await syncAction('saveGrnReceipt', [{
+          grn_id: 'GRN-2026-0941',
+          po_id: (state.poNumber || 'PO-9941').replace(/^#/, ''),
+          dispatch_id: 'DS-2026-4421',
+          vendor_name: 'Apex Manufacturing',
+          challan_no: challan,
+          receiver_name: receiver,
+          receiving_option: route,
+          notes,
+          checklist: state.receiving,
+          photo_name: fileName,
+          base64Data,
+          mimeType
+        }], 'Apps Script Backend: GRN & Photo Saved');
+
+        if (res && res.photo && res.photo.photo_url) {
+          state.photoMeta.dataUrl = res.photo.photo_url;
+          state.photoMeta.meta = '✓ Uploaded to Drive & Sheet';
+          saveState();
+          renderReceiving();
+          showToast('Sheet Synced', 'GRN-2026-0941 saved to Google Sheet & Drive.', 'success');
+        }
       });
+
       // ---------------- NOTIFICATIONS DRAWER ----------------
       function renderNotifications() {
         const badge = document.getElementById('notifBadge');
@@ -1450,24 +2000,21 @@
         const drawerList = document.getElementById('drawerLogList');
         const followupList = document.getElementById('followupLogList');
         const html = state.notifications.length
-          ? state.notifications
-              .map(
-                (n) => `
-                <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
-                  <div class="flex items-center justify-between text-xs">
-                    <span class="font-bold text-slate-900">${escapeHtml(n.salesperson)}</span>
-                    <span class="text-slate-400">${escapeHtml(n.time)}</span>
-                  </div>
-                  <div class="text-xs text-slate-700">${escapeHtml(n.message)}</div>
-                  <div class="text-[11px] font-medium text-blue-600">${escapeHtml(n.channel)}</div>
+          ? state.notifications.map((n) => `
+              <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-bold text-slate-900">${escapeHtml(n.salesperson)}</span>
+                  <span class="text-slate-400">${escapeHtml(n.time)}</span>
                 </div>
-              `
-              )
-              .join('')
+                <div class="text-xs text-slate-700">${escapeHtml(n.message)}</div>
+                <div class="text-[11px] font-medium text-blue-600">${escapeHtml(n.channel)}</div>
+              </div>
+            `).join('')
           : '<p class="text-xs text-slate-400 text-center py-6">No notifications yet.</p>';
         drawerList.innerHTML = html;
         followupList.innerHTML = html;
       }
+
       const drawer = document.getElementById('notifDrawer');
       function openDrawer() { drawer.classList.remove('hidden'); }
       function closeDrawer() { drawer.classList.add('hidden'); }
@@ -1479,13 +2026,33 @@
         state.notifications = [];
         saveState();
         renderNotifications();
+        syncAction('clearNotifications', [], 'Apps Script Backend: Notifications Cleared');
       });
+
       document.getElementById('resetDemoBtn').addEventListener('click', () => {
         localStorage.removeItem(STORAGE_KEY);
-        state = structuredClone(DEFAULT_STATE);
+        localStorage.removeItem(QUEUE_KEY);
+        _dirtySinceLastSync = false;
+        state = cloneDefault();
         renderAll();
         showToast('Demo Reset', 'Restored initial ProcureFlow data.', 'info');
       });
+
+      document.getElementById('syncFromSheetBtn').addEventListener('click', () => syncFromBackend(true, true));
+
+      function renderUserProfile(user) {
+        if (!user) return;
+        const name = user.name || user.email || 'Amit Verma';
+        const role = user.role || 'Procurement Lead';
+        const initials = name.split(/\s+/).map(p => p[0]).join('').slice(0, 2).toUpperCase() || 'AV';
+        const avatar = document.getElementById('userAvatarBadge');
+        const nameEl = document.getElementById('userNameLabel');
+        const roleEl = document.getElementById('userRoleLabel');
+        if (avatar) avatar.textContent = initials;
+        if (nameEl) nameEl.textContent = name;
+        if (roleEl) roleEl.textContent = role;
+      }
+
       function renderAll() {
         setActiveTab(state.activeTab);
         renderQuotations();
@@ -1493,211 +2060,10 @@
         renderDispatch();
         renderReceiving();
         renderNotifications();
+        renderQueueBadge();
       }
-      // ---------------- APPS SCRIPT BACKEND BRIDGE ----------------
-      const PF_BACKEND = {
-        webAppUrl: 'https://script.google.com/macros/s/AKfycbzTogNYyhNdtn2wF-6dK8gSbLyxd1Qu5aCVVJUclhBU4DeK8GrWEiyjSKdDezUtF1_k/exec',
-        secret: 'u4r98432j43uf843yt8hf8394yut84j9843fu42u2r2u',
-        user: { email: 'admin@purchase.local', name: 'Amit Verma', role: 'ADMIN' },
-        online: false
-      };
-      function setBackendStatus(online, label) {
-        PF_BACKEND.online = online;
-        const dot = document.getElementById('backendDot');
-        const txt = document.getElementById('backendStatusText');
-        if (dot) dot.className = 'w-2 h-2 rounded-full ' + (online ? 'bg-emerald-400' : 'bg-amber-400');
-        if (txt) txt.textContent = label;
-      }
-      async function pfBackendCall(action, args = []) {
-        const res = await fetch(PF_BACKEND.webAppUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action, args, secret: PF_BACKEND.secret })
-        });
-        const data = await res.json();
-        if (!data || data.success === false) {
-          throw new Error((data && data.error) || 'Backend call failed');
-        }
-        return data;
-      }
-      function fileToDataUrl(file) {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result || ''));
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
-      }
-      function persistSafeState() {
-        try {
-          const slimPhoto = state.photoMeta && String(state.photoMeta.dataUrl || '').startsWith('data:')
-            ? { ...state.photoMeta, dataUrl: 'https://placehold.co/120x84/e2e8f0/334155?text=GRN+Photo' }
-            : state.photoMeta;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, photoMeta: slimPhoto }));
-        } catch (err) {
-          console.warn('Storage quota/error:', err);
-        }
-      }
-      function applyBootstrapData(boot) {
-        if (!boot) return;
-        if (Array.isArray(boot.quotationItems) && boot.quotationItems.length) {
-          state.quotationItems = boot.quotationItems.map((q, idx) => ({
-            id: q.line_id || ('q' + (idx + 1)),
-            name: q.item_name || q.name || '',
-            qty: Number(q.qty || 0),
-            price: Number(q.unit_price ?? q.price ?? 0),
-            selected: q.selected !== false && String(q.selected).toLowerCase() !== 'false'
-          }));
-        }
-        if (Array.isArray(boot.purchaseOrders) && boot.purchaseOrders.length) {
-          state.poNumber = boot.purchaseOrders[0].po_id || state.poNumber;
-        }
-        if (Array.isArray(boot.followups) && boot.followups.length) {
-          state.followupItems = boot.followups.map((f, idx) => ({
-            id: f.followup_id || ('f' + (idx + 1)),
-            name: f.item_name || '',
-            po: f.po_id ? (String(f.po_id).startsWith('#') ? f.po_id : '#' + f.po_id) : '#PO-9941',
-            vendor: f.vendor || 'Apex Manufacturing',
-            status: f.status || 'In Transit',
-            salesperson: f.salesperson || 'Rajesh Kumar',
-            alertStatus: f.alert_status || 'Notified',
-            eta: f.eta || 'Dec 22, 2026'
-          }));
-          const maxStage = Math.max(...boot.followups.map((f) => Number(f.stage_index || 0)));
-          if (!Number.isNaN(maxStage)) state.stageIndex = Math.min(4, Math.max(0, maxStage));
-        }
-        if (Array.isArray(boot.dispatches) && boot.dispatches.length) {
-          const d = boot.dispatches[0];
-          state.dispatch = {
-            status: d.status || state.dispatch.status,
-            eta: d.eta || state.dispatch.eta,
-            gpsProgress: Number(d.gps_progress ?? state.dispatch.gpsProgress)
-          };
-        }
-        if (Array.isArray(boot.notifications) && boot.notifications.length) {
-          state.notifications = boot.notifications.map((n, idx) => ({
-            id: n.notif_id || ('n_' + idx),
-            salesperson: n.salesperson || 'Rajesh Kumar',
-            channel: n.channel || 'Slack, Email & WhatsApp',
-            message: n.message || '',
-            time: n.time_label || 'Synced'
-          }));
-        }
-        if (Array.isArray(boot.deliveryPhotos) && boot.deliveryPhotos.length) {
-          const latest = boot.deliveryPhotos[0];
-          if (latest.photo_url || latest.photo_view_url) {
-            state.photoMeta = {
-              name: latest.remarks || latest.delivery_id || 'delivery_photo.jpg',
-              meta: '✓ Synced to Sheet/Drive • ' + (latest.geotag || 'Delhi NCR Bay 4'),
-              dataUrl: latest.photo_url || latest.photo_view_url
-            };
-          }
-        }
-        persistSafeState();
-        renderAll();
-      }
-      async function syncFromBackend(showSuccessToast = false) {
-        try {
-          const boot = await pfBackendCall('getProcureFlowBootstrap', [PF_BACKEND.user]);
-          applyBootstrapData(boot);
-          setBackendStatus(true, 'Apps Script Backend: Connected & Synced');
-          if (showSuccessToast) showToast('Synced', 'Latest data loaded from Google Sheet.', 'success');
-        } catch (err) {
-          setBackendStatus(false, 'Apps Script Backend: Offline / Local fallback');
-          if (showSuccessToast) showToast('Sync Fallback', err.message || 'Using local state.', 'warn');
-        }
-      }
-      // Enhance core actions to sync with backend while preserving instant UI updates
-      const _origCreateOrder = createOrderFromQuotation;
-      createOrderFromQuotation = function (modeLabel) {
-        _origCreateOrder(modeLabel);
-        persistSafeState();
-        const selected = state.quotationItems.filter((i) => i.selected);
-        pfBackendCall('convertQuotationToPO', [
-          PF_BACKEND.user,
-          {
-            po_id: state.poNumber,
-            quotation_id: 'QT-2026-8842',
-            vendor_name: 'Apex Manufacturing',
-            vendor_company: 'Apex Industries',
-            salesperson: 'Rajesh Kumar',
-            tax_pct: 5,
-            mode: modeLabel,
-            items: selected.map((i) => ({ name: i.name, qty: i.qty, price: i.price }))
-          }
-        ]).then(() => {
-          setBackendStatus(true, 'Apps Script Backend: PO Saved to Sheet');
-        }).catch((err) => {
-          console.warn('PO backend sync failed:', err);
-        });
-      };
-      const _origNotify = notifySalesperson;
-      notifySalesperson = function (salesperson, message, channel = 'Slack, Email & WhatsApp') {
-        _origNotify(salesperson, message, channel);
-        persistSafeState();
-        pfBackendCall('notifySalesperson', [
-          PF_BACKEND.user,
-          { salesperson, message, channel, ref_id: state.poNumber || 'PO-9941' }
-        ]).catch((err) => console.warn('Notify backend sync failed:', err));
-      };
-      const _origHandleUploadedPhoto = handleUploadedPhoto;
-      let _pendingUploadFile = null;
-      handleUploadedPhoto = function (file) {
-        _pendingUploadFile = file;
-        _origHandleUploadedPhoto(file);
-        persistSafeState();
-      };
-      const _origSaveGrnBtn = document.getElementById('saveGrnBtn');
-      if (_origSaveGrnBtn) {
-        _origSaveGrnBtn.addEventListener('click', async () => {
-          const challan = document.getElementById('challanInput').value.trim() || 'N/A';
-          const receiver = document.getElementById('receiverInput').value.trim() || 'Warehouse Team';
-          const notes = document.getElementById('notesInput').value.trim() || '';
-          const route = state.receivingRoute || 'Stitching';
-          let base64Data = '';
-          let mimeType = 'image/jpeg';
-          let fileName = state.photoMeta.name || 'receiving_photo.jpg';
-          if (_pendingUploadFile) {
-            base64Data = await fileToDataUrl(_pendingUploadFile);
-            mimeType = _pendingUploadFile.type || 'image/jpeg';
-            fileName = _pendingUploadFile.name;
-          }
-          pfBackendCall('saveGrnReceipt', [
-            PF_BACKEND.user,
-            {
-              grn_id: 'GRN-2026-0941',
-              po_id: (state.poNumber || 'PO-9941').replace(/^#/, ''),
-              dispatch_id: 'DS-2026-4421',
-              vendor_name: 'Apex Manufacturing',
-              challan_no: challan,
-              receiver_name: receiver,
-              receiving_option: route,
-              notes,
-              checklist: state.receiving,
-              photo_name: fileName,
-              base64Data,
-              mimeType
-            }
-          ]).then((res) => {
-            if (res && res.photo && res.photo.photo_url) {
-              state.photoMeta.dataUrl = res.photo.photo_url;
-              state.photoMeta.meta = '✓ Uploaded to Drive & Sheet';
-              persistSafeState();
-              renderReceiving();
-            }
-            setBackendStatus(true, 'Apps Script Backend: GRN & Photo Saved');
-            showToast('Sheet Synced', 'GRN-2026-0941 saved to Google Sheet & Drive.', 'success');
-          }).catch((err) => {
-            console.warn('GRN backend sync failed:', err);
-          });
-        });
-      }
-      const syncBtn = document.getElementById('syncFromSheetBtn');
-      if (syncBtn) syncBtn.addEventListener('click', () => syncFromBackend(true));
-      // Initial backend sync on load
-      syncFromBackend(false);
+
       // ---------------- AUTH & PASSWORD EYE TOGGLE ----------------
-      const AUTH_SESSION_KEY = 'procureflow_auth_user_v1';
       const loginScreen = document.getElementById('loginScreen');
       const appShell = document.getElementById('appShell');
       const loginForm = document.getElementById('loginForm');
@@ -1708,6 +2074,7 @@
       const eyeClosedIcon = document.getElementById('eyeClosedIcon');
       const loginErrorMsg = document.getElementById('loginErrorMsg');
       const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+
       if (togglePasswordBtn && loginPassword) {
         togglePasswordBtn.addEventListener('click', () => {
           const isPassword = loginPassword.type === 'password';
@@ -1716,14 +2083,17 @@
           eyeClosedIcon.classList.toggle('hidden', !isPassword);
         });
       }
+
       function enterApp(user) {
         PF_BACKEND.user = user;
+        renderUserProfile(user);
         localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(user));
         if (loginScreen) loginScreen.classList.add('hidden');
         if (appShell) appShell.classList.remove('hidden');
-        syncFromBackend(false);
         renderAll();
+        syncFromBackend(false, false);
       }
+
       if (loginForm) {
         loginForm.addEventListener('submit', async (e) => {
           e.preventDefault();
@@ -1754,6 +2124,7 @@
           }
         });
       }
+
       const logoutBtn = document.getElementById('logoutBtn');
       if (logoutBtn) {
         logoutBtn.addEventListener('click', () => {
@@ -1768,6 +2139,7 @@
           if (loginScreen) loginScreen.classList.remove('hidden');
         });
       }
+
       const savedUserRaw = localStorage.getItem(AUTH_SESSION_KEY);
       if (savedUserRaw) {
         try {
@@ -1777,6 +2149,12 @@
           }
         } catch (_) {}
       }
+
+      window.addEventListener('online', () => {
+        flushPendingQueue();
+        syncFromBackend(false, false);
+      });
+
       renderAll();
     })();
   </script>
