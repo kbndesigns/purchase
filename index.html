@@ -38,22 +38,18 @@
       background-color: #f4f6f9;
       color: #0f172a;
     }
-
     @keyframes pulseRoute {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-2.5px); }
     }
-
     .truck-float {
       animation: pulseRoute 2.2s ease-in-out infinite;
     }
-
     .tab-btn-active {
       color: #1d4ed8;
       border-bottom-color: #1d4ed8;
       background-color: #eff6ff;
     }
-
     /* Custom scrollbar for drawers/tables */
     ::-webkit-scrollbar {
       width: 7px;
@@ -63,7 +59,6 @@
       background: #cbd5e1;
       border-radius: 9999px;
     }
-
     @media print {
       .no-print { display: none !important; }
       body { background: #fff !important; }
@@ -104,11 +99,9 @@
       background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(8px);
     }
-
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased">
-
   <!-- LOGIN OVERLAY -->
   <section id="loginScreen" class="login-bg-canvas fixed inset-0 z-50 flex items-center justify-center p-4">
     <div class="watermark-layer" aria-hidden="true">
@@ -119,7 +112,6 @@
       <div class="watermark-card"><div class="text-[10px] font-bold tracking-widest uppercase">FOLLOW-UP LOG</div><div class="text-xs font-semibold mt-1">VENDOR REMINDERS</div></div>
       <div class="watermark-card"><div class="text-[10px] font-bold tracking-widest uppercase">B2B PROCUREMENT</div><div class="text-xs font-semibold mt-1">MASTER SHEET SYNC</div></div>
     </div>
-
     <div class="relative z-10 w-full max-w-[430px] glass-card rounded-2xl shadow-[0_24px_60px_rgba(15,23,42,0.14)] border border-slate-200/90 p-7 sm:p-8">
       <div class="flex items-center gap-3.5 mb-6">
         <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#4338ca] to-[#1d4ed8] text-white flex items-center justify-center shadow-sm shrink-0">
@@ -132,7 +124,6 @@
           <p class="text-xs text-slate-500 mt-0.5">Quotations, POs &amp; GRN • Sheet Linked</p>
         </div>
       </div>
-
       <form id="loginForm" class="space-y-4" novalidate>
         <div>
           <label for="loginEmail" class="block text-xs font-semibold text-slate-700 mb-1.5">Work Email</label>
@@ -170,8 +161,6 @@
       </form>
     </div>
   </section>
-
-
   <div id="appShell" class="hidden min-h-screen flex flex-col">
   <!-- Top Navigation Header -->
   <header class="sticky top-0 z-30 bg-[#0f294a] text-white shadow-md no-print">
@@ -193,7 +182,6 @@
           <p class="text-[11px] text-slate-300 hidden md:block">Quotation → PO → Follow-up → Dispatch → GRN</p>
         </div>
       </div>
-
       <!-- Search Bar -->
       <div class="hidden lg:flex flex-1 max-w-md mx-4">
         <div class="relative w-full">
@@ -208,7 +196,6 @@
           </svg>
         </div>
       </div>
-
       <!-- Right Controls -->
       <div class="flex items-center gap-2 sm:gap-3 shrink-0">
         <button
@@ -225,7 +212,6 @@
             2
           </span>
         </button>
-
         <button
           id="resetDemoBtn"
           type="button"
@@ -234,7 +220,6 @@
         >
           Reset Demo
         </button>
-
         <button
           id="logoutBtn"
           type="button"
@@ -253,7 +238,6 @@
         </div>
       </div>
     </div>
-
     <!-- Tab Bar -->
     <nav class="bg-white text-slate-700 border-b border-slate-200" aria-label="Purchase flow tabs">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1 sm:gap-2 overflow-x-auto">
@@ -263,21 +247,18 @@
           </svg>
           1. Quotations &amp; Approval
         </button>
-
         <button data-tab="followup" class="tab-btn flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-transparent whitespace-nowrap transition rounded-t-lg hover:text-blue-700 hover:bg-slate-50">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
           </svg>
           2. Item Follow-up
         </button>
-
         <button data-tab="dispatch" class="tab-btn flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-transparent whitespace-nowrap transition rounded-t-lg hover:text-blue-700 hover:bg-slate-50">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 17h8M8 17a2 2 0 11-4 0 2 2 0 014 0zm8 0a2 2 0 104 0 2 2 0 00-4 0zM3 9h13l3 4v4h-3M3 9V6a1 1 0 011-1h10a1 1 0 011 1v3" />
           </svg>
           3. Dispatch Details
         </button>
-
         <button data-tab="receiving" class="tab-btn flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-transparent whitespace-nowrap transition rounded-t-lg hover:text-blue-700 hover:bg-slate-50">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -287,7 +268,6 @@
       </div>
     </nav>
   </header>
-
   <!-- Main Content -->
   
   <!-- Backend Sync Status Pill Bar -->
@@ -303,9 +283,7 @@
       </div>
     </div>
   </div>
-
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-
     <!-- ========================================================= -->
     <!-- TAB 1: QUOTATIONS & APPROVAL                              -->
     <!-- ========================================================= -->
@@ -313,7 +291,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 class="text-2xl font-bold text-slate-900">Quotations Approval &amp; Order Placement</h1>
-          <p class="text-sm text-slate-500">Get order after quotation approval → Order all items &amp; notify salesperson</p>
+          <p class="text-sm text-slate-500">Get order after quotation approval → Order any number of items &amp; notify salesperson</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <span id="poStatusPill" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -328,11 +306,10 @@
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
             </svg>
-            Order All Items (Create PO)
+            Order Selected Items (Create PO)
           </button>
         </div>
       </div>
-
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Left 2 Cols: Approved Quotation + Table -->
         <div class="lg:col-span-2 space-y-6">
@@ -348,19 +325,43 @@
                 <p class="text-sm text-slate-500 mt-0.5">Valid through Dec 31, 2026 • Payment Terms: Net 30 • Linked PO: <strong id="linkedPoLabel" class="text-slate-800">Pending</strong></p>
               </div>
               <div class="text-right">
-                <div class="text-xs text-slate-500">Approved Quote Total</div>
+                <div class="text-xs text-slate-500">Selected Order Total</div>
                 <div id="quoteGrandTotalTop" class="text-2xl font-extrabold text-slate-900">$14,962.50</div>
               </div>
             </div>
           </div>
-
           <!-- Detailed Order Table -->
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-              <h3 class="font-bold text-slate-900">Detailed Order Items to Order</h3>
-              <span class="text-xs text-slate-500">Select items or order all at once</span>
+            <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-bold text-slate-900">Detailed Order Items to Order</h3>
+                <span class="text-xs text-slate-500">Add any number of items, edit qty/price, or select any subset to order</span>
+              </div>
+              <button id="addCustomItemBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+                + Add Custom Item
+              </button>
             </div>
-
+            <!-- Add Custom Item Inline Form -->
+            <div id="addCustomItemPanel" class="hidden px-5 py-3.5 bg-blue-50/70 border-b border-blue-100">
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                <div class="sm:col-span-5">
+                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">Item Name</label>
+                  <input id="newItemName" type="text" placeholder="e.g. Copper Busbars (Grade C)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">Qty</label>
+                  <input id="newItemQty" type="number" min="1" value="50" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">Unit Price</label>
+                  <input id="newItemPrice" type="number" min="0" step="0.01" value="25.00" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div class="sm:col-span-3 flex gap-2">
+                  <button id="saveCustomItemBtn" type="button" class="flex-1 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">Add</button>
+                  <button id="cancelCustomItemBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-semibold transition">Cancel</button>
+                </div>
+              </div>
+            </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
                 <thead>
@@ -372,12 +373,12 @@
                     <th class="py-3 px-4">Qty</th>
                     <th class="py-3 px-4">Unit Price</th>
                     <th class="py-3 px-4 text-right">Total</th>
+                    <th class="py-3 px-3 w-12 text-center">Remove</th>
                   </tr>
                 </thead>
                 <tbody id="quotationItemsBody" class="divide-y divide-slate-100 text-sm"></tbody>
               </table>
             </div>
-
             <!-- Totals & Actions -->
             <div class="p-5 bg-slate-50/70 border-t border-slate-200 flex flex-col md:flex-row md:items-end justify-between gap-6">
               <div class="flex flex-wrap gap-2.5">
@@ -386,14 +387,14 @@
                   type="button"
                   class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition"
                 >
-                  Convert to Purchase Order
+                  Convert Selected to PO
                 </button>
                 <button
                   id="orderAllItemsBtn"
                   type="button"
                   class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition"
                 >
-                  Order All Items
+                  Order Selected Items
                 </button>
                 <button
                   id="notifySalesBtn"
@@ -403,7 +404,6 @@
                   Notify Sales Team
                 </button>
               </div>
-
               <div class="w-full md:w-72 space-y-1.5 text-sm">
                 <div class="flex justify-between text-slate-600">
                   <span>Subtotal</span>
@@ -421,7 +421,6 @@
             </div>
           </div>
         </div>
-
         <!-- Right Col: Salesperson Notification Preview -->
         <div class="space-y-6">
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
@@ -429,7 +428,6 @@
               <h3 class="font-bold text-slate-900">Salesperson Notification Preview</h3>
               <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700">Auto-Alert</span>
             </div>
-
             <div class="rounded-xl bg-blue-50/80 border border-blue-200 p-4 space-y-2">
               <div class="flex items-center gap-2.5">
                 <div class="w-9 h-9 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
@@ -444,7 +442,6 @@
                 Will be notified instantly via <strong>Slack, Email &amp; WhatsApp</strong> when PO is generated, items are followed up, dispatched, or received.
               </p>
             </div>
-
             <div class="space-y-2 text-xs">
               <label class="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50">
                 <span class="font-medium text-slate-700">Slack Channel Alert (#sales-orders)</span>
@@ -459,13 +456,11 @@
                 <input id="channelWhatsapp" type="checkbox" checked class="rounded text-blue-600" />
               </label>
             </div>
-
             <div id="quoteActionBanner" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs text-emerald-900 font-medium"></div>
           </div>
         </div>
       </div>
     </section>
-
     <!-- ========================================================= -->
     <!-- TAB 2: ITEM FOLLOW-UP & STATUS TRACKING                   -->
     <!-- ========================================================= -->
@@ -487,12 +482,10 @@
           </button>
         </div>
       </div>
-
       <!-- Progress Stepper -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
         <div id="progressStepper" class="grid grid-cols-2 sm:grid-cols-5 gap-3"></div>
       </div>
-
       <!-- Filters -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <input id="followupSearch" type="text" placeholder="Search item, PO, vendor..." class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
@@ -515,7 +508,6 @@
           <option value="Neha Sharma">Neha Sharma</option>
         </select>
       </div>
-
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Items Table -->
         <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -534,7 +526,6 @@
             </table>
           </div>
         </div>
-
         <!-- Salesperson Activities & Notifications Log -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
           <div class="flex items-center justify-between">
@@ -545,7 +536,6 @@
         </div>
       </div>
     </section>
-
     <!-- ========================================================= -->
     <!-- TAB 3: DISPATCH DETAILS & LOGISTICS TRACKING              -->
     <!-- ========================================================= -->
@@ -560,7 +550,6 @@
           <span id="dispatchStatusText">In Transit (On the Way)</span>
         </span>
       </div>
-
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 print-card">
         <!-- Carrier & Docs -->
         <div class="lg:col-span-4 bg-slate-900 text-slate-100 rounded-2xl p-5 space-y-5 shadow-sm">
@@ -574,7 +563,6 @@
               <span>○ Delivered</span>
             </div>
           </div>
-
           <div class="border-t border-slate-800 pt-4 space-y-2 text-sm">
             <div class="flex justify-between gap-2"><span class="text-slate-400">Carrier</span><span class="font-semibold text-right">VRL Logistics / BlueDart</span></div>
             <div class="flex justify-between gap-2"><span class="text-slate-400">Vehicle No</span><span class="font-mono font-semibold">MH-12-QW-7842</span></div>
@@ -582,7 +570,6 @@
             <div class="flex justify-between gap-2"><span class="text-slate-400">Dispatch Date</span><span class="font-medium">18 Dec 2026, 09:30 AM</span></div>
             <div class="flex justify-between gap-2"><span class="text-slate-400">Expected ETA</span><span id="dispatchEtaValue" class="font-semibold text-amber-300">20 Dec 2026, Evening</span></div>
           </div>
-
           <div class="border-t border-slate-800 pt-4 space-y-2">
             <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Attached Documents</div>
             <button data-doc="Waybill_WB99214.pdf" class="doc-download-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium transition">
@@ -599,14 +586,12 @@
             </button>
           </div>
         </div>
-
         <!-- Interactive SVG Route Map + Timeline -->
         <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
           <div class="flex items-center justify-between">
             <h3 class="font-bold text-slate-900">Live Route / Dispatch Progress Map</h3>
             <span id="gpsProgressLabel" class="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">58% Complete</span>
           </div>
-
           <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
             <svg viewBox="0 0 520 250" class="w-full h-auto block" role="img" aria-label="Route map from Pune Hub to Delhi NCR Warehouse">
               <defs>
@@ -615,25 +600,21 @@
                 </pattern>
               </defs>
               <rect width="520" height="250" fill="url(#gridPattern)" />
-
               <!-- Highway curves -->
               <path d="M 70 205 Q 190 165 260 128 T 445 55" fill="none" stroke="#cbd5e1" stroke-width="10" stroke-linecap="round" />
               <path id="routeCompletedPath" d="M 70 205 Q 190 165 260 128 T 445 55" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-dasharray="520" stroke-dashoffset="218" />
-
               <!-- Origin Node -->
               <g transform="translate(70, 205)">
                 <circle r="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5" />
                 <text y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Vendor Warehouse</text>
                 <text y="41" text-anchor="middle" font-size="10" fill="#64748b">(Pune Hub)</text>
               </g>
-
               <!-- Destination Node -->
               <g transform="translate(445, 55)">
                 <circle r="14" fill="#fef3c7" stroke="#d97706" stroke-width="2.5" />
                 <text y="-22" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Destination Warehouse</text>
                 <text y="-9" text-anchor="middle" font-size="10" fill="#64748b">(Delhi NCR Bay 4)</text>
               </g>
-
               <!-- Truck Marker -->
               <g id="truckMarker" transform="translate(278, 120)" class="truck-float">
                 <rect x="-18" y="-12" width="36" height="22" rx="6" fill="#f59e0b" stroke="#fff" stroke-width="2" />
@@ -641,7 +622,6 @@
               </g>
             </svg>
           </div>
-
           <div class="space-y-2.5 text-xs text-slate-600 border-t border-slate-100 pt-3">
             <div class="flex items-start gap-2.5">
               <span class="w-2.5 h-2.5 rounded-full bg-blue-600 mt-1 shrink-0"></span>
@@ -657,7 +637,6 @@
             </div>
           </div>
         </div>
-
         <!-- Dispatched Summary & Actions -->
         <div class="lg:col-span-3 space-y-4">
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
@@ -676,11 +655,9 @@
                 <div class="text-slate-500">Batch S-02</div>
               </div>
             </div>
-
             <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900">
               <strong>Salesperson Rajesh Kumar</strong> notified via app &amp; SMS.
             </div>
-
             <div class="space-y-2 pt-1">
               <button id="trackGpsBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs transition">
                 📍 Track Live GPS (Ping)
@@ -696,7 +673,6 @@
         </div>
       </div>
     </section>
-
     <!-- ========================================================= -->
     <!-- TAB 4: RECEIVED ITEMS & PHOTO UPLOAD (GRN)                -->
     <!-- ========================================================= -->
@@ -704,13 +680,12 @@
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 class="text-2xl font-bold text-slate-900">Goods Receipt &amp; Verification (GRN-2026-0941)</h1>
-          <p class="text-sm text-slate-500">Verify received quantities, upload delivery photo/challan, and notify salesperson</p>
+          <p class="text-sm text-slate-500">Verify received quantities, choose Stitching or Dispatch to Customer, upload delivery photo/challan, and notify salesperson</p>
         </div>
         <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
           Connected to PO: #PO-9941 (Apex Industries)
         </span>
       </div>
-
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Checklist -->
         <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
@@ -720,16 +695,32 @@
               Match All Ordered Qty
             </button>
           </div>
-
           <div id="receivingChecklist" class="space-y-3"></div>
-
           <div id="receivingSummaryBar" class="rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs font-medium text-emerald-900"></div>
         </div>
-
         <!-- Photo Upload & GRN Submission -->
         <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
           <h2 class="font-bold text-slate-900">Upload Receiving Photo &amp; Delivery Proof</h2>
-
+          <!-- Receiving Routing Option: Stitching vs Dispatch to Customer -->
+          <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 space-y-2.5">
+            <div class="text-xs font-bold text-slate-800 uppercase tracking-wide">Receiving Routing Option</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <label class="flex items-start gap-2.5 p-3 rounded-xl border border-indigo-200 bg-white cursor-pointer hover:border-indigo-400 transition">
+                <input type="radio" name="receivingRoute" value="Stitching" checked class="mt-0.5 text-indigo-600 focus:ring-indigo-500" />
+                <div>
+                  <div class="text-xs font-bold text-slate-900">🧵 Stitching</div>
+                  <div class="text-[11px] text-slate-500">Send received items to stitching unit</div>
+                </div>
+              </label>
+              <label class="flex items-start gap-2.5 p-3 rounded-xl border border-emerald-200 bg-white cursor-pointer hover:border-emerald-400 transition">
+                <input type="radio" name="receivingRoute" value="Dispatch to Customer" class="mt-0.5 text-emerald-600 focus:ring-emerald-500" />
+                <div>
+                  <div class="text-xs font-bold text-slate-900">🚚 Dispatch to Customer</div>
+                  <div class="text-[11px] text-slate-500">Direct dispatch to customer order</div>
+                </div>
+              </label>
+            </div>
+          </div>
           <div
             id="dropZone"
             class="border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-2xl p-6 text-center bg-slate-50/70 transition cursor-pointer"
@@ -743,7 +734,6 @@
             </p>
             <p class="text-xs text-slate-400 mt-1">Supports JPG, PNG, PDF up to 10MB</p>
           </div>
-
           <!-- Uploaded File Preview Card -->
           <div id="photoPreviewCard" class="rounded-xl border border-slate-200 p-3 flex items-center gap-3 bg-slate-50">
             <img
@@ -759,7 +749,6 @@
             </div>
             <button id="clearPhotoBtn" type="button" class="text-xs text-slate-400 hover:text-rose-600 px-2 py-1" title="Remove file">✕</button>
           </div>
-
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Challan / Invoice Number</label>
@@ -770,17 +759,14 @@
               <input id="receiverInput" type="text" value="Amit Verma (Warehouse Head)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
             </div>
           </div>
-
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Condition Notes</label>
             <input id="notesInput" type="text" value="All items inspected, intact packaging" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
-
           <div class="rounded-xl bg-blue-50 border border-blue-200 px-3.5 py-2.5 text-xs text-blue-900 flex items-center gap-2">
             <span>🔔</span>
             <span>Salesperson <strong>Rajesh Kumar</strong> will be notified immediately upon saving GRN.</span>
           </div>
-
           <div class="flex flex-wrap items-center justify-end gap-2.5 pt-1">
             <button id="downloadGrnBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-sm font-semibold transition">
               Download GRN Summary
@@ -793,7 +779,6 @@
       </div>
     </section>
   </main>
-
   <!-- Notification Drawer -->
   <aside id="notifDrawer" class="fixed inset-0 z-50 hidden no-print" aria-modal="true" role="dialog">
     <div id="notifBackdrop" class="fixed inset-0 bg-slate-950/50 backdrop-blur-[1px]"></div>
@@ -812,17 +797,13 @@
       </div>
     </div>
   </aside>
-
   </div>
   <!-- Toast Container -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2.5 max-w-sm w-full pointer-events-none no-print"></div>
-
   <script>
     (function () {
       'use strict';
-
       const STORAGE_KEY = 'procureflow_state_v1';
-
       const DEFAULT_STATE = {
         activeTab: 'quotations',
         poNumber: null,
@@ -870,10 +851,11 @@
           gpsProgress: 58
         },
         receiving: [
-          { id: 'r1', name: 'Industrial Steel Ball Bearings', ordered: 500, received: 500, damaged: 0, checked: true },
-          { id: 'r2', name: 'Heavy Duty Hydraulic Actuators', ordered: 20, received: 20, damaged: 0, checked: true },
-          { id: 'r3', name: 'Reinforced Seal Kits', ordered: 160, received: 160, damaged: 0, checked: true }
+          { id: 'r1', name: 'Industrial Steel Ball Bearings', ordered: 500, received: 500, damaged: 0, routing: 'Stitching', checked: true },
+          { id: 'r2', name: 'Heavy Duty Hydraulic Actuators', ordered: 20, received: 20, damaged: 0, routing: 'Dispatch to Customer', checked: true },
+          { id: 'r3', name: 'Reinforced Seal Kits', ordered: 160, received: 160, damaged: 0, routing: 'Stitching', checked: true }
         ],
+        receivingRoute: 'Stitching',
         photoMeta: {
           name: 'receiving_pallet_apex_PO9941.jpg',
           meta: '✓ Uploaded • Geotag: Delhi NCR Bay 4',
@@ -896,7 +878,6 @@
           }
         ]
       };
-
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
@@ -907,9 +888,7 @@
           return structuredClone(DEFAULT_STATE);
         }
       }
-
       let state = loadState();
-
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -917,7 +896,6 @@
           console.warn('Storage quota/error:', err);
         }
       }
-
       function showToast(title, message, tone = 'success') {
         const container = document.getElementById('toastContainer');
         const toast = document.createElement('div');
@@ -938,7 +916,6 @@
           setTimeout(() => toast.remove(), 220);
         }, 3200);
       }
-
       function escapeHtml(str) {
         return String(str)
           .replace(/&/g, '&amp;')
@@ -946,7 +923,6 @@
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;');
       }
-
       function notifySalesperson(salesperson, message, channel = 'Slack, Email & WhatsApp') {
         const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         state.notifications.unshift({
@@ -959,68 +935,67 @@
         saveState();
         renderNotifications();
       }
-
       function formatCurrency(num) {
         return '$' + Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       }
-
       // ---------------- TAB NAVIGATION ----------------
       function setActiveTab(tabName) {
         state.activeTab = tabName;
         saveState();
-
         document.querySelectorAll('.tab-btn').forEach((btn) => {
           const isMatch = btn.dataset.tab === tabName;
           btn.classList.toggle('tab-btn-active', isMatch);
         });
-
         document.querySelectorAll('.tab-panel').forEach((panel) => {
           panel.classList.toggle('hidden', panel.id !== 'tab-' + tabName);
         });
       }
-
       document.querySelectorAll('.tab-btn').forEach((btn) => {
         btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
       });
-
       // ---------------- TAB 1: QUOTATIONS ----------------
       function renderQuotations() {
         const tbody = document.getElementById('quotationItemsBody');
         tbody.innerHTML = '';
-
         let subtotal = 0;
         let selectedCount = 0;
-
         state.quotationItems.forEach((item) => {
-          const lineTotal = item.qty * item.price;
+          const qty = Math.max(0, Number(item.qty) || 0);
+          const price = Math.max(0, Number(item.price) || 0);
+          const lineTotal = qty * price;
           if (item.selected) {
             subtotal += lineTotal;
             selectedCount++;
           }
-
           const tr = document.createElement('tr');
           tr.className = 'hover:bg-slate-50/80';
           tr.innerHTML = `
             <td class="py-3 px-4">
               <input type="checkbox" data-qid="${item.id}" class="quote-check rounded border-slate-300 text-blue-600" ${item.selected ? 'checked' : ''} />
             </td>
-            <td class="py-3 px-4 font-medium text-slate-900">${escapeHtml(item.name)}</td>
-            <td class="py-3 px-4 text-slate-600">${item.qty} units</td>
-            <td class="py-3 px-4 text-slate-600">${formatCurrency(item.price)}</td>
+            <td class="py-3 px-4 font-medium text-slate-900">
+              <input type="text" data-qid="${item.id}" data-field="name" value="${escapeHtml(item.name)}" class="quote-edit-text w-full rounded border border-transparent hover:border-slate-300 focus:border-blue-500 focus:bg-white bg-transparent px-1.5 py-1 text-sm font-medium text-slate-900 focus:outline-none" />
+            </td>
+            <td class="py-3 px-4 text-slate-600">
+              <input type="number" min="1" data-qid="${item.id}" data-field="qty" value="${qty}" class="quote-edit-num w-20 rounded border border-slate-200 px-2 py-1 text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+            </td>
+            <td class="py-3 px-4 text-slate-600">
+              <input type="number" min="0" step="0.01" data-qid="${item.id}" data-field="price" value="${price}" class="quote-edit-num w-24 rounded border border-slate-200 px-2 py-1 text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+            </td>
             <td class="py-3 px-4 text-right font-semibold text-slate-900">${formatCurrency(lineTotal)}</td>
+            <td class="py-3 px-3 text-center">
+              <button type="button" data-qid="${item.id}" class="quote-remove-btn text-slate-400 hover:text-rose-600 text-xs px-1.5 py-1 rounded" title="Remove item">✕</button>
+            </td>
           `;
           tbody.appendChild(tr);
         });
-
         const tax = subtotal * 0.05;
         const grand = subtotal + tax;
-
         document.getElementById('quoteSubtotal').textContent = formatCurrency(subtotal);
         document.getElementById('quoteTax').textContent = formatCurrency(tax);
         document.getElementById('quoteGrandTotal').textContent = formatCurrency(grand);
         document.getElementById('quoteGrandTotalTop').textContent = formatCurrency(grand);
-        document.getElementById('selectAllQuoteItems').checked = selectedCount === state.quotationItems.length;
-
+        document.getElementById('selectAllQuoteItems').checked = state.quotationItems.length > 0 && selectedCount === state.quotationItems.length;
         const poLabel = document.getElementById('linkedPoLabel');
         const statusPill = document.getElementById('poStatusPill');
         if (state.poNumber) {
@@ -1030,7 +1005,6 @@
         } else {
           poLabel.textContent = 'Pending';
         }
-
         tbody.querySelectorAll('.quote-check').forEach((chk) => {
           chk.addEventListener('change', (e) => {
             const target = state.quotationItems.find((i) => i.id === e.target.dataset.qid);
@@ -1039,8 +1013,35 @@
             renderQuotations();
           });
         });
+        tbody.querySelectorAll('.quote-edit-text').forEach((inp) => {
+          inp.addEventListener('change', (e) => {
+            const target = state.quotationItems.find((i) => i.id === e.target.dataset.qid);
+            if (target) {
+              target.name = e.target.value.trim() || target.name;
+              saveState();
+              renderQuotations();
+            }
+          });
+        });
+        tbody.querySelectorAll('.quote-edit-num').forEach((inp) => {
+          inp.addEventListener('change', (e) => {
+            const target = state.quotationItems.find((i) => i.id === e.target.dataset.qid);
+            if (!target) return;
+            const field = e.target.dataset.field;
+            const val = parseFloat(e.target.value);
+            target[field] = field === 'qty' ? Math.max(1, isNaN(val) ? 1 : val) : Math.max(0, isNaN(val) ? 0 : val);
+            saveState();
+            renderQuotations();
+          });
+        });
+        tbody.querySelectorAll('.quote-remove-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.quotationItems = state.quotationItems.filter((i) => i.id !== btn.dataset.qid);
+            saveState();
+            renderQuotations();
+          });
+        });
       }
-
       function createOrderFromQuotation(modeLabel) {
         const selected = state.quotationItems.filter((i) => i.selected);
         if (selected.length === 0) {
@@ -1050,35 +1051,57 @@
         state.poNumber = 'PO-' + Math.floor(10000 + Math.random() * 89999);
         saveState();
         renderQuotations();
-
         const banner = document.getElementById('quoteActionBanner');
         banner.classList.remove('hidden');
         banner.textContent = `${modeLabel}: Generated ${state.poNumber} for ${selected.length} item(s). Salesperson Rajesh Kumar has been notified.`;
-
         notifySalesperson(
           'Rajesh Kumar',
-          `${modeLabel}: {selected.length} items).`
+          `${modeLabel}: Generated ${state.poNumber} (${selected.length} items).`
         );
         showToast('Purchase Order Created', `${state.poNumber} generated & Rajesh Kumar notified.`, 'success');
       }
-
+      const addCustomItemPanel = document.getElementById('addCustomItemPanel');
+      document.getElementById('addCustomItemBtn').addEventListener('click', () => {
+        addCustomItemPanel.classList.toggle('hidden');
+        document.getElementById('newItemName').focus();
+      });
+      document.getElementById('cancelCustomItemBtn').addEventListener('click', () => {
+        addCustomItemPanel.classList.add('hidden');
+      });
+      document.getElementById('saveCustomItemBtn').addEventListener('click', () => {
+        const name = (document.getElementById('newItemName').value || '').trim();
+        const qty = Math.max(1, parseFloat(document.getElementById('newItemQty').value) || 1);
+        const price = Math.max(0, parseFloat(document.getElementById('newItemPrice').value) || 0);
+        if (!name) {
+          showToast('Item required', 'Please enter an item name to add.', 'warn');
+          return;
+        }
+        state.quotationItems.push({
+          id: 'q_' + Date.now(),
+          name,
+          qty,
+          price,
+          selected: true
+        });
+        document.getElementById('newItemName').value = '';
+        saveState();
+        renderQuotations();
+        showToast('Item Added', `${name} added to order items.`, 'success');
+      });
       document.getElementById('selectAllQuoteItems').addEventListener('change', (e) => {
         state.quotationItems.forEach((i) => (i.selected = e.target.checked));
         saveState();
         renderQuotations();
       });
-
-      document.getElementById('topOrderAllBtn').addEventListener('click', () => createOrderFromQuotation('Order All Items'));
-      document.getElementById('orderAllItemsBtn').addEventListener('click', () => createOrderFromQuotation('Order All Items'));
-      document.getElementById('convertPoBtn').addEventListener('click', () => createOrderFromQuotation('Converted to PO'));
+      document.getElementById('topOrderAllBtn').addEventListener('click', () => createOrderFromQuotation('Order Selected Items'));
+      document.getElementById('orderAllItemsBtn').addEventListener('click', () => createOrderFromQuotation('Order Selected Items'));
+      document.getElementById('convertPoBtn').addEventListener('click', () => createOrderFromQuotation('Converted Selected to PO'));
       document.getElementById('notifySalesBtn').addEventListener('click', () => {
         notifySalesperson('Rajesh Kumar', 'Manual alert: Quotation #QT-2026-8842 is approved and ready for fulfillment.');
         showToast('Sales Team Notified', 'Rajesh Kumar received the quotation approval alert.', 'info');
       });
-
       // ---------------- TAB 2: FOLLOW-UP ----------------
       const STAGES = ['Order Confirmed', 'In Production', 'Dispatched', 'In Transit', 'Delivered'];
-
       function renderFollowup() {
         const stepper = document.getElementById('progressStepper');
         stepper.innerHTML = '';
@@ -1097,15 +1120,12 @@
           `;
           stepper.appendChild(div);
         });
-
         const search = (document.getElementById('followupSearch').value || document.getElementById('globalSearchInput').value || '').toLowerCase().trim();
         const statusFilter = document.getElementById('followupStatusFilter').value;
         const vendorFilter = document.getElementById('followupVendorFilter').value;
         const salesFilter = document.getElementById('followupSalesFilter').value;
-
         const tbody = document.getElementById('followupTableBody');
         tbody.innerHTML = '';
-
         const filtered = state.followupItems.filter((item) => {
           const matchesSearch = !search || `${item.name} ${item.po} ${item.vendor} ${item.salesperson}`.toLowerCase().includes(search);
           const matchesStatus = statusFilter === 'ALL' || item.status === statusFilter;
@@ -1113,12 +1133,10 @@
           const matchesSales = salesFilter === 'ALL' || item.salesperson === salesFilter;
           return matchesSearch && matchesStatus && matchesVendor && matchesSales;
         });
-
         if (filtered.length === 0) {
           tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">No items match the current filter.</td></tr>`;
           return;
         }
-
         filtered.forEach((item) => {
           const tr = document.createElement('tr');
           tr.className = 'hover:bg-slate-50';
@@ -1143,7 +1161,6 @@
           `;
           tbody.appendChild(tr);
         });
-
         tbody.querySelectorAll('.ping-item-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             const item = state.followupItems.find((f) => f.id === btn.dataset.fid);
@@ -1151,17 +1168,15 @@
             item.alertStatus = 'Notified just now';
             saveState();
             renderFollowup();
-            notifySalesperson(item.salesperson, `Follow-up update for {item.po}) — Status: ${item.status}.`);
+            notifySalesperson(item.salesperson, `Follow-up update for ${item.name} (${item.po}) — Status: ${item.status}.`);
             showToast('Salesperson Alerted', `${item.salesperson} notified about ${item.po}.`, 'info');
           });
         });
       }
-
       ['followupSearch', 'followupStatusFilter', 'followupVendorFilter', 'followupSalesFilter', 'globalSearchInput'].forEach((id) => {
         document.getElementById(id).addEventListener('input', renderFollowup);
         document.getElementById(id).addEventListener('change', renderFollowup);
       });
-
       document.getElementById('advanceStageBtn').addEventListener('click', () => {
         state.stageIndex = (state.stageIndex + 1) % STAGES.length;
         const currentStage = STAGES[state.stageIndex];
@@ -1171,12 +1186,10 @@
         notifySalesperson('Rajesh Kumar', `Order pipeline moved to "${currentStage}".`);
         showToast('Stage Updated', `All items now marked as ${currentStage}.`, 'success');
       });
-
       document.getElementById('batchReminderBtn').addEventListener('click', () => {
         notifySalesperson('Rajesh Kumar', 'Batch reminder dispatched to vendors for pending POs.');
         showToast('Reminders Sent', 'Batch vendor reminders logged & salesperson notified.', 'info');
       });
-
       document.getElementById('exportTrackingBtn').addEventListener('click', () => {
         const rows = [['Item', 'PO', 'Vendor', 'Status', 'Salesperson', 'ETA']];
         state.followupItems.forEach((f) => rows.push([f.name, f.po, f.vendor, f.status, f.salesperson, f.eta]));
@@ -1190,25 +1203,21 @@
         URL.revokeObjectURL(url);
         showToast('Export Complete', 'Downloaded procureflow_tracking.csv', 'success');
       });
-
       // ---------------- TAB 3: DISPATCH ----------------
       function renderDispatch() {
         document.getElementById('dispatchStatusText').textContent = state.dispatch.status;
         document.getElementById('dispatchCardStatus').textContent = state.dispatch.status;
         document.getElementById('dispatchEtaValue').textContent = state.dispatch.eta;
         document.getElementById('gpsProgressLabel').textContent = `${state.dispatch.gpsProgress}% Complete`;
-
         const path = document.getElementById('routeCompletedPath');
         const totalLen = 520;
         const offset = Math.max(0, Math.round(totalLen - (totalLen * state.dispatch.gpsProgress) / 100));
         path.setAttribute('stroke-dashoffset', String(offset));
-
         const truck = document.getElementById('truckMarker');
         const x = Math.round(70 + (375 * state.dispatch.gpsProgress) / 100);
         const y = Math.round(205 - (150 * state.dispatch.gpsProgress) / 100);
         truck.setAttribute('transform', `translate(${x}, ${y})`);
       }
-
       document.getElementById('trackGpsBtn').addEventListener('click', () => {
         state.dispatch.gpsProgress = Math.min(100, state.dispatch.gpsProgress + 12);
         if (state.dispatch.gpsProgress === 100) {
@@ -1218,7 +1227,6 @@
         renderDispatch();
         showToast('GPS Pinged', `Vehicle MH-12-QW-7842 is now at ${state.dispatch.gpsProgress}% of route.`, 'info');
       });
-
       document.getElementById('updateEtaBtn').addEventListener('click', () => {
         state.dispatch.eta = '20 Dec 2026, 04:30 PM (Updated)';
         saveState();
@@ -1226,9 +1234,7 @@
         notifySalesperson('Rajesh Kumar', 'Dispatch #DS-2026-4421 ETA updated to 20 Dec 2026, 04:30 PM.');
         showToast('ETA Updated', 'Rajesh Kumar notified about revised delivery time.', 'success');
       });
-
       document.getElementById('printWaybillBtn').addEventListener('click', () => window.print());
-
       document.querySelectorAll('.doc-download-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const docName = btn.dataset.doc;
@@ -1242,32 +1248,39 @@
           showToast('Document Downloaded', docName, 'info');
         });
       });
-
       // ---------------- TAB 4: RECEIVING & GRN ----------------
       function renderReceiving() {
         const container = document.getElementById('receivingChecklist');
         container.innerHTML = '';
-
         let totalOrdered = 0;
         let totalReceived = 0;
         let totalDamaged = 0;
-
+        const activeRoute = state.receivingRoute || 'Stitching';
+        document.querySelectorAll('input[name="receivingRoute"]').forEach((radio) => {
+          radio.checked = radio.value === activeRoute;
+        });
         state.receiving.forEach((item) => {
+          const itemRouting = item.routing || activeRoute;
           totalOrdered += item.ordered;
           totalReceived += item.received;
           totalDamaged += item.damaged;
-
           const row = document.createElement('div');
           row.className = 'p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2.5';
           row.innerHTML = `
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <label class="flex items-center gap-2.5 font-semibold text-sm text-slate-900 cursor-pointer">
                 <input type="checkbox" data-rid="${item.id}" class="rec-check rounded text-emerald-600" ${item.checked ? 'checked' : ''} />
                 <span>${escapeHtml(item.name)}</span>
               </label>
-              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${item.damaged > 0 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
-                ${item.damaged > 0 ? 'Damaged Noted' : 'Verified'}
-              </span>
+              <div class="flex items-center gap-2">
+                <select data-rid="${item.id}" class="rec-routing rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                  <option value="Stitching" ${itemRouting === 'Stitching' ? 'selected' : ''}>Stitching</option>
+                  <option value="Dispatch to Customer" ${itemRouting === 'Dispatch to Customer' ? 'selected' : ''}>Dispatch to Customer</option>
+                </select>
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${item.damaged > 0 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                  ${item.damaged > 0 ? 'Damaged Noted' : 'Verified'}
+                </span>
+              </div>
             </div>
             <div class="grid grid-cols-3 gap-2 text-xs">
               <div class="bg-white rounded-lg border border-slate-200 px-2.5 py-1.5">
@@ -1275,20 +1288,18 @@
               </div>
               <label class="bg-white rounded-lg border border-slate-200 px-2.5 py-1 flex items-center justify-between gap-1">
                 <span class="text-slate-500">Received:</span>
-                <input type="number" min="0" data-rid="{item.received}" />
+                <input type="number" min="0" data-rid="${item.id}" data-field="received" value="${item.received}" class="rec-num w-16 text-right font-semibold text-slate-900 focus:outline-none" />
               </label>
               <label class="bg-white rounded-lg border border-slate-200 px-2.5 py-1 flex items-center justify-between gap-1">
                 <span class="text-slate-500">Damaged:</span>
-                <input type="number" min="0" data-rid="{item.damaged}" />
+                <input type="number" min="0" data-rid="${item.id}" data-field="damaged" value="${item.damaged}" class="rec-num w-16 text-right font-semibold text-slate-900 focus:outline-none" />
               </label>
             </div>
           `;
           container.appendChild(row);
         });
-
         document.getElementById('receivingSummaryBar').textContent =
-          `✓ ${state.receiving.length} items inspected. {totalOrdered} total units received. ${totalDamaged} damaged.`;
-
+          `✓ ${state.receiving.length} items inspected • Routing: ${activeRoute} • ${totalReceived}/${totalOrdered} total units received • ${totalDamaged} damaged.`;
         container.querySelectorAll('.rec-check').forEach((chk) => {
           chk.addEventListener('change', (e) => {
             const target = state.receiving.find((r) => r.id === e.target.dataset.rid);
@@ -1296,7 +1307,16 @@
             saveState();
           });
         });
-
+        container.querySelectorAll('.rec-routing').forEach((sel) => {
+          sel.addEventListener('change', (e) => {
+            const target = state.receiving.find((r) => r.id === e.target.dataset.rid);
+            if (target) {
+              target.routing = e.target.value;
+              saveState();
+              renderReceiving();
+            }
+          });
+        });
         container.querySelectorAll('.rec-num').forEach((inp) => {
           inp.addEventListener('change', (e) => {
             const target = state.receiving.find((r) => r.id === e.target.dataset.rid);
@@ -1307,12 +1327,19 @@
             renderReceiving();
           });
         });
-
         document.getElementById('photoFileName').textContent = state.photoMeta.name;
         document.getElementById('photoFileMeta').textContent = state.photoMeta.meta;
         document.getElementById('photoPreviewImg').src = state.photoMeta.dataUrl;
       }
-
+      document.querySelectorAll('input[name="receivingRoute"]').forEach((radio) => {
+        radio.addEventListener('change', (e) => {
+          if (!e.target.checked) return;
+          state.receivingRoute = e.target.value;
+          state.receiving.forEach((r) => (r.routing = e.target.value));
+          saveState();
+          renderReceiving();
+        });
+      });
       document.getElementById('markAllReceivedBtn').addEventListener('click', () => {
         state.receiving.forEach((r) => {
           r.received = r.ordered;
@@ -1323,10 +1350,8 @@
         renderReceiving();
         showToast('Checklist Matched', 'All received quantities matched to ordered qty.', 'info');
       });
-
       const dropZone = document.getElementById('dropZone');
       const photoInput = document.getElementById('receivingPhotoInput');
-
       dropZone.addEventListener('click', () => photoInput.click());
       dropZone.addEventListener('dragover', (e) => {
         e.preventDefault();
@@ -1345,7 +1370,6 @@
         const file = e.target.files && e.target.files[0];
         if (file) handleUploadedPhoto(file);
       });
-
       function handleUploadedPhoto(file) {
         const sizeKb = (file.size / 1024).toFixed(1);
         const reader = new FileReader();
@@ -1361,7 +1385,6 @@
         };
         reader.readAsDataURL(file);
       }
-
       document.getElementById('clearPhotoBtn').addEventListener('click', () => {
         state.photoMeta = {
           name: 'No photo attached',
@@ -1371,15 +1394,16 @@
         saveState();
         renderReceiving();
       });
-
       function buildGrnText() {
         const challan = document.getElementById('challanInput').value.trim();
         const receiver = document.getElementById('receiverInput').value.trim();
         const notes = document.getElementById('notesInput').value.trim();
-        const lines = state.receiving.map((r) => `- ${r.name}: Ordered ${r.ordered}, Received ${r.received}, Damaged ${r.damaged}`).join('\n');
+        const route = state.receivingRoute || 'Stitching';
+        const lines = state.receiving.map((r) => `- ${r.name}: Ordered ${r.ordered}, Received ${r.received}, Damaged ${r.damaged}, Routing: ${r.routing || route}`).join('\n');
         return [
           'PROCUREFLOW — GOODS RECEIPT NOTE (GRN-2026-0941)',
           'Connected PO: #PO-9941 (Apex Industries)',
+          `Routing Option: ${route}`,
           `Challan / Invoice: ${challan}`,
           `Receiver: ${receiver}`,
           `Photo Proof: ${state.photoMeta.name}`,
@@ -1389,7 +1413,6 @@
           lines
         ].join('\n');
       }
-
       document.getElementById('downloadGrnBtn').addEventListener('click', () => {
         const blob = new Blob([buildGrnText()], { type: 'text/plain;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
@@ -1400,14 +1423,14 @@
         URL.revokeObjectURL(url);
         showToast('GRN Exported', 'Downloaded GRN-2026-0941-Summary.txt', 'success');
       });
-
       document.getElementById('saveGrnBtn').addEventListener('click', () => {
         const challan = document.getElementById('challanInput').value.trim() || 'N/A';
         const receiver = document.getElementById('receiverInput').value.trim() || 'Warehouse Team';
+        const route = state.receivingRoute || 'Stitching';
         state.stageIndex = 4; // Delivered
         state.followupItems.forEach((f) => {
           if (f.po === '#PO-9941') {
-            f.status = 'Delivered';
+            f.status = route === 'Stitching' ? 'In Stitching' : 'Ready for Dispatch to Customer';
             f.alertStatus = 'GRN Notified';
           }
         });
@@ -1415,19 +1438,16 @@
         renderFollowup();
         notifySalesperson(
           'Rajesh Kumar',
-          `GRN-2026-0941 saved (Challan ${challan}) by ${receiver}. Photo proof: ${state.photoMeta.name}.`
+          `GRN-2026-0941 saved (Challan ${challan}, Routing: ${route}) by ${receiver}. Photo proof: ${state.photoMeta.name}.`
         );
-        showToast('GRN Submitted', 'Receiving saved & Salesperson Rajesh Kumar notified!', 'success');
+        showToast('GRN Submitted', `Saved under ${route} & Rajesh Kumar notified!`, 'success');
       });
-
       // ---------------- NOTIFICATIONS DRAWER ----------------
       function renderNotifications() {
         const badge = document.getElementById('notifBadge');
         badge.textContent = String(state.notifications.length);
-
         const drawerList = document.getElementById('drawerLogList');
         const followupList = document.getElementById('followupLogList');
-
         const html = state.notifications.length
           ? state.notifications
               .map(
@@ -1444,15 +1464,12 @@
               )
               .join('')
           : '<p class="text-xs text-slate-400 text-center py-6">No notifications yet.</p>';
-
         drawerList.innerHTML = html;
         followupList.innerHTML = html;
       }
-
       const drawer = document.getElementById('notifDrawer');
       function openDrawer() { drawer.classList.remove('hidden'); }
       function closeDrawer() { drawer.classList.add('hidden'); }
-
       document.getElementById('openDrawerBtn').addEventListener('click', openDrawer);
       document.getElementById('notifBackdrop').addEventListener('click', closeDrawer);
       document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
@@ -1462,17 +1479,12 @@
         saveState();
         renderNotifications();
       });
-
       document.getElementById('resetDemoBtn').addEventListener('click', () => {
         localStorage.removeItem(STORAGE_KEY);
         state = structuredClone(DEFAULT_STATE);
-        
-
-
-      renderAll();
+        renderAll();
         showToast('Demo Reset', 'Restored initial ProcureFlow data.', 'info');
       });
-
       function renderAll() {
         setActiveTab(state.activeTab);
         renderQuotations();
@@ -1481,8 +1493,6 @@
         renderReceiving();
         renderNotifications();
       }
-
-
       // ---------------- APPS SCRIPT BACKEND BRIDGE ----------------
       const PF_BACKEND = {
         webAppUrl: 'https://script.google.com/macros/s/AKfycbzTogNYyhNdtn2wF-6dK8gSbLyxd1Qu5aCVVJUclhBU4DeK8GrWEiyjSKdDezUtF1_k/exec',
@@ -1490,7 +1500,6 @@
         user: { email: 'admin@purchase.local', name: 'Amit Verma', role: 'ADMIN' },
         online: false
       };
-
       function setBackendStatus(online, label) {
         PF_BACKEND.online = online;
         const dot = document.getElementById('backendDot');
@@ -1498,7 +1507,6 @@
         if (dot) dot.className = 'w-2 h-2 rounded-full ' + (online ? 'bg-emerald-400' : 'bg-amber-400');
         if (txt) txt.textContent = label;
       }
-
       async function pfBackendCall(action, args = []) {
         const res = await fetch(PF_BACKEND.webAppUrl, {
           method: 'POST',
@@ -1511,7 +1519,6 @@
         }
         return data;
       }
-
       function fileToDataUrl(file) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
@@ -1520,7 +1527,6 @@
           reader.readAsDataURL(file);
         });
       }
-
       function persistSafeState() {
         try {
           const slimPhoto = state.photoMeta && String(state.photoMeta.dataUrl || '').startsWith('data:')
@@ -1531,15 +1537,14 @@
           console.warn('Storage quota/error:', err);
         }
       }
-
       function applyBootstrapData(boot) {
         if (!boot) return;
         if (Array.isArray(boot.quotationItems) && boot.quotationItems.length) {
           state.quotationItems = boot.quotationItems.map((q, idx) => ({
             id: q.line_id || ('q' + (idx + 1)),
-            name: q.item_name || '',
+            name: q.item_name || q.name || '',
             qty: Number(q.qty || 0),
-            price: Number(q.unit_price || 0),
+            price: Number(q.unit_price ?? q.price ?? 0),
             selected: q.selected !== false && String(q.selected).toLowerCase() !== 'false'
           }));
         }
@@ -1590,7 +1595,6 @@
         persistSafeState();
         renderAll();
       }
-
       async function syncFromBackend(showSuccessToast = false) {
         try {
           const boot = await pfBackendCall('getProcureFlowBootstrap', [PF_BACKEND.user]);
@@ -1602,7 +1606,6 @@
           if (showSuccessToast) showToast('Sync Fallback', err.message || 'Using local state.', 'warn');
         }
       }
-
       // Enhance core actions to sync with backend while preserving instant UI updates
       const _origCreateOrder = createOrderFromQuotation;
       createOrderFromQuotation = function (modeLabel) {
@@ -1627,7 +1630,6 @@
           console.warn('PO backend sync failed:', err);
         });
       };
-
       const _origNotify = notifySalesperson;
       notifySalesperson = function (salesperson, message, channel = 'Slack, Email & WhatsApp') {
         _origNotify(salesperson, message, channel);
@@ -1637,7 +1639,6 @@
           { salesperson, message, channel, ref_id: state.poNumber || 'PO-9941' }
         ]).catch((err) => console.warn('Notify backend sync failed:', err));
       };
-
       const _origHandleUploadedPhoto = handleUploadedPhoto;
       let _pendingUploadFile = null;
       handleUploadedPhoto = function (file) {
@@ -1645,13 +1646,13 @@
         _origHandleUploadedPhoto(file);
         persistSafeState();
       };
-
       const _origSaveGrnBtn = document.getElementById('saveGrnBtn');
       if (_origSaveGrnBtn) {
         _origSaveGrnBtn.addEventListener('click', async () => {
           const challan = document.getElementById('challanInput').value.trim() || 'N/A';
           const receiver = document.getElementById('receiverInput').value.trim() || 'Warehouse Team';
           const notes = document.getElementById('notesInput').value.trim() || '';
+          const route = state.receivingRoute || 'Stitching';
           let base64Data = '';
           let mimeType = 'image/jpeg';
           let fileName = state.photoMeta.name || 'receiving_photo.jpg';
@@ -1669,6 +1670,7 @@
               vendor_name: 'Apex Manufacturing',
               challan_no: challan,
               receiver_name: receiver,
+              receiving_option: route,
               notes,
               checklist: state.receiving,
               photo_name: fileName,
@@ -1689,13 +1691,10 @@
           });
         });
       }
-
       const syncBtn = document.getElementById('syncFromSheetBtn');
       if (syncBtn) syncBtn.addEventListener('click', () => syncFromBackend(true));
-
       // Initial backend sync on load
       syncFromBackend(false);
-
       // ---------------- AUTH & PASSWORD EYE TOGGLE ----------------
       const AUTH_SESSION_KEY = 'procureflow_auth_user_v1';
       const loginScreen = document.getElementById('loginScreen');
@@ -1708,7 +1707,6 @@
       const eyeClosedIcon = document.getElementById('eyeClosedIcon');
       const loginErrorMsg = document.getElementById('loginErrorMsg');
       const loginSubmitBtn = document.getElementById('loginSubmitBtn');
-
       if (togglePasswordBtn && loginPassword) {
         togglePasswordBtn.addEventListener('click', () => {
           const isPassword = loginPassword.type === 'password';
@@ -1717,7 +1715,6 @@
           eyeClosedIcon.classList.toggle('hidden', !isPassword);
         });
       }
-
       function enterApp(user) {
         PF_BACKEND.user = user;
         localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(user));
@@ -1726,7 +1723,6 @@
         syncFromBackend(false);
         renderAll();
       }
-
       if (loginForm) {
         loginForm.addEventListener('submit', async (e) => {
           e.preventDefault();
@@ -1757,7 +1753,6 @@
           }
         });
       }
-
       const logoutBtn = document.getElementById('logoutBtn');
       if (logoutBtn) {
         logoutBtn.addEventListener('click', () => {
@@ -1772,7 +1767,6 @@
           if (loginScreen) loginScreen.classList.remove('hidden');
         });
       }
-
       const savedUserRaw = localStorage.getItem(AUTH_SESSION_KEY);
       if (savedUserRaw) {
         try {
@@ -1782,10 +1776,8 @@
           }
         } catch (_) {}
       }
-
       renderAll();
     })();
   </script>
 </body>
 </html>
-
