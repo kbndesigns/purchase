@@ -321,13 +321,20 @@
     <!-- Backend Sync Status Pill Bar -->
     <div id="backendStatusBar" class="bg-slate-900 text-slate-200 border-b border-slate-800 text-xs no-print">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span id="backendDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-          <span id="backendStatusText" class="font-medium">Apps Script Backend: Ready (Local fallback active)</span>
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="inline-flex items-center gap-1.5">
+            <span id="firebaseDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="firebaseStatusText" class="font-medium">Firebase (Database1): Init</span>
+          </span>
+          <span class="text-slate-600">|</span>
+          <span class="inline-flex items-center gap-1.5">
+            <span id="backendDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="backendStatusText" class="font-medium">Sheet Backend: Syncing...</span>
+          </span>
         </div>
         <div class="flex items-center gap-3">
-          <a href="https://docs.google.com/spreadsheets/d/1sbH1ZX18y8Gtt08-5LbNa2QB9SSFfB3I2rTvxJHvulI/edit?gid=0#gid=0" target="_blank" rel="noopener noreferrer" class="text-blue-300 hover:underline">Open Master Sheet</a>
-          <button id="syncFromSheetBtn" type="button" class="px-2.5 py-0.5 rounded bg-blue-600 hover:bg-blue-700 text-white font-semibold transition">Sync Sheet</button>
+          <a href="https://docs.google.com/spreadsheets/d/1sbH1ZX18y8Gtt08-5LbNa2QB9SSFfB3I2rTvxJHvulI/edit?gid=61423115#gid=61423115" target="_blank" rel="noopener noreferrer" class="text-blue-300 hover:underline">Open Master Sheet (gid=61423115)</a>
+          <button id="syncFromSheetBtn" type="button" class="px-2.5 py-0.5 rounded bg-blue-600 hover:bg-blue-700 text-white font-semibold transition">Sync Sheet → Firebase</button>
         </div>
       </div>
     </div>
@@ -773,11 +780,29 @@
       const STORAGE_KEY = 'procureflow_state_v1';
       const SESSION_KEY = 'procureflow_session_v1';
 
+      const SHEET_CONFIG = {
+        sheetId: '1sbH1ZX18y8Gtt08-5LbNa2QB9SSFfB3I2rTvxJHvulI',
+        gid: '61423115',
+        sheetUrl: 'https://docs.google.com/spreadsheets/d/1sbH1ZX18y8Gtt08-5LbNa2QB9SSFfB3I2rTvxJHvulI/edit?gid=61423115#gid=61423115'
+      };
+
+      const FIREBASE_CONFIG = {
+        apiKey: 'AIzaSyCgZm4rbhPDttLx3vcFdGxcqkNzby7RZRs',
+        authDomain: 'dba-1-17112026.firebaseapp.com',
+        projectId: 'dba-1-17112026',
+        storageBucket: 'dba-1-17112026.firebasestorage.app',
+        messagingSenderId: '228726403845',
+        appId: '1:228726403845:web:b1878d98f529420c2e3d6c',
+        databaseName: 'Database1',
+        consoleUrl: 'https://console.firebase.google.com/project/dba-1-17112026/settings/general/web:YzQ0ZGFmOTUtM2UzNi00Yjc1LWI3LTk3MDgtZWI0YWMzZThmODJl'
+      };
+
       const PF_BACKEND = {
         webAppUrl: 'https://script.google.com/macros/s/AKfycbzTogNYyhNdtn2wF-6dK8gSbLyxd1Qu5aCVVJUclhBU4DeK8GrWEiyjSKdDezUtF1_k/exec',
         secret: 'u4r98432j43uf843yt8hf8394yut84j9843fu42u2r2u',
         user: { email: 'admin@purchase.local', name: 'Amit Verma', role: 'ADMIN' },
-        online: false
+        online: false,
+        firebaseReady: false
       };
 
       const DEFAULT_STATE = {
@@ -914,6 +939,86 @@
         }, 3200);
       }
 
+
+      // ---------------- FIREBASE FIRESTORE (Database1) FAST CRUD ----------------
+      const PF_FIREBASE = {
+        db: null,
+        sdk: null,
+        async init() {
+          try {
+            const [{ initializeApp }, firestoreMod] = await Promise.all([
+              import('https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js'),
+              import('https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js')
+            ]);
+            const app = initializeApp({
+              apiKey: FIREBASE_CONFIG.apiKey,
+              authDomain: FIREBASE_CONFIG.authDomain,
+              projectId: FIREBASE_CONFIG.projectId,
+              storageBucket: FIREBASE_CONFIG.storageBucket,
+              messagingSenderId: FIREBASE_CONFIG.messagingSenderId,
+              appId: FIREBASE_CONFIG.appId
+            });
+            this.sdk = firestoreMod;
+            this.db = firestoreMod.getFirestore(app, FIREBASE_CONFIG.databaseName);
+            PF_BACKEND.firebaseReady = true;
+            setFirebaseStatus(true, 'Firebase (Database1): Connected');
+            return true;
+          } catch (err) {
+            PF_BACKEND.firebaseReady = false;
+            setFirebaseStatus(false, 'Firebase: Fallback');
+            console.warn('Firebase init warning:', err);
+            return false;
+          }
+        },
+        async upsertDoc(colName, docId, payload) {
+          if (!this.db || !this.sdk) return false;
+          try {
+            const ref = this.sdk.doc(this.db, colName, String(docId));
+            await this.sdk.setDoc(ref, Object.assign({}, payload, { updatedAt: new Date().toISOString() }), { merge: true });
+            return true;
+          } catch (err) {
+            console.warn('Firestore upsert failed (' + colName + '):', err);
+            return false;
+          }
+        },
+        async syncStateToFirestore(currentState) {
+          if (!this.db || !this.sdk) return false;
+          try {
+            await this.upsertDoc('procureflow_state', 'master_workspace', {
+              sheetId: SHEET_CONFIG.sheetId,
+              gid: SHEET_CONFIG.gid,
+              poNumber: currentState.poNumber || 'PO-9941',
+              stageIndex: currentState.stageIndex,
+              dispatch: currentState.dispatch,
+              quotationItems: currentState.quotationItems,
+              followupItems: currentState.followupItems,
+              receiving: currentState.receiving,
+              notifications: (currentState.notifications || []).slice(0, 50)
+            });
+            return true;
+          } catch (err) {
+            return false;
+          }
+        },
+        async loadStateFromFirestore() {
+          if (!this.db || !this.sdk) return null;
+          try {
+            const ref = this.sdk.doc(this.db, 'procureflow_state', 'master_workspace');
+            const snap = await this.sdk.getDoc(ref);
+            return snap.exists() ? snap.data() : null;
+          } catch (err) {
+            return null;
+          }
+        }
+      };
+
+      function setFirebaseStatus(online, label) {
+        const dot = document.getElementById('firebaseDot');
+        const txt = document.getElementById('firebaseStatusText');
+        if (dot) dot.className = 'w-2 h-2 rounded-full ' + (online ? 'bg-emerald-400' : 'bg-amber-400');
+        if (txt) txt.textContent = label;
+      }
+
       // ---------------- AUTH / LOGIN LOGIC ----------------
       function getInitials(name) {
         return String(name || 'AV')
@@ -936,7 +1041,16 @@
         document.getElementById('loginScreen').classList.add('hidden');
         document.getElementById('appShell').classList.remove('hidden');
         renderAll();
-        syncFromBackend(false);
+        PF_FIREBASE.init().then(async function (ok) {
+          if (ok) {
+            const cloudState = await PF_FIREBASE.loadStateFromFirestore();
+            if (cloudState && Array.isArray(cloudState.quotationItems)) {
+              state = Object.assign(cloneDefault(), cloudState);
+              renderAll();
+            }
+          }
+          syncFromBackend(false);
+        });
       }
 
       function showLoginScreen() {
@@ -1116,7 +1230,8 @@
         try {
           const boot = await pfBackendCall('getProcureFlowBootstrap', [PF_BACKEND.user]);
           applyBootstrapData(boot);
-          setBackendStatus(true, 'Apps Script Backend: Connected & Synced');
+          setBackendStatus(true, 'Sheet Backend (gid=61423115): Synced');
+          PF_FIREBASE.syncStateToFirestore(state);
           if (showSuccessToast) showToast('Synced', 'Latest data loaded from Google Sheet.', 'success');
         } catch (err) {
           setBackendStatus(false, 'Apps Script Backend: Offline / Local fallback');
@@ -1230,6 +1345,8 @@
         banner.classList.remove('hidden');
         banner.textContent = modeLabel + ': Generated ' + state.poNumber + ' for ' + selected.length + ' item(s). Salesperson Rajesh Kumar has been notified.';
         notifySalesperson('Rajesh Kumar', modeLabel + ': ' + state.poNumber + ' created from Quotation #QT-2026-8842 (' + selected.length + ' items).');
+        PF_FIREBASE.upsertDoc('purchase_orders', state.poNumber, { po_id: state.poNumber, quotation_id: 'QT-2026-8842', mode: modeLabel, items: selected });
+        PF_FIREBASE.syncStateToFirestore(state);
         showToast('Purchase Order Created', state.poNumber + ' generated & Rajesh Kumar notified.', 'success');
 
         pfBackendCall('convertQuotationToPO', [
@@ -1569,6 +1686,8 @@
         saveState();
         renderFollowup();
         notifySalesperson('Rajesh Kumar', 'GRN-2026-0941 saved (Challan ' + challan + ') by ' + receiver + '. Photo proof: ' + state.photoMeta.name + '.');
+        PF_FIREBASE.upsertDoc('goods_receipts_grn', 'GRN-2026-0941', { grn_id: 'GRN-2026-0941', po_id: (state.poNumber || 'PO-9941').replace(/^#/, ''), challan_no: challan, receiver_name: receiver, notes: notes, checklist: state.receiving, photo: state.photoMeta });
+        PF_FIREBASE.syncStateToFirestore(state);
         showToast('GRN Submitted', 'Receiving saved & Salesperson Rajesh Kumar notified!', 'success');
 
         let base64Data = '';
@@ -1644,7 +1763,16 @@
         _pendingUploadFile = null;
         state = cloneDefault();
         renderAll();
-        syncFromBackend(false);
+        PF_FIREBASE.init().then(async function (ok) {
+          if (ok) {
+            const cloudState = await PF_FIREBASE.loadStateFromFirestore();
+            if (cloudState && Array.isArray(cloudState.quotationItems)) {
+              state = Object.assign(cloneDefault(), cloudState);
+              renderAll();
+            }
+          }
+          syncFromBackend(false);
+        });
         showToast('Demo Reset', 'Restored initial ProcureFlow data.', 'info');
       });
 
