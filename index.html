@@ -1796,5 +1796,42 @@
       }
     })();
   </script>
+  <!-- ProcureFlow_Login_4_v4.html — Strict Backend Auth Patch (replace loginForm submit handler) -->
+<script>
+  document.getElementById('loginForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+    const password = document.getElementById('loginPassword').value;
+    const keepSignedIn = document.getElementById('keepSignedIn').checked;
+    const errBox = document.getElementById('loginErrorMsg');
+    const btn = document.getElementById('loginSubmitBtn');
+
+    errBox.classList.add('hidden');
+    if (!email || !password) {
+      errBox.textContent = 'Please enter both work email and password.';
+      errBox.classList.remove('hidden');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.classList.add('opacity-75');
+
+    try {
+      const authRes = await pfBackendCall('authenticateUser', [email, password]);
+      if (!authRes || !authRes.success || !authRes.user) {
+        throw new Error((authRes && authRes.error) || 'Invalid credentials');
+      }
+      saveSession(authRes.user, keepSignedIn);
+      showAppShell(authRes.user);
+      showToast('Signed In', 'Welcome back to ProcureFlow, ' + authRes.user.name + '.', 'success');
+    } catch (err) {
+      errBox.textContent = err.message || 'Authentication failed. Check backend deployment & Users sheet.';
+      errBox.classList.remove('hidden');
+    } finally {
+      btn.disabled = false;
+      btn.classList.remove('opacity-75');
+    }
+  });
+</script>
 </body>
 </html>
