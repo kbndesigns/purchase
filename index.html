@@ -1467,6 +1467,22 @@
         localStorage.removeItem(STORAGE_KEY);
         state = structuredClone(DEFAULT_STATE);
         
+
+
+      renderAll();
+        showToast('Demo Reset', 'Restored initial ProcureFlow data.', 'info');
+      });
+
+      function renderAll() {
+        setActiveTab(state.activeTab);
+        renderQuotations();
+        renderFollowup();
+        renderDispatch();
+        renderReceiving();
+        renderNotifications();
+      }
+
+
       // ---------------- APPS SCRIPT BACKEND BRIDGE ----------------
       const PF_BACKEND = {
         webAppUrl: 'https://script.google.com/macros/s/AKfycbzTogNYyhNdtn2wF-6dK8gSbLyxd1Qu5aCVVJUclhBU4DeK8GrWEiyjSKdDezUtF1_k/exec',
@@ -1679,20 +1695,6 @@
 
       // Initial backend sync on load
       syncFromBackend(false);
-
-      renderAll();
-        showToast('Demo Reset', 'Restored initial ProcureFlow data.', 'info');
-      });
-
-      function renderAll() {
-        setActiveTab(state.activeTab);
-        renderQuotations();
-        renderFollowup();
-        renderDispatch();
-        renderReceiving();
-        renderNotifications();
-      }
-
 
       // ---------------- AUTH & PASSWORD EYE TOGGLE ----------------
       const AUTH_SESSION_KEY = 'procureflow_auth_user_v1';
