@@ -321,6 +321,9 @@ textarea{resize:vertical}
 <script>
 (function(){
   var KEY="purchase-control-v2";
+  var API_URL="https://script.google.com/macros/s/AKfycbzTogNYyhNdtn2wF-6dK8gSbLyxd1Qu5aCVVJUclhBU4DeK8GrWEiyjSKdDezUtF1_k/exec";
+  function syncState(){if(!API_URL||API_URL.indexOf("http")!==0)return;try{fetch(API_URL,{method:"POST",body:JSON.stringify({action:"syncState",state:S})}).catch(function(){})}catch(e){}}
+  function uploadPhoto(id,file,url){if(!API_URL||API_URL.indexOf("http")!==0)return Promise.resolve();var ctx=rctx||{};var recId=(S.r&&S.r.length)?S.r[S.r.length-1].id:"";return fetch(API_URL,{method:"POST",body:JSON.stringify({action:"uploadPhoto",photo:{photoId:id,recordId:recId,poId:ctx.p?ctx.p.id:"",photoType:ctx.type||"receive",fileName:file&&file.name?file.name:(id+".jpg"),mimeType:(file&&file.type)||"image/jpeg",base64Data:url}})}).catch(function(){})}
   var S={q:[],p:[],seq:1,f:{},sps:{},n:[],d:[],dseq:1,r:[],rg:1,rn:1};
   var confirmId=null,curQ=null;
   var $=function(i){return document.getElementById(i)};
@@ -337,7 +340,7 @@ textarea{resize:vertical}
       {id:12,desc:"TMT steel bars 12 mm",unit:"kg",qty:1500,rate:64},
       {id:13,desc:"River sand",unit:"ton",qty:12,rate:1800}]}];
   }
-  function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncState()}
   function bought(qid,iid){var t=0;S.p.forEach(function(p){if(p.qid===qid)p.lines.forEach(function(l){if(l.iid===iid)t+=l.qty})});return t}
   function stats(q){var tot=0,b=0;q.items.forEach(function(i){tot+=i.qty;b+=Math.min(i.qty,bought(q.id,i.id))});
     var st=b<=0?"pend":(b>=tot?"done":"part");return{tot:tot,b:b,st:st,pct:tot?Math.round(b/tot*100):0}}
@@ -756,7 +759,7 @@ textarea{resize:vertical}
   }
   function addFiles(files){
     var arr=Array.prototype.slice.call(files);
-    arr.reduce(function(pr,f){return pr.then(function(){return shrink(f).then(function(u){var id="ph"+uid()+pend.length;pend.push({id:id,url:u});return dbPut(id,u)}).catch(function(){$("r-err").textContent="One photo could not be read. Try another file."})})},Promise.resolve()).then(renderPend);
+    arr.reduce(function(pr,f){return pr.then(function(){return shrink(f).then(function(u){var id="ph"+uid()+pend.length;pend.push({id:id,url:u});return dbPut(id,u).then(function(){return uploadPhoto(id,f,u)})}).catch(function(){$("r-err").textContent="One photo could not be read. Try another file."})})},Promise.resolve()).then(renderPend);
   }
   ["r-cam","r-up"].forEach(function(i){$(i).addEventListener("change",function(e){if(e.target.files&&e.target.files.length)addFiles(e.target.files);e.target.value=""})});
   $("r-ph").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var x=pend.splice(+b.dataset.x,1)[0];if(x)dbDel(x.id);renderPend()});
