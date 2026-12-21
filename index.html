@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Purchase Control</title>
 <meta name="claude:search" content="Purchase control app built around quotations. Pick a quotation, then a popup lets you buy all or only some of its items by entering vendor, rate, quantity, GST, payment terms and delivery date. Tracks partly and fully purchased quotations and lists purchase orders. Similar to a procurement or purchase order tracker.">
+<script>try{var _t=localStorage.getItem("pc-theme");if(_t)document.documentElement.setAttribute("data-theme",_t)}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
@@ -19,6 +20,10 @@
   --bg:#12161d;--panel:#1b212b;--ink:#e8ecf2;--muted:#9aa5b6;--line:#2c3441;--accent:#5fb0dd;--accent-ink:#0d1218;--danger:#ff8a80;
   --pend:#f0c15a;--pend-bg:#3a2e12;--part:#7cc0e8;--part-bg:#16303f;--done:#6fd0a0;--done-bg:#143424;}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root[data-theme="dark"]{color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}}
+#theme svg{display:block}
 *,*::before,*::after{box-sizing:inherit}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
 .wrap{max-width:1040px;margin:0 auto;padding:20px 16px 48px}
@@ -81,6 +86,13 @@ a.btn{text-decoration:none;display:inline-block}
 .ph{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .ph img{width:56px;height:56px;object-fit:cover;border-radius:4px;border:1px solid var(--line);cursor:pointer;background:var(--bg);display:block}
 .pv{position:relative}
+tr[data-v]{cursor:pointer}
+tr[data-v]:hover{background:var(--bg)}
+tr[data-v]:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 16px;margin-bottom:14px}
+.kv span{display:block;font-size:13px;color:var(--muted)}
+.kv strong{font-weight:500;overflow-wrap:anywhere}
+.sec{margin:18px 0 6px;font-size:14px;font-weight:600}
 .pv button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:var(--panel);cursor:pointer;line-height:1;padding:0;font-size:12px}
 textarea{resize:vertical}
 .chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin-bottom:0}
@@ -91,7 +103,7 @@ textarea{resize:vertical}
 <div class="wrap">
   <div class="top">
     <div><h1>Purchase control</h1><p class="sub">Buy against quotations: the full quotation or only some items.</p></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="bell" type="button">Notifications</button><button class="btn" id="newq">Add quotation</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="theme" type="button" title="Switch theme" aria-label="Switch theme" style="padding:8px 10px"></button><button class="btn ghost" id="bell" type="button">Notifications</button><button class="btn" id="newq">Add quotation</button></div>
   </div>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="t-q" aria-selected="true">Quotations</button>
@@ -238,6 +250,12 @@ textarea{resize:vertical}
   <div class="db"><img id="dv-i" alt="Item photo" style="max-width:100%;display:block;margin:0 auto"></div>
 </dialog>
 
+<dialog id="dx" aria-labelledby="dx-t">
+  <div class="dh"><div><h2 id="dx-t"></h2><div class="muted" id="dx-s"></div></div><button class="btn ghost small" data-close="dx" type="button">Close</button></div>
+  <div class="db" id="dx-b"></div>
+  <div class="df" id="dx-a"></div>
+</dialog>
+
 <datalist id="sp-list"></datalist>
 <dialog id="dn" aria-labelledby="dn-t">
   <div class="dh"><div><h2 id="dn-t">Salesperson notifications</h2><div class="muted">New items, assignments, stage changes, follow-ups due and pending work.</div></div><button class="btn ghost small" data-close="dn" type="button">Close</button></div>
@@ -359,7 +377,7 @@ textarea{resize:vertical}
         +'<td><span class="pill p-'+st.st+'">'+SL[st.st]+'</span></td>'
         +'<td><div class="acts"><button class="btn small" data-a="buy" data-id="'+q.id+'">'+(st.st==="done"?"View":"Purchase")+'</button>'+del+'</div></td></tr>';
     }).join("");
-    $("qempty").hidden=list.length>0;$("qc").textContent=list.length+" of "+S.q.length+" shown";
+    tagRows("qrows",list.map(function(q){return "q:"+q.id}));$("qempty").hidden=list.length>0;$("qc").textContent=list.length+" of "+S.q.length+" shown";
   }
   function renderP(){
     var s=$("ps").value.trim().toLowerCase();
@@ -371,7 +389,7 @@ textarea{resize:vertical}
         +'<td>'+(p.received?'<span class="pill p-done">Received</span>':fmtD(p.delivery))+'</td>'
         +'<td><div class="acts">'+(p.received?'':'<button class="btn small ghost" data-a="rec" data-id="'+p.id+'">Mark received</button>')+'</div></td></tr>';
     }).join("");
-    $("pempty").hidden=list.length>0;$("pc").textContent=list.length+" of "+S.p.length+" shown";
+    tagRows("prows",list.map(function(p){return "p:"+p.id}));$("pempty").hidden=list.length>0;$("pc").textContent=list.length+" of "+S.p.length+" shown";
   }
   function render(){renderQ();renderP();renderF();renderD();renderR();renderBell()}
 
@@ -513,7 +531,7 @@ textarea{resize:vertical}
         +'<td>'+(f.next?(over?'<span class="od">'+fmtD(f.next)+'</span><div class="od">Overdue</div>':fmtD(f.next)):'–')+'</td>'
         +'<td><div class="acts"><button class="btn small" data-p="'+r.p.id+'" data-i="'+l.iid+'">Update</button></div></td></tr>';
     }).join("");
-    $("fempty").hidden=list.length>0;$("fc").textContent=list.length+" of "+rows.length+" shown";
+    tagRows("frows",list.map(function(r){return "f:"+r.p.id+":"+r.l.iid}));$("fempty").hidden=list.length>0;$("fc").textContent=list.length+" of "+rows.length+" shown";
   }
   ["fs","fsp","fst"].forEach(function(i){$(i).addEventListener("input",renderF)});
   function openF(pid,iid){
@@ -624,7 +642,7 @@ textarea{resize:vertical}
         +'<td><span class="pill p-'+DSC[r.st]+'">'+DST[r.st]+'</span></td>'
         +'<td><div class="acts">'+(r.n<r.l.qty?'<button class="btn small" data-p="'+r.p.id+'" data-i="'+r.l.iid+'">Dispatch</button>':'')+'</div></td></tr>';
     }).join("");
-    $("dempty").hidden=list.length>0;$("dc").textContent=list.length+" of "+rows.length+" shown";
+    tagRows("drows",list.map(function(r){return "d:"+r.p.id+":"+r.l.iid}));$("dempty").hidden=list.length>0;$("dc").textContent=list.length+" of "+rows.length+" shown";
     $("srows").innerHTML=ships.slice().reverse().map(function(x){
       var p=poOf(x.pid),isLate=!x.delivered&&x.eta&&x.eta<t;
       var items=x.lines.map(function(l){var it=p.lines.find(function(z){return z.iid===l.iid});return esc(it?it.desc:"Item")+' \u00d7 '+l.qty}).join(", ");
@@ -637,7 +655,7 @@ textarea{resize:vertical}
         +'<td>'+(x.delivered?'<span class="pill p-done">Delivered</span><div class="muted">'+fmtD(x.deliveredDate)+'</div>':'<span class="pill p-part">In transit</span>')+'</td>'
         +'<td><div class="acts">'+(x.delivered?'':'<button class="btn small ghost" data-s="'+x.id+'">Mark delivered</button>')+'</div></td></tr>';
     }).join("");
-    $("sempty").hidden=ships.length>0;
+    tagRows("srows",ships.slice().reverse().map(function(x){return "s:"+x.id}));$("sempty").hidden=ships.length>0;
   }
   ["ds","dst"].forEach(function(i){$(i).addEventListener("input",renderD)});
   function openD(pid,pre){
@@ -735,7 +753,7 @@ textarea{resize:vertical}
         +'<td>'+bar(r.rc,r.l.qty)+'</td><td>'+bar(r.dl,r.l.qty)+'</td><td>'+thumbs(r.ph,3)+'</td>'
         +'<td><span class="pill p-'+RSC[r.st]+'">'+RST[r.st]+'</span></td><td><div class="acts">'+b+'</div></td></tr>';
     }).join("");
-    $("rempty").hidden=list.length>0;$("rcnt").textContent=list.length+" of "+rows.length+" shown";
+    tagRows("rrows",list.map(function(r){return "r:"+r.p.id+":"+r.l.iid}));$("rempty").hidden=list.length>0;$("rcnt").textContent=list.length+" of "+rows.length+" shown";
     $("rrecs").innerHTML=recs.slice().reverse().map(function(r){
       var p=poOf(r.pid),rcv=r.type==="receive";
       var items=r.lines.map(function(l){var it=p.lines.find(function(z){return z.iid===l.iid});return esc(it?it.desc:"Item")+' \u00d7 '+l.qty}).join(", ");
@@ -745,7 +763,7 @@ textarea{resize:vertical}
         +'<td>'+(rcv?'<span class="pill '+(r.cond==="Good"?'p-done':'p-pend')+'">'+esc(r.cond)+'</span>':'')+'<div class="muted">'+esc(r.remarks||"")+'</div></td>'
         +'<td>'+thumbs(r.photos,4)+'</td></tr>';
     }).join("");
-    $("rrempty").hidden=recs.length>0;
+    tagRows("rrecs",recs.slice().reverse().map(function(r){return "rc:"+r.id}));$("rrempty").hidden=recs.length>0;
     hydrate($("v-r"));
   }
   ["rs","rst"].forEach(function(i){$(i).addEventListener("input",renderR)});
@@ -815,6 +833,97 @@ textarea{resize:vertical}
     });
     save();$("dr").close();render();
   };
+
+  /* Detail popups */
+  function tagRows(id,keys){Array.prototype.forEach.call($(id).rows,function(tr,i){if(keys[i]!=null){tr.dataset.v=keys[i];tr.tabIndex=0}})}
+  function kv(a){return '<div class="kv">'+a.filter(function(x){return x[1]!==""&&x[1]!=null}).map(function(x){return '<div><span>'+x[0]+'</span><strong>'+x[1]+'</strong></div>'}).join("")+'</div>'}
+  function sec(t){return '<div class="sec">'+t+'</div>'}
+  function tb(h,rows){if(!rows.length)return '<div class="muted">None yet.</div>';return '<div class="tablewrap"><table style="min-width:0"><thead><tr>'+h.map(function(x){return '<th>'+x+'</th>'}).join("")+'</tr></thead><tbody>'+rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+c+'</td>'}).join("")+'</tr>'}).join("")+'</tbody></table></div>'}
+  function act(a){return a.map(function(x){return '<button class="btn'+(x[2]?' ghost':'')+'" type="button" data-go="'+x[0]+'">'+x[1]+'</button>'}).join("")}
+  function itemInfo(p,l){return kv([["Ordered",l.qty+" "+esc(l.unit)],["Vendor rate",money(l.rate)],["Amount",money(l.qty*l.rate)],["Dispatched",shipQty(p.id,l.iid)],["Received",recQty(p.id,l.iid,"receive")],["Delivered",recQty(p.id,l.iid,"deliver")]])}
+  function trans(s){return esc(s.transporter||"\u2013")+'<div class="muted">'+[s.vehicle?"Vehicle "+esc(s.vehicle):"",s.lr?"LR "+esc(s.lr):""].filter(Boolean).join(", ")+'</div>'}
+  function shipTable(p,iid){return tb(["Shipment","Date","Quantity","Transport","Driver","Expected","Status"],S.d.filter(function(s){return s.pid===p.id&&s.lines.some(function(l){return l.iid===iid})}).map(function(s){return[esc(s.no),fmtD(s.date),s.lines.find(function(l){return l.iid===iid}).qty,trans(s),esc(s.driver||"\u2013")+'<div class="muted">'+esc(s.phone||"")+'</div>',fmtD(s.eta),s.delivered?"Delivered "+fmtD(s.deliveredDate):"In transit"]}))}
+  function recTable(p,iid){return tb(["Record","Type","Date","Quantity","By","Condition / to"],S.r.filter(function(r){return r.pid===p.id&&r.lines.some(function(l){return l.iid===iid})}).map(function(r){return[esc(r.no),r.type==="receive"?"Receipt":"Delivery",fmtD(r.date),r.lines.find(function(l){return l.iid===iid}).qty,esc(r.by),r.type==="receive"?esc(r.cond):"To "+esc(r.party)]}))}
+  function itemPhotos(p,iid){var ph=[];S.r.forEach(function(r){if(r.pid===p.id&&r.lines.some(function(l){return l.iid===iid}))ph=ph.concat(r.photos)});return thumbs(ph,12)}
+  function openX(key){
+    var a=key.split(":"),t=a[0],h="",ti="",su="",ac="",p,l,f,q,s,r;
+    if(t==="q"){
+      q=S.q.find(function(x){return x.id===+a[1]});if(!q)return;var st=stats(q);
+      ti=q.no;su=q.client||"";
+      h=kv([["Client / project",esc(q.client||"")],["Quotation date",fmtD(q.date)],["Status",SL[st.st]],["Purchased",st.b+" of "+st.tot+" ("+st.pct+"%)"],["Quoted value",money(q.items.reduce(function(n,i){return n+i.qty*i.rate},0))]]);
+      h+=sec("Items")+tb(["Item","Quantity","Quoted rate","Purchased","Remaining"],q.items.map(function(i){var b=Math.min(i.qty,bought(q.id,i.id));return[esc(i.desc),i.qty+" "+esc(i.unit),money(i.rate),b,Math.max(0,i.qty-b)]}));
+      h+=sec("Purchase orders")+tb(["PO","Vendor","Date","Total"],S.p.filter(function(x){return x.qid===q.id}).map(function(x){return[esc(x.no),esc(x.vendor),fmtD(x.date),money(x.total)]}));
+      if(st.st!=="done")ac=act([["buy:"+q.id,"Purchase"]]);
+    }else if(t==="p"){
+      p=poOf(+a[1]);if(!p)return;
+      ti=p.no;su=p.vendor+", "+p.qno;
+      h=kv([["Vendor",esc(p.vendor)],["Vendor contact",esc(p.contact||"")],["Quotation",esc(p.qno)],["PO date",fmtD(p.date)],["Expected delivery",fmtD(p.delivery)],["Payment terms",esc(p.terms)],["GST",(p.gstPct||0)+"%"],["Received",p.received?"Yes":"Not yet"],["Remarks",esc(p.remarks||"")]]);
+      h+=sec("Items")+tb(["Item","Quantity","Rate","Amount","Salesperson","Stage"],p.lines.map(function(x){var g=fu(p.id,x.iid);return[esc(x.desc),x.qty+" "+esc(x.unit),money(x.rate),money(x.qty*x.rate),esc(g.sp||"\u2013"),STL[g.stage]]}));
+      h+=kv([["Subtotal",money(p.sub)],["GST",money(p.sub*(p.gstPct||0)/100)],["Freight / other",money(p.freight)],["Total",money(p.total)]]);
+      h+=sec("Shipments")+tb(["Shipment","Date","Transport","Status"],S.d.filter(function(x){return x.pid===p.id}).map(function(x){return[esc(x.no),fmtD(x.date),trans(x),x.delivered?"Delivered":"In transit"]}));
+      h+=sec("Receipts and deliveries")+tb(["Record","Type","Date","By"],S.r.filter(function(x){return x.pid===p.id}).map(function(x){return[esc(x.no),x.type==="receive"?"Receipt":"Delivery",fmtD(x.date),esc(x.by)]}));
+    }else if(t==="f"){
+      p=poOf(+a[1]);l=p&&p.lines.find(function(z){return z.iid===+a[2]});if(!l)return;f=fu(p.id,l.iid);
+      var c=S.sps[f.sp]||{};
+      ti=l.desc+" \u00d7 "+l.qty+" "+l.unit;su=p.no+", "+p.vendor+", "+p.qno;
+      h=kv([["Salesperson",esc(f.sp||"Not assigned")],["Email",esc(c.email||"")],["WhatsApp",esc(c.phone||"")],["Stage",STL[f.stage]],["Next follow-up",fmtD(f.next)],["Work needed",esc(f.work||"None")],["Work status",f.work?(f.workDone?"Done":"Pending"):""]]);
+      h+=sec("Quantities")+itemInfo(p,l);
+      h+=sec("Follow-up notes")+(f.log.length?f.log.slice().reverse().map(function(n){return '<div class="note">'+fmtD(n.t)+': '+esc(n.text)+'</div>'}).join(""):'<div class="muted">No notes yet.</div>');
+      ac=act([["fu:"+p.id+":"+l.iid,"Update follow-up"]]);
+    }else if(t==="d"){
+      p=poOf(+a[1]);l=p&&p.lines.find(function(z){return z.iid===+a[2]});if(!l)return;
+      ti=l.desc+" \u00d7 "+l.qty+" "+l.unit;su=p.no+", "+p.vendor+", "+p.qno;
+      h=itemInfo(p,l)+sec("Shipments")+shipTable(p,l.iid);
+      if(shipQty(p.id,l.iid)<l.qty)ac=act([["disp:"+p.id+":"+l.iid,"Dispatch"]]);
+    }else if(t==="s"){
+      s=S.d.find(function(x){return x.id===+a[1]});p=s&&poOf(s.pid);if(!p)return;
+      ti=s.no;su=p.no+", "+p.vendor;
+      h=kv([["Dispatch date",fmtD(s.date)],["Status",s.delivered?"Delivered on "+fmtD(s.deliveredDate):"In transit"],["Transporter",esc(s.transporter||"")],["Vehicle number",esc(s.vehicle||"")],["LR / docket / challan",esc(s.lr||"")],["Driver",esc(s.driver||"")],["Driver phone",esc(s.phone||"")],["Expected arrival",fmtD(s.eta)],["Deliver to",esc(s.shipTo||"")],["Remarks",esc(s.remarks||"")]]);
+      h+=sec("Items")+tb(["Item","Quantity"],s.lines.map(function(x){var it=p.lines.find(function(z){return z.iid===x.iid});return[esc(it?it.desc:"Item"),x.qty+" "+esc(it?it.unit:"")]}));
+      if(!s.delivered)ac=act([["dlv:"+s.id,"Mark delivered"]]);
+    }else if(t==="r"){
+      p=poOf(+a[1]);l=p&&p.lines.find(function(z){return z.iid===+a[2]});if(!l)return;
+      var rc=recQty(p.id,l.iid,"receive"),dl=recQty(p.id,l.iid,"deliver");
+      ti=l.desc+" \u00d7 "+l.qty+" "+l.unit;su=p.no+", "+p.vendor+", "+p.qno;
+      h=itemInfo(p,l)+sec("Records")+recTable(p,l.iid)+sec("Photos")+itemPhotos(p,l.iid);
+      ac=(rc<l.qty?act([["rcv:"+p.id+":"+l.iid,"Receive"]]):"")+(dl<rc?act([["del:"+p.id+":"+l.iid,"Deliver",1]]):"");
+    }else if(t==="rc"){
+      r=S.r.find(function(x){return x.id===+a[1]});p=r&&poOf(r.pid);if(!p)return;
+      var rv=r.type==="receive";
+      ti=r.no;su=(rv?"Receipt for ":"Delivery for ")+p.no+", "+p.vendor;
+      h=kv([["Date",fmtD(r.date)],[rv?"Received by":"Delivered by",esc(r.by)],[rv?"Received from":"Delivered to",esc(r.party||"")],["Document no.",esc(r.doc||"")],["Condition",rv?esc(r.cond):""],["Remarks",esc(r.remarks||"")]]);
+      h+=sec("Items")+tb(["Item","Quantity"],r.lines.map(function(x){var it=p.lines.find(function(z){return z.iid===x.iid});return[esc(it?it.desc:"Item"),x.qty+" "+esc(it?it.unit:"")]}));
+      h+=sec("Photos")+thumbs(r.photos,99);
+    }else return;
+    $("dx-t").textContent=ti;$("dx-s").textContent=su;$("dx-b").innerHTML=h;$("dx-a").innerHTML=ac;$("dx-a").style.display=ac?"":"none";
+    hydrate($("dx-b"));
+    if(!$("dx").open)$("dx").showModal();
+  }
+  document.addEventListener("click",function(e){
+    var tr=e.target.closest("tr[data-v]");if(!tr)return;
+    if(e.target.closest("button,a,img,input,select,textarea,label"))return;
+    openX(tr.dataset.v);
+  });
+  document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.matches&&e.target.matches("tr[data-v]"))openX(e.target.dataset.v)});
+  $("dx-a").addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    var a=b.dataset.go.split(":");$("dx").close();
+    if(a[0]==="buy")openBuy(+a[1]);
+    else if(a[0]==="fu")openF(+a[1],+a[2]);
+    else if(a[0]==="disp")openD(+a[1],+a[2]);
+    else if(a[0]==="rcv")openR(+a[1],"receive",+a[2]);
+    else if(a[0]==="del")openR(+a[1],"deliver",+a[2]);
+    else if(a[0]==="dlv"){var x=document.querySelector('#srows button[data-s="'+a[1]+'"]');if(x)x.click()}
+  });
+
+  /* Theme */
+  var MOON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  var SUN='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  function isDark(){var t=document.documentElement.getAttribute("data-theme");return t?t==="dark":!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}
+  function paintTheme(){var d=isDark(),b=$("theme"),s=d?"Switch to light theme":"Switch to dark theme";b.innerHTML=d?SUN:MOON;b.setAttribute("aria-label",s);b.title=s}
+  $("theme").onclick=function(){var n=isDark()?"light":"dark";document.documentElement.setAttribute("data-theme",n);try{localStorage.setItem("pc-theme",n)}catch(e){}paintTheme()};
+  try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",paintTheme)}catch(e){}
+  paintTheme();
 
   load();render();dbOpen().then(function(ok){dbOk=ok;renderR()});
 })();
