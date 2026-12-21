@@ -1,2162 +1,820 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ProcureFlow — B2B Purchase Flow & Receiving</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              50: '#eff6ff',
-              100: '#dbeafe',
-              500: '#3b82f6',
-              600: '#2563eb',
-              700: '#1d4ed8',
-              900: '#0f294a',
-            }
-          }
-        }
-      }
-    };
-  </script>
-  <style>
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background:
-        radial-gradient(900px 420px at 8% -4%, rgba(79, 70, 229, 0.08), transparent 60%),
-        radial-gradient(850px 380px at 95% 0%, rgba(14, 165, 233, 0.07), transparent 55%),
-        #f8fafc;
-      color: #0f172a;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
-    }
-    @keyframes pulseRoute {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-2.5px); }
-    }
-    .truck-float {
-      animation: pulseRoute 2.2s ease-in-out infinite;
-    }
-    .tab-btn-active {
-      color: #0f172a;
-      background-color: #ffffff;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(15, 23, 42, 0.08);
-    }
-    .saas-card {
-      background: #ffffff;
-      border: 1px solid rgba(226, 232, 240, 0.92);
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.06);
-      transition: border-color 160ms ease, box-shadow 160ms ease;
-    }
-    .saas-card:hover {
-      border-color: rgba(203, 213, 225, 0.95);
-    }
-    .saas-input-inline {
-      border: 1px solid transparent;
-      background: transparent;
-      transition: all 140ms ease;
-    }
-    .saas-input-inline:hover {
-      border-color: #cbd5e1;
-      background: #ffffff;
-    }
-    .saas-input-inline:focus {
-      border-color: #4f46e5;
-      background: #ffffff;
-      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
-      outline: none;
-    }
-    ::-webkit-scrollbar {
-      width: 7px;
-      height: 7px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 9999px;
-    }
-    @media print {
-      .no-print { display: none !important; }
-      body { background: #fff !important; }
-      .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
-    }
-    .login-bg-canvas {
-      background:
-        radial-gradient(circle at 12% 18%, rgba(67, 56, 202, 0.12), transparent 38%),
-        radial-gradient(circle at 88% 82%, rgba(14, 165, 233, 0.11), transparent 40%),
-        linear-gradient(to right, rgba(99, 102, 241, 0.06) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(99, 102, 241, 0.06) 1px, transparent 1px),
-        #f5f7fc;
-      background-size: auto, auto, 44px 44px, 44px 44px, auto;
-      position: relative;
-      overflow: hidden;
-    }
-    .watermark-layer {
-      position: absolute;
-      inset: -35%;
-      transform: rotate(-22deg);
-      pointer-events: none;
-      user-select: none;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 72px;
-      align-content: center;
-      opacity: 0.42;
-    }
-    .watermark-card {
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 12px;
-      padding: 16px 20px;
-      background: rgba(255, 255, 255, 0.45);
-      color: #94a3b8;
-    }
-    .glass-card {
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
-    }
-  </style>
+<meta charset="utf-8">
+<title>Purchase Control</title>
+<meta name="claude:search" content="Purchase control app built around quotations. Pick a quotation, then a popup lets you buy all or only some of its items by entering vendor, rate, quantity, GST, payment terms and delivery date. Tracks partly and fully purchased quotations and lists purchase orders. Similar to a procurement or purchase order tracker.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#eef1f5;--panel:#fff;--ink:#1b2331;--muted:#5d6879;--line:#d8dee8;--accent:#1d5f86;--accent-ink:#fff;--danger:#b3261e;
+  --pend:#8a5a00;--pend-bg:#fdf0d2;--part:#1d5f86;--part-bg:#dcecf6;--done:#1f7a4d;--done-bg:#d9f0e3;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12161d;--panel:#1b212b;--ink:#e8ecf2;--muted:#9aa5b6;--line:#2c3441;--accent:#5fb0dd;--accent-ink:#0d1218;--danger:#ff8a80;
+  --pend:#f0c15a;--pend-bg:#3a2e12;--part:#7cc0e8;--part-bg:#16303f;--done:#6fd0a0;--done-bg:#143424;}}
+:root[data-theme="dark"]{
+  --bg:#12161d;--panel:#1b212b;--ink:#e8ecf2;--muted:#9aa5b6;--line:#2c3441;--accent:#5fb0dd;--accent-ink:#0d1218;--danger:#ff8a80;
+  --pend:#f0c15a;--pend-bg:#3a2e12;--part:#7cc0e8;--part-bg:#16303f;--done:#6fd0a0;--done-bg:#143424;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:24px;margin:0 0 2px;font-weight:600;letter-spacing:-.01em}
+h2{font-size:18px;margin:0;font-weight:600}
+.sub{color:var(--muted);margin:0}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
+.tab{white-space:nowrap}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:9px 14px;font:inherit;color:var(--muted);cursor:pointer;margin-bottom:-1px}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:500}
+input,select,textarea,button{font:inherit;color:var(--ink)}
+input,select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:8px 10px;min-width:0;width:100%}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:3px}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:5px;padding:9px 14px;font-weight:500;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.small{padding:5px 9px;font-size:13px}
+.del{color:var(--danger)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.tools input{max-width:260px}.tools select{max-width:180px}.sp{flex:1}
+.tablewrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;min-width:700px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--muted);font-weight:500;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted);font-size:13px}
+.pill{display:inline-block;padding:2px 9px;border-radius:10px;font-size:13px;font-weight:500;white-space:nowrap}
+.p-pend{background:var(--pend-bg);color:var(--pend)}.p-part{background:var(--part-bg);color:var(--part)}.p-done{background:var(--done-bg);color:var(--done)}
+.mini{display:flex;align-items:center;gap:8px;min-width:110px}
+.mini .bar{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.mini i{display:block;height:100%;background:var(--accent)}
+.acts{display:flex;gap:6px;justify-content:flex-end;white-space:nowrap;align-items:center}
+.empty{padding:32px 16px;text-align:center;color:var(--muted)}
+dialog{border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:0;width:min(780px,calc(100% - 20px));max-height:92vh}
+dialog::backdrop{background:rgba(10,14,20,.55)}
+.dh{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.db{padding:16px 18px;overflow-y:auto;max-height:calc(92vh - 130px)}
+.df{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.grid .wide{grid-column:1/-1}
+.lines{width:100%;min-width:560px}
+.lines td,.lines th{padding:6px 8px}
+.lines input[type=number]{padding:5px 7px}
+.lines input[type=checkbox]{width:auto}
+.tot{margin-left:auto;min-width:230px}
+.tot div{display:flex;justify-content:space-between;gap:20px;padding:2px 0;font-variant-numeric:tabular-nums}
+.tot .g{font-weight:600;border-top:1px solid var(--line);margin-top:4px;padding-top:6px}
+.err{color:var(--danger);font-size:14px;margin-right:auto}
+.note{background:var(--bg);border-radius:5px;padding:8px 10px;font-size:13px;color:var(--muted);margin-bottom:12px}
+.fsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.box .k{color:var(--muted);font-size:13px}.box .v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.od{color:var(--danger);font-weight:500}
+a.btn{text-decoration:none;display:inline-block}
+.btn.off{opacity:.45;pointer-events:none}
+.sh{font-size:13px;color:var(--muted);margin-top:3px}
+.ph{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ph img{width:56px;height:56px;object-fit:cover;border-radius:4px;border:1px solid var(--line);cursor:pointer;background:var(--bg);display:block}
+.pv{position:relative}
+.pv button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:var(--panel);cursor:pointer;line-height:1;padding:0;font-size:12px}
+textarea{resize:vertical}
+.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin-bottom:0}
+.chk input{width:auto}
+</style>
 </head>
-<body class="min-h-screen flex flex-col antialiased">
-  <!-- LOGIN OVERLAY -->
-  <section id="loginScreen" class="login-bg-canvas fixed inset-0 z-50 flex items-center justify-center p-4">
-    <div class="watermark-layer" aria-hidden="true">
-      <div class="watermark-card"><div class="text-[10px] font-bold tracking-widest uppercase">QT-2026-8842</div><div class="text-xs font-semibold mt-1">APPROVED QUOTATION</div></div>
-      <div class="watermark-card"><div class="text-[10px] font-bold tracking-widest uppercase">PURCHASE ORDER</div><div class="text-xs font-semibold mt-1">PO-9941 • INR Billing</div></div>
-      <div class="watermark-card"><div class="text-[10px] font-bold tracking-widest uppercase">DISPATCH #DS-4421</div><div class="text-xs font-semibold mt-1">MH-12-QW-7842</div></div>
-      <div class="watermark-card"><div class="text-[10px] font-bold tracking-widest uppercase">GOODS RECEIPT</div><div class="text-xs font-semibold mt-1">GRN-2026-0941</div></div>
-      <div class="watermark-card"><div class="text-[10px] font-bold tracking-widest uppercase">FOLLOW-UP LOG</div><div class="text-xs font-semibold mt-1">VENDOR REMINDERS</div></div>
-      <div class="watermark-card"><div class="text-[10px] font-bold tracking-widest uppercase">B2B PROCUREMENT</div><div class="text-xs font-semibold mt-1">MASTER SHEET SYNC</div></div>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><h1>Purchase control</h1><p class="sub">Buy against quotations: the full quotation or only some items.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="bell" type="button">Notifications</button><button class="btn" id="newq">Add quotation</button></div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-q" aria-selected="true">Quotations</button>
+    <button class="tab" role="tab" id="t-p" aria-selected="false">Purchase orders</button>
+    <button class="tab" role="tab" id="t-f" aria-selected="false">Follow-up</button>
+    <button class="tab" role="tab" id="t-d" aria-selected="false">Dispatch</button>
+    <button class="tab" role="tab" id="t-r" aria-selected="false">Receive &amp; deliver</button>
+  </div>
+
+  <section id="v-q">
+    <div class="tools">
+      <input id="qs" type="search" placeholder="Search quotation or client" aria-label="Search quotations">
+      <select id="qf" aria-label="Filter by status"><option value="">All statuses</option><option value="pend">Not purchased</option><option value="part">Partly purchased</option><option value="done">Fully purchased</option></select>
+      <span class="sp"></span><span class="muted" id="qc"></span>
     </div>
-    <div class="relative z-10 w-full max-w-[430px] glass-card rounded-2xl shadow-[0_24px_60px_rgba(15,23,42,0.14)] border border-slate-200/90 p-7 sm:p-8">
-      <div class="flex items-center gap-3.5 mb-6">
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#4338ca] to-[#1d4ed8] text-white flex items-center justify-center shadow-sm shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-          </svg>
-        </div>
-        <div>
-          <h1 class="text-lg font-bold text-slate-900 leading-tight">ProcureFlow <span class="text-xs font-semibold text-orange-600 bg-orange-50 border border-orange-200 px-1.5 py-0.5 rounded ml-1">INR</span></h1>
-          <p class="text-xs text-slate-500 mt-0.5">Quotations, POs &amp; GRN • Sheet Linked</p>
-        </div>
-      </div>
-      <form id="loginForm" class="space-y-4" novalidate>
-        <div>
-          <label for="loginEmail" class="block text-xs font-semibold text-slate-700 mb-1.5">Work Email</label>
-          <input id="loginEmail" type="email" required placeholder="name@company.com"
-            class="w-full rounded-lg bg-[#eef2ff]/70 border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#4338ca] focus:bg-white transition" />
-        </div>
-        <div>
-          <label for="loginPassword" class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
-          <div class="relative">
-            <input id="loginPassword" type="password" required placeholder="Enter your password"
-              class="w-full rounded-lg bg-white border border-slate-200 pl-3.5 pr-10 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#4338ca] transition" />
-            <button id="togglePasswordBtn" type="button" aria-label="Show or hide password"
-              class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-500 hover:text-slate-800">
-              <svg id="eyeOpenIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-              </svg>
-              <svg id="eyeClosedIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
-              </svg>
-            </button>
-          </div>
-        </div>
-        <div class="flex items-center justify-between pt-0.5 text-xs">
-          <label class="inline-flex items-center gap-2 text-slate-600 cursor-pointer select-none">
-            <input id="keepSignedIn" type="checkbox" checked class="rounded border-slate-300 text-[#4338ca] focus:ring-[#4338ca]" />
-            <span>Keep signed in</span>
-          </label>
-        </div>
-        <div id="loginErrorMsg" class="hidden rounded-lg bg-rose-50 border border-rose-200 px-3 py-2 text-xs font-medium text-rose-700"></div>
-        <button id="loginSubmitBtn" type="submit"
-          class="w-full mt-1 py-2.5 px-4 rounded-lg bg-[#4338ca] hover:bg-[#3730a3] active:bg-[#312e81] text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
-          <span>Sign In</span>
-        </button>
-      </form>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Quotation</th><th>Client / project</th><th class="num">Items</th><th>Purchased</th><th>Status</th><th></th></tr></thead>
+      <tbody id="qrows"></tbody></table>
+      <div class="empty" id="qempty" hidden>No quotations yet. Use Add quotation to enter the first one.</div>
     </div>
   </section>
 
-  <div id="appShell" class="hidden min-h-screen flex flex-col">
-    <!-- Top Navigation Header -->
-    <header class="sticky top-0 z-30 bg-[#0b1220]/95 backdrop-blur-md text-white border-b border-white/10 no-print">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        <div class="flex items-center gap-3 shrink-0">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-sky-500 text-white flex items-center justify-center shadow-sm">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-            </svg>
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-base tracking-tight text-white">ProcureFlow</span>
-              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
-                B2B Flow
-              </span>
-            </div>
-            <p class="text-[11px] text-slate-400 hidden md:block">Quotation → PO → Follow-up → Dispatch → GRN</p>
-          </div>
-        </div>
-        <!-- Global Search Bar -->
-        <div class="hidden lg:flex flex-1 max-w-md mx-4">
-          <div class="relative w-full">
-            <input
-              id="globalSearchInput"
-              type="text"
-              placeholder="Search PO, Quotation, Item, Salesperson..."
-              class="w-full bg-white/[0.07] text-white placeholder-slate-400 text-sm rounded-xl pl-9 pr-12 py-1.5 border border-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-400/70 focus:bg-white/[0.11] transition"
-            />
-            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
-            </svg>
-            <span class="hidden xl:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium text-slate-400 bg-white/5 border border-white/10 absolute right-2.5 top-1.5">/</span>
-          </div>
-        </div>
-        <!-- Right Controls -->
-        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
-          <button
-            id="openDrawerBtn"
-            type="button"
-            class="relative p-2 rounded-xl bg-white/[0.07] hover:bg-white/[0.14] border border-white/10 transition"
-            aria-label="Open Salesperson Notifications"
-            title="Salesperson Notifications Log"
-          >
-            <svg class="w-4 h-4 text-slate-100" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-            </svg>
-            <span id="notifBadge" class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-bold flex items-center justify-center tabular-nums">
-              2
-            </span>
-          </button>
-          <button
-            id="resetDemoBtn"
-            type="button"
-            class="px-3 py-1.5 rounded-xl text-xs font-medium bg-white/[0.07] hover:bg-white/[0.14] border border-white/10 text-slate-200 transition"
-            title="Reset demo data to initial state"
-          >
-            Reset Demo
-          </button>
-          <button
-            id="logoutBtn"
-            type="button"
-            class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/25 text-rose-200 transition"
-          >
-            Logout
-          </button>
-          <div class="flex items-center gap-2 pl-2.5 border-l border-white/10">
-            <div id="userAvatarBadge" class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-blue-600 text-white font-semibold text-xs flex items-center justify-center ring-1 ring-white/20">
-              AV
-            </div>
-            <div class="hidden sm:block text-left leading-tight">
-              <div id="userNameLabel" class="text-xs font-semibold text-white">Amit Verma</div>
-              <div id="userRoleLabel" class="text-[10px] text-slate-400">Procurement Lead</div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <!-- Tab Bar -->
-      <nav class="bg-slate-100/90 text-slate-600 border-t border-slate-200/80" aria-label="Purchase flow tabs">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex items-center gap-1.5 overflow-x-auto">
-          <button data-tab="quotations" class="tab-btn tab-btn-active flex items-center gap-2 px-3.5 py-2 text-xs sm:text-[13px] font-semibold whitespace-nowrap transition rounded-lg">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-            1. Quotations &amp; Approval
-          </button>
-          <button data-tab="followup" class="tab-btn flex items-center gap-2 px-3.5 py-2 text-xs sm:text-[13px] font-semibold whitespace-nowrap transition rounded-lg hover:text-slate-900 hover:bg-white/60">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-            </svg>
-            2. Item Follow-up
-          </button>
-          <button data-tab="dispatch" class="tab-btn flex items-center gap-2 px-3.5 py-2 text-xs sm:text-[13px] font-semibold whitespace-nowrap transition rounded-lg hover:text-slate-900 hover:bg-white/60">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 17h8M8 17a2 2 0 11-4 0 2 2 0 014 0zm8 0a2 2 0 104 0 2 2 0 00-4 0zM3 9h13l3 4v4h-3M3 9V6a1 1 0 011-1h10a1 1 0 011 1v3" />
-            </svg>
-            3. Dispatch Details
-          </button>
-          <button data-tab="receiving" class="tab-btn flex items-center gap-2 px-3.5 py-2 text-xs sm:text-[13px] font-semibold whitespace-nowrap transition rounded-lg hover:text-slate-900 hover:bg-white/60">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-            4. Received Items &amp; Upload
-          </button>
-        </div>
-      </nav>
-    </header>
-
-    <!-- Backend Sync Status Pill Bar -->
-    <div id="backendStatusBar" class="bg-slate-900/95 text-slate-300 border-b border-slate-800 text-xs no-print">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/10">
-            <span id="backendDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-            <span id="backendStatusText" class="font-medium text-slate-200">Apps Script Backend: Ready (Local fallback active)</span>
-          </span>
-          <span id="pendingQueueBadge" class="hidden px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30 text-[11px] font-semibold"></span>
-        </div>
-        <div class="flex items-center gap-3">
-          <a href="https://docs.google.com/spreadsheets/d/1sbH1ZX18y8Gtt08-5LbNa2QB9SSFfB3I2rTvxJHvulI/edit?gid=0#gid=0" target="_blank" rel="noopener noreferrer" class="text-sky-300 hover:text-sky-200 font-medium transition">Open Master Sheet ↗</a>
-          <button id="syncFromSheetBtn" type="button" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition shadow-sm">Sync Sheet</button>
-        </div>
-      </div>
+  <section id="v-p" hidden>
+    <div class="tools">
+      <input id="ps" type="search" placeholder="Search PO, vendor or quotation" aria-label="Search purchase orders">
+      <span class="sp"></span><span class="muted" id="pc"></span>
     </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>PO</th><th>Vendor</th><th>Quotation</th><th>Items</th><th class="num">Total</th><th>Delivery</th><th></th></tr></thead>
+      <tbody id="prows"></tbody></table>
+      <div class="empty" id="pempty" hidden>No purchase orders yet. Open a quotation and choose Purchase.</div>
+    </div>
+  </section>
+</div>
 
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
-      <!-- TAB 1: QUOTATIONS & APPROVAL -->
-      <section id="tab-quotations" class="tab-panel space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <div class="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-indigo-600 mb-1">
-              <span>Stage 01</span>
-              <span class="text-slate-300">•</span>
-              <span>Procurement</span>
-            </div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Quotations Approval &amp; Order Placement</h1>
-            <p class="text-sm text-slate-500 mt-0.5">Get order after quotation approval → Order any number of items &amp; notify salesperson</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2.5">
-            <span id="poStatusPill" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 shadow-2xs">
-              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-              Approved — Ready to Order
-            </span>
-            <button
-              id="topOrderAllBtn"
-              type="button"
-              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white text-sm font-semibold shadow-sm shadow-indigo-600/20 transition flex items-center gap-2"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
-              Order Selected Items (Create PO)
-            </button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div class="lg:col-span-2 space-y-6">
-            <div class="saas-card rounded-2xl p-6">
-              <div class="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-xs font-semibold tracking-wide text-indigo-700 bg-indigo-50 border border-indigo-200/70 px-2.5 py-1 rounded-full">Quotation #QT-2026-8842</span>
-                    <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 rounded-full">✓ Approved by Manager</span>
-                  </div>
-                  <h2 class="text-lg font-bold tracking-tight text-slate-900 mt-3">Apex Industries — Industrial Supply</h2>
-                  <p class="text-xs sm:text-sm text-slate-500 mt-1">Valid through Dec 31, 2026 • Payment Terms: Net 30 • Linked PO: <strong id="linkedPoLabel" class="text-slate-900 font-semibold">Pending</strong></p>
-                </div>
-                <div class="text-left sm:text-right bg-slate-50 border border-slate-200/80 rounded-xl px-4 py-3">
-                  <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Selected Order Total</div>
-                  <div id="quoteGrandTotalTop" class="text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums mt-0.5">₹14,962.50</div>
-                </div>
-              </div>
-            </div>
-
-            <div class="saas-card rounded-2xl overflow-hidden">
-              <div class="px-6 py-4 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3 bg-slate-50/40">
-                <div>
-                  <h3 class="font-bold text-slate-900 text-base">Detailed Order Items to Order</h3>
-                  <span class="text-xs text-slate-500">Add any number of items, edit qty/price inline, or select any subset to order</span>
-                </div>
-                <div class="flex items-center gap-2">
-                  <input id="quoteSearchInput" type="text" placeholder="Filter items..." class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition" />
-                  <button id="addCustomItemBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-2xs transition">
-                    + Add Custom Item
-                  </button>
-                </div>
-              </div>
-
-              <div id="addCustomItemPanel" class="hidden px-5 py-3.5 bg-blue-50/70 border-b border-blue-100">
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
-                  <div class="sm:col-span-5">
-                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">Item Name</label>
-                    <input id="newItemName" type="text" placeholder="e.g. Copper Busbars (Grade C)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                  </div>
-                  <div class="sm:col-span-2">
-                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">Qty</label>
-                    <input id="newItemQty" type="number" min="1" value="50" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                  </div>
-                  <div class="sm:col-span-2">
-                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">Unit Price</label>
-                    <input id="newItemPrice" type="number" min="0" step="0.01" value="25.00" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                  </div>
-                  <div class="sm:col-span-3 flex gap-2">
-                    <button id="saveCustomItemBtn" type="button" class="flex-1 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">Add</button>
-                    <button id="cancelCustomItemBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-semibold transition">Cancel</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                  <thead>
-                    <tr class="bg-slate-50/90 text-slate-500 text-[11px] font-semibold uppercase tracking-wider border-b border-slate-200/90">
-                      <th class="py-3 px-4 w-10">
-                        <input id="selectAllQuoteItems" type="checkbox" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                      </th>
-                      <th class="py-3 px-4">Item</th>
-                      <th class="py-3 px-4">Qty</th>
-                      <th class="py-3 px-4">Unit Price</th>
-                      <th class="py-3 px-4 text-right">Total</th>
-                      <th class="py-3 px-3 w-14 text-center">Remove</th>
-                    </tr>
-                  </thead>
-                  <tbody id="quotationItemsBody" class="divide-y divide-slate-100 text-sm"></tbody>
-                </table>
-              </div>
-
-              <div class="p-6 bg-slate-50/80 border-t border-slate-200/80 flex flex-col md:flex-row md:items-end justify-between gap-6">
-                <div class="flex flex-wrap gap-2.5">
-                  <button id="convertPoBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition">
-                    Convert Selected to PO
-                  </button>
-                  <button id="orderAllItemsBtn" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-sm shadow-indigo-600/20 transition">
-                    Order Selected Items
-                  </button>
-                  <button id="notifySalesBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300/90 text-sm font-semibold transition">
-                    Notify Sales Team
-                  </button>
-                </div>
-                <div class="w-full md:w-76 bg-white rounded-xl border border-slate-200/90 p-4 space-y-2 text-sm tabular-nums">
-                  <div class="flex justify-between text-slate-500">
-                    <span>Subtotal</span>
-                    <span id="quoteSubtotal" class="font-medium text-slate-800">₹14,250.00</span>
-                  </div>
-                  <div class="flex justify-between text-slate-500">
-                    <span>Tax &amp; Fees (5%)</span>
-                    <span id="quoteTax" class="font-medium text-slate-800">₹712.50</span>
-                  </div>
-                  <div class="flex justify-between text-base font-bold text-slate-900 pt-2 border-t border-slate-200/80">
-                    <span>Grand Total</span>
-                    <span id="quoteGrandTotal" class="text-indigo-700">₹14,962.50</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="space-y-6">
-            <div class="saas-card rounded-2xl p-6 space-y-4">
-              <div class="flex items-center justify-between">
-                <h3 class="font-bold text-slate-900">Salesperson Notification Preview</h3>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/70">Auto-Alert</span>
-              </div>
-              <div class="rounded-xl bg-gradient-to-br from-indigo-50/90 to-sky-50/70 border border-indigo-200/70 p-4 space-y-2.5">
-                <div class="flex items-center gap-3">
-                  <div class="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-600 to-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-xs">
-                    RK
-                  </div>
-                  <div>
-                    <div class="text-sm font-bold text-slate-900">Rajesh Kumar</div>
-                    <div class="text-xs text-slate-600">Assigned Salesperson • Apex Industries</div>
-                  </div>
-                </div>
-                <p class="text-xs text-slate-700 leading-relaxed">
-                  Will be notified instantly via <strong>Slack, Email &amp; WhatsApp</strong> when PO is generated, items are followed up, dispatched, or received.
-                </p>
-              </div>
-              <div class="space-y-2 text-xs">
-                <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200/90 cursor-pointer hover:bg-slate-50 transition">
-                  <span class="font-medium text-slate-700">Slack Channel Alert (#sales-orders)</span>
-                  <input id="channelSlack" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500" />
-                </label>
-                <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200/90 cursor-pointer hover:bg-slate-50 transition">
-                  <span class="font-medium text-slate-700">Email Confirmation + PO PDF</span>
-                  <input id="channelEmail" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500" />
-                </label>
-                <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200/90 cursor-pointer hover:bg-slate-50 transition">
-                  <span class="font-medium text-slate-700">WhatsApp Delivery &amp; Photo Alert</span>
-                  <input id="channelWhatsapp" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500" />
-                </label>
-              </div>
-              <div id="quoteActionBanner" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs text-emerald-900 font-medium"></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 2: ITEM FOLLOW-UP & STATUS TRACKING -->
-      <section id="tab-followup" class="tab-panel hidden space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 class="text-2xl font-bold text-slate-900">Item Follow-up &amp; Status Tracking</h1>
-            <p class="text-sm text-slate-500">Follow-up of all items, vendor reminders, and salesperson alerts</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="toggleCreateFollowupBtn" type="button" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
-              + Create Follow-up
-            </button>
-            <button id="advanceStageBtn" type="button" class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">
-              Advance Follow-up Stage
-            </button>
-            <button id="batchReminderBtn" type="button" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
-              Send Batch Reminder to Vendor
-            </button>
-            <button id="exportTrackingBtn" type="button" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
-              Export Tracking CSV
-            </button>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-          <div id="progressStepper" class="grid grid-cols-2 sm:grid-cols-5 gap-3"></div>
-        </div>
-
-        <div id="createFollowupCard" class="hidden bg-white rounded-2xl border border-blue-200 shadow-sm p-5 space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h2 class="text-base font-bold text-slate-900">Create New Follow-up</h2>
-              <p class="text-xs text-slate-500">Add item, PO, vendor, status, salesperson, estimated delivery, and optional note</p>
-            </div>
-            <button id="closeCreateFollowupBtn" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2 py-1 rounded-lg hover:bg-slate-100">Close</button>
-          </div>
-          <form id="createFollowupForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-            <div class="lg:col-span-2">
-              <label for="fuItemName" class="block text-xs font-semibold text-slate-700 mb-1">Item Name *</label>
-              <input id="fuItemName" type="text" required placeholder="e.g. Stainless Steel Bolts (200 Units)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            </div>
-            <div>
-              <label for="fuPoNumber" class="block text-xs font-semibold text-slate-700 mb-1">PO Number *</label>
-              <input id="fuPoNumber" type="text" required value="#PO-9941" placeholder="#PO-9941" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            </div>
-            <div>
-              <label for="fuVendor" class="block text-xs font-semibold text-slate-700 mb-1">Vendor *</label>
-              <input id="fuVendor" type="text" required list="fuVendorList" placeholder="Apex Manufacturing" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-              <datalist id="fuVendorList">
-                <option value="Apex Manufacturing"></option>
-                <option value="Delta Seals"></option>
-              </datalist>
-            </div>
-            <div>
-              <label for="fuStatus" class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
-              <select id="fuStatus" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="Order Confirmed">Order Confirmed</option>
-                <option value="In Production" selected>In Production</option>
-                <option value="Dispatched">Dispatched</option>
-                <option value="In Transit">In Transit</option>
-                <option value="Delivered">Delivered</option>
-              </select>
-            </div>
-            <div>
-              <label for="fuSalesperson" class="block text-xs font-semibold text-slate-700 mb-1">Salesperson</label>
-              <input id="fuSalesperson" type="text" required list="fuSalesList" value="Rajesh Kumar" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-              <datalist id="fuSalesList">
-                <option value="Rajesh Kumar"></option>
-                <option value="Neha Sharma"></option>
-              </datalist>
-            </div>
-            <div>
-              <label for="fuEta" class="block text-xs font-semibold text-slate-700 mb-1">Est. Delivery</label>
-              <input id="fuEta" type="text" value="Dec 28, 2026" placeholder="Dec 28, 2026" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            </div>
-            <div class="lg:col-span-3">
-              <label for="fuNote" class="block text-xs font-semibold text-slate-700 mb-1">Follow-up Note (Optional)</label>
-              <input id="fuNote" type="text" placeholder="e.g. Confirming dispatch batch & challan copy" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            </div>
-            <div class="lg:col-span-2 flex items-end">
-              <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer pb-2">
-                <input id="fuNotifyCheckbox" type="checkbox" checked class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
-                <span>Notify salesperson immediately</span>
-              </label>
-            </div>
-            <div class="flex items-end justify-end gap-2">
-              <button type="submit" class="w-full px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">
-                Save Follow-up
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <input id="followupSearch" type="text" placeholder="Search item, PO, vendor..." class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          <select id="followupStatusFilter" class="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <option value="ALL">Status: All</option>
-            <option value="Order Confirmed">Order Confirmed</option>
-            <option value="In Production">In Production</option>
-            <option value="Dispatched">Dispatched</option>
-            <option value="In Transit">In Transit</option>
-            <option value="Delivered">Delivered</option>
-            <option value="In Stitching">In Stitching</option>
-            <option value="Ready for Dispatch to Customer">Ready for Dispatch to Customer</option>
-          </select>
-          <select id="followupVendorFilter" class="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <option value="ALL">Vendor: All</option>
-          </select>
-          <select id="followupSalesFilter" class="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <option value="ALL">Salesperson: All</option>
-          </select>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse">
-                <thead>
-                  <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
-                    <th class="py-3 px-4">Item &amp; PO</th>
-                    <th class="py-3 px-4">Status</th>
-                    <th class="py-3 px-4">Salesperson Notified</th>
-                    <th class="py-3 px-4">Est. Delivery</th>
-                    <th class="py-3 px-4 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody id="followupTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-            <div class="flex items-center justify-between">
-              <h3 class="font-bold text-slate-900">Salesperson Activities &amp; Alerts</h3>
-              <span class="text-xs text-slate-500">Live Log</span>
-            </div>
-            <div id="followupLogList" class="space-y-3 max-h-[420px] overflow-y-auto pr-1"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 3: DISPATCH DETAILS & LOGISTICS TRACKING -->
-      <section id="tab-dispatch" class="tab-panel hidden space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 class="text-2xl font-bold text-slate-900">Dispatch &amp; Logistics Tracking (Dispatch #DS-2026-4421)</h1>
-            <p class="text-sm text-slate-500">Connected to Order #PO-9941 • Live route, waybill docs &amp; salesperson alerts</p>
-          </div>
-          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
-            <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
-            <span id="dispatchStatusText">In Transit (On the Way)</span>
-          </span>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 print-card">
-          <div class="lg:col-span-4 bg-slate-900 text-slate-100 rounded-2xl p-5 space-y-5 shadow-sm">
-            <div>
-              <div class="text-xs uppercase tracking-wider text-amber-400 font-semibold">Dispatch Status</div>
-              <div id="dispatchCardStatus" class="text-lg font-bold mt-1">In Transit (On the Way)</div>
-              <div class="mt-3 flex items-center justify-between text-[11px] text-slate-400">
-                <span class="text-emerald-400 font-semibold">● Dispatched</span>
-                <span class="text-amber-400 font-semibold">● En Route</span>
-                <span>○ Out</span>
-                <span>○ Delivered</span>
-              </div>
-            </div>
-            <div class="border-t border-slate-800 pt-4 space-y-2 text-sm">
-              <div class="flex justify-between gap-2"><span class="text-slate-400">Carrier</span><span class="font-semibold text-right">VRL Logistics / BlueDart</span></div>
-              <div class="flex justify-between gap-2"><span class="text-slate-400">Vehicle No</span><span class="font-mono font-semibold">MH-12-QW-7842</span></div>
-              <div class="flex justify-between gap-2"><span class="text-slate-400">Driver</span><span class="font-semibold text-right">Suresh Yadav (+91 98765 43210)</span></div>
-              <div class="flex justify-between gap-2"><span class="text-slate-400">Dispatch Date</span><span class="font-medium">18 Dec 2026, 09:30 AM</span></div>
-              <div class="flex justify-between gap-2"><span class="text-slate-400">Expected ETA</span><span id="dispatchEtaValue" class="font-semibold text-amber-300">20 Dec 2026, Evening</span></div>
-            </div>
-            <div class="border-t border-slate-800 pt-4 space-y-2">
-              <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Attached Documents</div>
-              <button data-doc="Waybill_WB99214.pdf" class="doc-download-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium transition">
-                <span>📄 Waybill_WB99214.pdf</span>
-                <span class="text-blue-300">Download</span>
-              </button>
-              <button data-doc="Packing_Slip_Apex.pdf" class="doc-download-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium transition">
-                <span>📄 Packing_Slip_Apex.pdf</span>
-                <span class="text-blue-300">Download</span>
-              </button>
-              <button data-doc="Gate_Pass_GP-883.pdf" class="doc-download-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium transition">
-                <span>📄 Gate_Pass_GP-883.pdf</span>
-                <span class="text-blue-300">Download</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-            <div class="flex items-center justify-between">
-              <h3 class="font-bold text-slate-900">Live Route / Dispatch Progress Map</h3>
-              <span id="gpsProgressLabel" class="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">58% Complete</span>
-            </div>
-            <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
-              <svg viewBox="0 0 520 250" class="w-full h-auto block" role="img" aria-label="Route map from Pune Hub to Delhi NCR Warehouse">
-                <defs>
-                  <pattern id="gridPattern" width="24" height="24" patternUnits="userSpaceOnUse">
-                    <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e2e8f0" stroke-width="1" />
-                  </pattern>
-                </defs>
-                <rect width="520" height="250" fill="url(#gridPattern)" />
-                <path d="M 70 205 Q 190 165 260 128 T 445 55" fill="none" stroke="#cbd5e1" stroke-width="10" stroke-linecap="round" />
-                <path id="routeCompletedPath" d="M 70 205 Q 190 165 260 128 T 445 55" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-dasharray="520" stroke-dashoffset="218" />
-                <g transform="translate(70, 205)">
-                  <circle r="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5" />
-                  <text y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Vendor Warehouse</text>
-                  <text y="41" text-anchor="middle" font-size="10" fill="#64748b">(Pune Hub)</text>
-                </g>
-                <g transform="translate(445, 55)">
-                  <circle r="14" fill="#fef3c7" stroke="#d97706" stroke-width="2.5" />
-                  <text y="-22" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Destination Warehouse</text>
-                  <text y="-9" text-anchor="middle" font-size="10" fill="#64748b">(Delhi NCR Bay 4)</text>
-                </g>
-                <g id="truckMarker" transform="translate(278, 120)" class="truck-float">
-                  <rect x="-18" y="-12" width="36" height="22" rx="6" fill="#f59e0b" stroke="#fff" stroke-width="2" />
-                  <text y="3" text-anchor="middle" font-size="12">🚚</text>
-                </g>
-              </svg>
-            </div>
-            <div class="space-y-2.5 text-xs text-slate-600 border-t border-slate-100 pt-3">
-              <div class="flex items-start gap-2.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-blue-600 mt-1 shrink-0"></span>
-                <span><strong>18 Dec, 14:15</strong> — Departed transit hub, Jhansi highway</span>
-              </div>
-              <div class="flex items-start gap-2.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-amber-500 mt-1 shrink-0"></span>
-                <span><strong>18 Dec, 09:30</strong> — Dispatched from Apex Pune plant, Gate pass generated</span>
-              </div>
-              <div class="flex items-start gap-2.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-slate-400 mt-1 shrink-0"></span>
-                <span><strong>17 Dec, 18:00</strong> — Packed and loaded into vehicle MH-12-QW-7842</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="lg:col-span-3 space-y-4">
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
-              <h3 class="font-bold text-slate-900 text-sm">Items Dispatched Summary</h3>
-              <div class="space-y-2 text-xs">
-                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <div class="font-bold text-slate-900">500× Steel Ball Bearings</div>
-                  <div class="text-slate-500">Batch B-11</div>
-                </div>
-                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <div class="font-bold text-slate-900">20× Hydraulic Actuators</div>
-                  <div class="text-slate-500">Batch A-04</div>
-                </div>
-                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <div class="font-bold text-slate-900">160× Seal Kits</div>
-                  <div class="text-slate-500">Batch S-02</div>
-                </div>
-              </div>
-              <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900">
-                <strong>Salesperson Rajesh Kumar</strong> notified via app &amp; SMS.
-              </div>
-              <div class="space-y-2 pt-1">
-                <button id="trackGpsBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs transition">
-                  📍 Track Live GPS (Ping)
-                </button>
-                <button id="updateEtaBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition">
-                  ↻ Update ETA &amp; Notify Sales
-                </button>
-                <button id="printWaybillBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-semibold text-xs transition">
-                  🖨 Print Waybill
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 4: RECEIVED ITEMS & PHOTO UPLOAD (GRN) -->
-      <section id="tab-receiving" class="tab-panel hidden space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 class="text-2xl font-bold text-slate-900">Goods Receipt &amp; Verification (GRN-2026-0941)</h1>
-            <p class="text-sm text-slate-500">Verify received quantities, choose Stitching or Dispatch to Customer, upload delivery photo/challan, and notify salesperson</p>
-          </div>
-          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
-            Connected to PO: #PO-9941 (Apex Industries)
-          </span>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-            <div class="flex items-center justify-between">
-              <h2 class="font-bold text-slate-900">Items Checklist &amp; Quantity Verification</h2>
-              <button id="markAllReceivedBtn" type="button" class="text-xs font-semibold text-blue-600 hover:text-blue-700">
-                Match All Ordered Qty
-              </button>
-            </div>
-            <div id="receivingChecklist" class="space-y-3"></div>
-            <div id="receivingSummaryBar" class="rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs font-medium text-emerald-900"></div>
-          </div>
-
-          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-            <h2 class="font-bold text-slate-900">Upload Receiving Photo &amp; Delivery Proof</h2>
-            <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 space-y-2.5">
-              <div class="text-xs font-bold text-slate-800 uppercase tracking-wide">Receiving Routing Option</div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <label class="flex items-start gap-2.5 p-3 rounded-xl border border-indigo-200 bg-white cursor-pointer hover:border-indigo-400 transition">
-                  <input type="radio" name="receivingRoute" value="Stitching" checked class="mt-0.5 text-indigo-600 focus:ring-indigo-500" />
-                  <div>
-                    <div class="text-xs font-bold text-slate-900">🧵 Stitching</div>
-                    <div class="text-[11px] text-slate-500">Send received items to stitching unit</div>
-                  </div>
-                </label>
-                <label class="flex items-start gap-2.5 p-3 rounded-xl border border-emerald-200 bg-white cursor-pointer hover:border-emerald-400 transition">
-                  <input type="radio" name="receivingRoute" value="Dispatch to Customer" class="mt-0.5 text-emerald-600 focus:ring-emerald-500" />
-                  <div>
-                    <div class="text-xs font-bold text-slate-900">🚚 Dispatch to Customer</div>
-                    <div class="text-[11px] text-slate-500">Direct dispatch to customer order</div>
-                  </div>
-                </label>
-              </div>
-            </div>
-
-            <div
-              id="dropZone"
-              class="border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-2xl p-6 text-center bg-slate-50/70 transition cursor-pointer"
-            >
-              <input id="receivingPhotoInput" type="file" accept="image/*,.pdf" class="hidden" />
-              <svg class="w-10 h-10 text-slate-400 mx-auto mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-              <p class="text-sm font-medium text-slate-700">
-                Drag and drop delivery photo or challan here, or <span class="text-blue-600 underline">Browse Files</span>
-              </p>
-              <p class="text-xs text-slate-400 mt-1">Supports JPG, PNG, PDF up to 10MB</p>
-            </div>
-
-            <div id="photoPreviewCard" class="rounded-xl border border-slate-200 p-3 flex items-center gap-3 bg-slate-50">
-              <img
-                id="photoPreviewImg"
-                src="https://placehold.co/120x84/e2e8f0/334155?text=GRN+Photo"
-                onerror="this.src='https://placehold.co/120x84/e2e8f0/334155?text=Photo';"
-                alt="Receiving photo preview"
-                class="w-20 h-14 object-cover rounded-lg border border-slate-300 shrink-0"
-              />
-              <div class="min-w-0 flex-1">
-                <div id="photoFileName" class="text-sm font-semibold text-slate-900 truncate">receiving_pallet_apex_PO9941.jpg</div>
-                <div id="photoFileMeta" class="text-xs text-emerald-700 font-medium">✓ Uploaded • Geotag: Delhi NCR Bay 4</div>
-              </div>
-              <button id="clearPhotoBtn" type="button" class="text-xs text-slate-400 hover:text-rose-600 px-2 py-1" title="Remove file">✕</button>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Challan / Invoice Number</label>
-                <input id="challanInput" type="text" value="DC-883492" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Receiver Name</label>
-                <input id="receiverInput" type="text" value="Amit Verma (Warehouse Head)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-              </div>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Condition Notes</label>
-              <input id="notesInput" type="text" value="All items inspected, intact packaging" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            </div>
-            <div class="rounded-xl bg-blue-50 border border-blue-200 px-3.5 py-2.5 text-xs text-blue-900 flex items-center gap-2">
-              <span>🔔</span>
-              <span>Salesperson <strong>Rajesh Kumar</strong> will be notified immediately upon saving GRN.</span>
-            </div>
-            <div class="flex flex-wrap items-center justify-end gap-2.5 pt-1">
-              <button id="downloadGrnBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-sm font-semibold transition">
-                Download GRN Summary
-              </button>
-              <button id="saveGrnBtn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
-                Save &amp; Submit Receipt (Generate GRN)
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <!-- Notification Drawer -->
-    <aside id="notifDrawer" class="fixed inset-0 z-50 hidden no-print" aria-modal="true" role="dialog">
-      <div id="notifBackdrop" class="fixed inset-0 bg-slate-950/50 backdrop-blur-[1px]"></div>
-      <div class="fixed right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl flex flex-col">
-        <div class="p-5 border-b border-slate-200 flex items-center justify-between">
-          <div>
-            <h3 class="font-bold text-slate-900">Salesperson Notifications Log</h3>
-            <p class="text-xs text-slate-500">Alerts triggered across PO, Follow-up, Dispatch &amp; GRN</p>
-          </div>
-          <button id="closeDrawerBtn" type="button" class="p-2 rounded-lg hover:bg-slate-100 text-slate-600">✕</button>
-        </div>
-        <div id="drawerLogList" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
-        <div class="p-4 border-t border-slate-200 flex justify-between items-center bg-slate-50">
-          <button id="clearLogsBtn" type="button" class="text-xs font-semibold text-rose-600 hover:underline">Clear History</button>
-          <button id="closeDrawerBtn2" type="button" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold">Done</button>
-        </div>
-      </div>
-    </aside>
+<div class="wrap" id="v-f" style="padding-top:0" hidden>
+  <div class="fsum" id="fsum"></div>
+  <div class="tools">
+    <input id="fs" type="search" placeholder="Search item, PO or vendor" aria-label="Search follow-ups">
+    <select id="fsp" aria-label="Filter by salesperson"><option value="">All salespeople</option></select>
+    <select id="fst" aria-label="Filter by stage"><option value="">All stages</option><option value="ordered">Ordered</option><option value="dispatched">Dispatched</option><option value="received">Received</option><option value="work">Work in progress</option><option value="ready">Ready to use</option></select>
+    <span class="sp"></span><span class="muted" id="fc"></span>
   </div>
-
-  <!-- Toast Container -->
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2.5 max-w-sm w-full pointer-events-none no-print"></div>
-
-  <script>
-    (function () {
-      'use strict';
-      const STORAGE_KEY = 'procureflow_state_v1';
-      const QUEUE_KEY = 'procureflow_pending_queue_v1';
-      const AUTH_SESSION_KEY = 'procureflow_auth_user_v1';
-      const STAGES = ['Order Confirmed', 'In Production', 'Dispatched', 'In Transit', 'Delivered'];
-
-      const DEFAULT_STATE = {
-        activeTab: 'quotations',
-        poNumber: null,
-        quotationItems: [
-          { id: 'q1', name: 'Industrial Steel Ball Bearings (Grade A)', qty: 500, price: 12.50, selected: true },
-          { id: 'q2', name: 'Heavy Duty Hydraulic Actuators', qty: 20, price: 320.00, selected: true },
-          { id: 'q3', name: 'Reinforced Seal Kits (Type B)', qty: 160, price: 10.00, selected: true }
-        ],
-        stageIndex: 2,
-        followupItems: [
-          {
-            id: 'f1',
-            name: 'Industrial Steel Ball Bearings (500 Units)',
-            po: '#PO-9941',
-            vendor: 'Apex Manufacturing',
-            status: 'In Transit',
-            salesperson: 'Rajesh Kumar',
-            alertStatus: 'Alert Sent 10m ago',
-            eta: 'Dec 22, 2026',
-            note: 'Batch B-11'
-          },
-          {
-            id: 'f2',
-            name: 'Heavy Duty Hydraulic Actuators (20 Units)',
-            po: '#PO-9941',
-            vendor: 'Apex Manufacturing',
-            status: 'Dispatched',
-            salesperson: 'Rajesh Kumar',
-            alertStatus: 'Delivered Alert Pending',
-            eta: 'Dec 23, 2026',
-            note: 'Batch A-04'
-          },
-          {
-            id: 'f3',
-            name: 'Reinforced Seal Kits (160 Units)',
-            po: '#PO-9942',
-            vendor: 'Delta Seals',
-            status: 'In Production',
-            salesperson: 'Neha Sharma',
-            alertStatus: 'Notified',
-            eta: 'Dec 25, 2026',
-            note: 'Batch S-02'
-          }
-        ],
-        dispatch: {
-          dispatchId: 'DS-2026-4421',
-          status: 'In Transit (On the Way)',
-          eta: '20 Dec 2026, Evening',
-          gpsProgress: 58
-        },
-        receiving: [
-          { id: 'r1', name: 'Industrial Steel Ball Bearings', ordered: 500, received: 500, damaged: 0, routing: 'Stitching', checked: true },
-          { id: 'r2', name: 'Heavy Duty Hydraulic Actuators', ordered: 20, received: 20, damaged: 0, routing: 'Dispatch to Customer', checked: true },
-          { id: 'r3', name: 'Reinforced Seal Kits', ordered: 160, received: 160, damaged: 0, routing: 'Stitching', checked: true }
-        ],
-        receivingRoute: 'Stitching',
-        photoMeta: {
-          name: 'receiving_pallet_apex_PO9941.jpg',
-          meta: '✓ Uploaded • Geotag: Delhi NCR Bay 4',
-          dataUrl: 'https://placehold.co/120x84/e2e8f0/334155?text=GRN+Photo'
-        },
-        notifications: [
-          {
-            id: 'n1',
-            salesperson: 'Rajesh Kumar',
-            channel: 'Slack & Email',
-            message: 'PO #PO-9941 items dispatched from Pune warehouse.',
-            time: 'Today, 12:03 PM'
-          },
-          {
-            id: 'n2',
-            salesperson: 'Neha Sharma',
-            channel: 'WhatsApp',
-            message: 'Follow-up reminder sent for Reinforced Seal Kits (#PO-9942).',
-            time: 'Today, 12:06 PM'
-          }
-        ]
-      };
-
-      function cloneDefault() {
-        return JSON.parse(JSON.stringify(DEFAULT_STATE));
-      }
-
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return cloneDefault();
-          const parsed = JSON.parse(raw);
-          return {
-            ...cloneDefault(),
-            ...parsed,
-            dispatch: { ...cloneDefault().dispatch, ...(parsed.dispatch || {}) },
-            photoMeta: { ...cloneDefault().photoMeta, ...(parsed.photoMeta || {}) }
-          };
-        } catch (err) {
-          console.error('Failed to load state:', err);
-          return cloneDefault();
-        }
-      }
-
-      let state = loadState();
-      let _pendingUploadFile = null;
-      let _dirtySinceLastSync = false;
-
-      function saveState() {
-        _dirtySinceLastSync = true;
-        try {
-          const slimPhoto = state.photoMeta && String(state.photoMeta.dataUrl || '').startsWith('data:')
-            ? { ...state.photoMeta, dataUrl: 'https://placehold.co/120x84/e2e8f0/334155?text=GRN+Photo' }
-            : state.photoMeta;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, photoMeta: slimPhoto }));
-        } catch (err) {
-          console.warn('Storage quota/error:', err);
-        }
-      }
-
-      function escapeHtml(str) {
-        return String(str === null || str === undefined ? '' : str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
-
-      function escapeAttr(str) {
-        return escapeHtml(str).replace(/'/g, '&#39;');
-      }
-
-      function formatCurrency(num) {
-        return '₹' + Number(num || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      }
-
-      function showToast(title, message, tone = 'info') {
-        const container = document.getElementById('toastContainer');
-        const toast = document.createElement('div');
-        const tones = {
-          success: 'border-emerald-500 bg-white text-slate-900',
-          info: 'border-blue-500 bg-white text-slate-900',
-          warn: 'border-amber-500 bg-white text-slate-900'
-        };
-        toast.className = `pointer-events-auto border-l-4 ${tones[tone] || tones.info} rounded-xl shadow-lg p-3.5 border border-slate-200 transition-all`;
-        toast.innerHTML = `
-          <div class="text-xs font-bold text-slate-900">${escapeHtml(title)}</div>
-          <div class="text-xs text-slate-600 mt-0.5">${escapeHtml(message)}</div>
-        `;
-        container.appendChild(toast);
-        setTimeout(() => {
-          toast.style.opacity = '0';
-          toast.style.transform = 'translateY(6px)';
-          setTimeout(() => toast.remove(), 220);
-        }, 3200);
-      }
-
-      // ---------------- APPS SCRIPT BACKEND BRIDGE & QUEUE ----------------
-      const PF_BACKEND = {
-        webAppUrl: 'https://script.google.com/macros/s/AKfycbzTogNYyhNdtn2wF-6dK8gSbLyxd1Qu5aCVVJUclhBU4DeK8GrWEiyjSKdDezUtF1_k/exec',
-        secret: 'u4r98432j43uf843yt8hf8394yut84j9843fu42u2r2u',
-        user: { email: 'amit.verma@procureflow.local', name: 'Amit Verma', role: 'ADMIN' },
-        online: false
-      };
-
-      function getPendingQueue() {
-        try {
-          const q = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
-          return Array.isArray(q) ? q : [];
-        } catch (_) {
-          return [];
-        }
-      }
-
-      function setPendingQueue(q) {
-        try {
-          localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
-        } catch (_) {}
-        renderQueueBadge();
-      }
-
-      function enqueueBackendCall(action, args) {
-        const q = getPendingQueue();
-        q.push({ action, args, ts: Date.now() });
-        setPendingQueue(q);
-      }
-
-      function renderQueueBadge() {
-        const badge = document.getElementById('pendingQueueBadge');
-        const q = getPendingQueue();
-        if (!badge) return;
-        if (q.length > 0) {
-          badge.textContent = `${q.length} queued`;
-          badge.classList.remove('hidden');
-        } else {
-          badge.classList.add('hidden');
-        }
-      }
-
-      function setBackendStatus(online, label) {
-        PF_BACKEND.online = online;
-        const dot = document.getElementById('backendDot');
-        const txt = document.getElementById('backendStatusText');
-        if (dot) dot.className = 'w-2 h-2 rounded-full ' + (online ? 'bg-emerald-400' : 'bg-amber-400');
-        if (txt) txt.textContent = label;
-        renderQueueBadge();
-      }
-
-      async function pfBackendCall(action, args = []) {
-        const payload = JSON.stringify({ action, args, secret: PF_BACKEND.secret });
-        const res = await fetch(PF_BACKEND.webAppUrl, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: payload
-        });
-        const text = await res.text();
-        let data;
-        try {
-          data = JSON.parse(text);
-        } catch (_) {
-          throw new Error('Invalid JSON response from Apps Script');
-        }
-        if (!data || data.success === false) {
-          throw new Error((data && data.error) || 'Backend call failed');
-        }
-        return data;
-      }
-
-      async function syncAction(action, args, statusMsg) {
-        const callArgs = args.slice();
-        if (action !== 'authenticateUser' && action !== 'processLogin') {
-          callArgs.push(PF_BACKEND.user);
-        }
-        try {
-          const data = await pfBackendCall(action, callArgs);
-          setBackendStatus(true, statusMsg || 'Apps Script Backend: Synced');
-          flushPendingQueue();
-          return data;
-        } catch (err) {
-          console.warn(`Backend sync failed for ${action}:`, err);
-          if (action !== 'authenticateUser' && action !== 'processLogin') {
-            enqueueBackendCall(action, callArgs);
-          }
-          setBackendStatus(false, 'Apps Script Backend: Offline / Queued');
-          return null;
-        }
-      }
-
-      let _flushing = false;
-      async function flushPendingQueue() {
-        if (_flushing) return;
-        const q = getPendingQueue();
-        if (!q.length) return;
-        _flushing = true;
-        const remaining = [];
-        for (let i = 0; i < q.length; i++) {
-          const item = q[i];
-          try {
-            await pfBackendCall(item.action, item.args || []);
-          } catch (_) {
-            remaining.push(item);
-          }
-        }
-        setPendingQueue(remaining);
-        _flushing = false;
-      }
-
-      function fileToDataUrl(file) {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result || ''));
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
-      }
-
-      function applyBootstrapData(boot, forceOverwrite = false) {
-        if (!boot) return;
-        if (_dirtySinceLastSync && !forceOverwrite) return;
-
-        if (Array.isArray(boot.quotationItems) && boot.quotationItems.length) {
-          state.quotationItems = boot.quotationItems.map((q, idx) => ({
-            id: q.line_id || q.id || ('q' + (idx + 1)),
-            name: q.item_name || q.name || '',
-            qty: Number(q.qty || 0),
-            price: Number(q.unit_price ?? q.price ?? 0),
-            selected: q.selected !== false && String(q.selected).toLowerCase() !== 'false'
-          }));
-        }
-        if (Array.isArray(boot.purchaseOrders) && boot.purchaseOrders.length) {
-          state.poNumber = boot.purchaseOrders[0].po_id || state.poNumber;
-        }
-        if (Array.isArray(boot.followups) && boot.followups.length) {
-          state.followupItems = boot.followups.map((f, idx) => ({
-            id: f.followup_id || f.id || ('f' + (idx + 1)),
-            name: f.item_name || f.name || '',
-            po: f.po_id ? (String(f.po_id).startsWith('#') ? f.po_id : '#' + f.po_id) : (f.po || '#PO-9941'),
-            vendor: f.vendor_name || f.vendor || 'Apex Manufacturing',
-            status: f.status || 'In Transit',
-            salesperson: f.salesperson || 'Rajesh Kumar',
-            alertStatus: f.alert_status || 'Notified',
-            eta: f.eta || 'Dec 22, 2026',
-            note: f.notes || f.note || ''
-          }));
-          const maxStage = Math.max(...boot.followups.map((f) => Number(f.stage_index || 0)));
-          if (!Number.isNaN(maxStage)) state.stageIndex = Math.min(4, Math.max(0, maxStage));
-        }
-        if (Array.isArray(boot.dispatches) && boot.dispatches.length) {
-          const d = boot.dispatches[0];
-          state.dispatch = {
-            dispatchId: d.dispatch_id || 'DS-2026-4421',
-            status: d.status || state.dispatch.status,
-            eta: d.eta || state.dispatch.eta,
-            gpsProgress: Number(d.gps_progress ?? state.dispatch.gpsProgress)
-          };
-        }
-        if (Array.isArray(boot.notifications) && boot.notifications.length) {
-          state.notifications = boot.notifications.map((n, idx) => ({
-            id: n.notification_id || n.notif_id || ('n_' + idx),
-            salesperson: n.salesperson || 'Rajesh Kumar',
-            channel: n.channel || 'Slack, Email & WhatsApp',
-            message: n.message || '',
-            time: n.time_label || 'Synced'
-          }));
-        }
-        if (Array.isArray(boot.deliveryPhotos) && boot.deliveryPhotos.length) {
-          const latest = boot.deliveryPhotos[0];
-          if (latest.photo_url || latest.photo_view_url) {
-            state.photoMeta = {
-              name: latest.remarks || latest.delivery_id || 'delivery_photo.jpg',
-              meta: '✓ Synced to Sheet/Drive • ' + (latest.geotag || 'Delhi NCR Bay 4'),
-              dataUrl: latest.photo_url || latest.photo_view_url
-            };
-          }
-        }
-        _dirtySinceLastSync = false;
-        saveState();
-        _dirtySinceLastSync = false;
-        renderAll();
-      }
-
-      async function syncFromBackend(showSuccessToast = false, forceOverwrite = false) {
-        await flushPendingQueue();
-        try {
-          const boot = await pfBackendCall('getProcureFlowBootstrap', [PF_BACKEND.user]);
-          applyBootstrapData(boot, forceOverwrite);
-          setBackendStatus(true, 'Apps Script Backend: Connected & Synced');
-          if (showSuccessToast) showToast('Synced', 'Latest data loaded from Google Sheet.', 'success');
-        } catch (err) {
-          setBackendStatus(false, 'Apps Script Backend: Offline / Local fallback');
-          if (showSuccessToast) showToast('Sync Fallback', err.message || 'Using local state.', 'warn');
-        }
-      }
-
-      function notifySalesperson(salesperson, message, channel = 'Slack, Email & WhatsApp', syncRemote = true) {
-        const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        state.notifications.unshift({
-          id: 'n_' + Date.now(),
-          salesperson,
-          channel,
-          message,
-          time: `Today, ${now}`
-        });
-        saveState();
-        renderNotifications();
-        if (syncRemote) {
-          syncAction('notifySalesperson', [{
-            salesperson,
-            message,
-            channel,
-            ref_id: state.poNumber || 'PO-9941'
-          }], 'Apps Script Backend: Notification Logged');
-        }
-      }
-
-      // ---------------- TAB NAVIGATION ----------------
-      function setActiveTab(tabName) {
-        state.activeTab = tabName;
-        saveState();
-        document.querySelectorAll('.tab-btn').forEach((btn) => {
-          btn.classList.toggle('tab-btn-active', btn.dataset.tab === tabName);
-        });
-        document.querySelectorAll('.tab-panel').forEach((panel) => {
-          panel.classList.toggle('hidden', panel.id !== 'tab-' + tabName);
-        });
-      }
-
-      document.querySelectorAll('.tab-btn').forEach((btn) => {
-        btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
-      });
-
-      // ---------------- TAB 1: QUOTATIONS ----------------
-      function renderQuotations() {
-        const tbody = document.getElementById('quotationItemsBody');
-        tbody.innerHTML = '';
-        const qFilter = (document.getElementById('quoteSearchInput').value || document.getElementById('globalSearchInput').value || '').toLowerCase().trim();
-        let subtotal = 0;
-        let selectedCount = 0;
-
-        state.quotationItems.forEach((item) => {
-          const qty = Math.max(0, Number(item.qty) || 0);
-          const price = Math.max(0, Number(item.price) || 0);
-          const lineTotal = qty * price;
-          if (item.selected) {
-            subtotal += lineTotal;
-            selectedCount++;
-          }
-          if (qFilter && !String(item.name || '').toLowerCase().includes(qFilter)) return;
-
-          const tr = document.createElement('tr');
-          tr.className = 'hover:bg-slate-50/90 transition-colors';
-          tr.innerHTML = `
-            <td class="py-3 px-4">
-              <input type="checkbox" data-qid="${escapeAttr(item.id)}" class="quote-check rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" ${item.selected ? 'checked' : ''} />
-            </td>
-            <td class="py-3 px-4 font-medium text-slate-900">
-              <input type="text" data-qid="${escapeAttr(item.id)}" data-field="name" value="${escapeAttr(item.name)}" class="quote-edit-text saas-input-inline w-full rounded-lg px-2 py-1 text-sm font-medium text-slate-900" />
-            </td>
-            <td class="py-3 px-4 text-slate-600">
-              <input type="number" min="1" data-qid="${escapeAttr(item.id)}" data-field="qty" value="${qty}" class="quote-edit-num tabular-nums w-20 rounded-lg border border-slate-200 bg-slate-50/70 focus:bg-white px-2.5 py-1 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
-            </td>
-            <td class="py-3 px-4 text-slate-600">
-              <input type="number" min="0" step="0.01" data-qid="${escapeAttr(item.id)}" data-field="price" value="${price}" class="quote-edit-num tabular-nums w-24 rounded-lg border border-slate-200 bg-slate-50/70 focus:bg-white px-2.5 py-1 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
-            </td>
-            <td class="py-3 px-4 text-right font-semibold text-slate-900 tabular-nums">${formatCurrency(lineTotal)}</td>
-            <td class="py-3 px-3 text-center">
-              <button type="button" data-qid="${escapeAttr(item.id)}" class="quote-remove-btn text-slate-400 hover:text-rose-600 hover:bg-rose-50 text-xs px-2 py-1 rounded-lg transition" title="Remove item">✕</button>
-            </td>
-          `;
-          tbody.appendChild(tr);
-        });
-
-        const tax = subtotal * 0.05;
-        const grand = subtotal + tax;
-        document.getElementById('quoteSubtotal').textContent = formatCurrency(subtotal);
-        document.getElementById('quoteTax').textContent = formatCurrency(tax);
-        document.getElementById('quoteGrandTotal').textContent = formatCurrency(grand);
-        document.getElementById('quoteGrandTotalTop').textContent = formatCurrency(grand);
-        document.getElementById('selectAllQuoteItems').checked = state.quotationItems.length > 0 && selectedCount === state.quotationItems.length;
-
-        const poLabel = document.getElementById('linkedPoLabel');
-        const statusPill = document.getElementById('poStatusPill');
-        if (state.poNumber) {
-          poLabel.textContent = state.poNumber;
-          statusPill.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200';
-          statusPill.innerHTML = `<span class="w-2 h-2 rounded-full bg-blue-600"></span>PO Generated: ${escapeHtml(state.poNumber)}`;
-        } else {
-          poLabel.textContent = 'Pending';
-          statusPill.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
-          statusPill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span>Approved — Ready to Order`;
-        }
-
-        tbody.querySelectorAll('.quote-check').forEach((chk) => {
-          chk.addEventListener('change', (e) => {
-            const target = state.quotationItems.find((i) => i.id === e.target.dataset.qid);
-            if (target) target.selected = e.target.checked;
-            saveState();
-            renderQuotations();
-            syncAction('updateQuotationItems', [{ quotation_id: 'QT-2026-8842', items: state.quotationItems }], 'Apps Script Backend: Quotation Saved');
-          });
-        });
-
-        tbody.querySelectorAll('.quote-edit-text').forEach((inp) => {
-          inp.addEventListener('change', (e) => {
-            const target = state.quotationItems.find((i) => i.id === e.target.dataset.qid);
-            if (target) {
-              target.name = e.target.value.trim() || target.name;
-              saveState();
-              renderQuotations();
-              syncAction('updateQuotationItems', [{ quotation_id: 'QT-2026-8842', items: state.quotationItems }], 'Apps Script Backend: Quotation Saved');
-            }
-          });
-        });
-
-        tbody.querySelectorAll('.quote-edit-num').forEach((inp) => {
-          inp.addEventListener('change', (e) => {
-            const target = state.quotationItems.find((i) => i.id === e.target.dataset.qid);
-            if (!target) return;
-            const field = e.target.dataset.field;
-            const val = parseFloat(e.target.value);
-            target[field] = field === 'qty' ? Math.max(1, isNaN(val) ? 1 : val) : Math.max(0, isNaN(val) ? 0 : val);
-            saveState();
-            renderQuotations();
-            syncAction('updateQuotationItems', [{ quotation_id: 'QT-2026-8842', items: state.quotationItems }], 'Apps Script Backend: Quotation Saved');
-          });
-        });
-
-        tbody.querySelectorAll('.quote-remove-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.quotationItems = state.quotationItems.filter((i) => i.id !== btn.dataset.qid);
-            saveState();
-            renderQuotations();
-            syncAction('updateQuotationItems', [{ quotation_id: 'QT-2026-8842', items: state.quotationItems }], 'Apps Script Backend: Item Removed');
-          });
-        });
-      }
-
-      function createOrderFromQuotation(modeLabel) {
-        const selected = state.quotationItems.filter((i) => i.selected);
-        if (selected.length === 0) {
-          showToast('No items selected', 'Please select at least one item to generate a Purchase Order.', 'warn');
-          return;
-        }
-        state.poNumber = 'PO-' + Math.floor(10000 + Math.random() * 89999);
-        saveState();
-        renderQuotations();
-        const banner = document.getElementById('quoteActionBanner');
-        banner.classList.remove('hidden');
-        banner.textContent = `${modeLabel}: Generated ${state.poNumber} for ${selected.length} item(s). Salesperson Rajesh Kumar has been notified.`;
-        notifySalesperson('Rajesh Kumar', `${modeLabel}: Generated ${state.poNumber} (${selected.length} items).`, 'Slack, Email & WhatsApp', false);
-        showToast('Purchase Order Created', `${state.poNumber} generated & Rajesh Kumar notified.`, 'success');
-
-        syncAction('convertQuotationToPO', [{
-          po_id: state.poNumber,
-          quotation_id: 'QT-2026-8842',
-          vendor_name: 'Apex Manufacturing',
-          vendor_company: 'Apex Industries',
-          salesperson: 'Rajesh Kumar',
-          tax_pct: 5,
-          mode: modeLabel,
-          items: selected.map((i) => ({ name: i.name, qty: i.qty, price: i.price }))
-        }], 'Apps Script Backend: PO Saved to Sheet');
-      }
-
-      const addCustomItemPanel = document.getElementById('addCustomItemPanel');
-      document.getElementById('addCustomItemBtn').addEventListener('click', () => {
-        addCustomItemPanel.classList.toggle('hidden');
-        document.getElementById('newItemName').focus();
-      });
-      document.getElementById('cancelCustomItemBtn').addEventListener('click', () => {
-        addCustomItemPanel.classList.add('hidden');
-      });
-      document.getElementById('saveCustomItemBtn').addEventListener('click', () => {
-        const name = (document.getElementById('newItemName').value || '').trim();
-        const qty = Math.max(1, parseFloat(document.getElementById('newItemQty').value) || 1);
-        const price = Math.max(0, parseFloat(document.getElementById('newItemPrice').value) || 0);
-        if (!name) {
-          showToast('Item required', 'Please enter an item name to add.', 'warn');
-          return;
-        }
-        state.quotationItems.push({
-          id: 'q_' + Date.now(),
-          name,
-          qty,
-          price,
-          selected: true
-        });
-        document.getElementById('newItemName').value = '';
-        addCustomItemPanel.classList.add('hidden');
-        saveState();
-        renderQuotations();
-        showToast('Item Added', `${name} added to order items.`, 'success');
-        syncAction('updateQuotationItems', [{ quotation_id: 'QT-2026-8842', items: state.quotationItems }], 'Apps Script Backend: Item Added');
-      });
-
-      document.getElementById('selectAllQuoteItems').addEventListener('change', (e) => {
-        state.quotationItems.forEach((i) => (i.selected = e.target.checked));
-        saveState();
-        renderQuotations();
-        syncAction('updateQuotationItems', [{ quotation_id: 'QT-2026-8842', items: state.quotationItems }], 'Apps Script Backend: Quotation Saved');
-      });
-
-      document.getElementById('quoteSearchInput').addEventListener('input', renderQuotations);
-      document.getElementById('topOrderAllBtn').addEventListener('click', () => createOrderFromQuotation('Order Selected Items'));
-      document.getElementById('orderAllItemsBtn').addEventListener('click', () => createOrderFromQuotation('Order Selected Items'));
-      document.getElementById('convertPoBtn').addEventListener('click', () => createOrderFromQuotation('Converted Selected to PO'));
-      document.getElementById('notifySalesBtn').addEventListener('click', () => {
-        notifySalesperson('Rajesh Kumar', 'Manual alert: Quotation #QT-2026-8842 is approved and ready for fulfillment.');
-        showToast('Sales Team Notified', 'Rajesh Kumar received the quotation approval alert.', 'info');
-      });
-
-      // ---------------- TAB 2: FOLLOW-UP ----------------
-      function renderFollowup() {
-        const stepper = document.getElementById('progressStepper');
-        stepper.innerHTML = '';
-        STAGES.forEach((stage, idx) => {
-          const done = idx < state.stageIndex;
-          const active = idx === state.stageIndex;
-          const div = document.createElement('div');
-          div.className = `p-3 rounded-xl border text-center transition ${
-            done ? 'bg-emerald-50 border-emerald-200 text-emerald-800' :
-            active ? 'bg-blue-50 border-blue-300 text-blue-900 ring-2 ring-blue-100' :
-            'bg-slate-50 border-slate-200 text-slate-400'
-          }`;
-          div.innerHTML = `
-            <div class="text-xs font-bold">${done ? '✓ Done' : active ? '● In Progress' : '○ Pending'}</div>
-            <div class="text-xs font-semibold mt-0.5">${escapeHtml(stage)}</div>
-          `;
-          stepper.appendChild(div);
-        });
-
-        const search = (document.getElementById('followupSearch').value || document.getElementById('globalSearchInput').value || '').toLowerCase().trim();
-        const statusFilter = document.getElementById('followupStatusFilter').value;
-        const vendorSelect = document.getElementById('followupVendorFilter');
-        const salesSelect = document.getElementById('followupSalesFilter');
-        const prevVendor = vendorSelect.value;
-        const prevSales = salesSelect.value;
-
-        const vendors = Array.from(new Set(['Apex Manufacturing', 'Delta Seals', ...state.followupItems.map(i => i.vendor).filter(Boolean)]));
-        const salespersons = Array.from(new Set(['Rajesh Kumar', 'Neha Sharma', ...state.followupItems.map(i => i.salesperson).filter(Boolean)]));
-
-        vendorSelect.innerHTML = '<option value="ALL">Vendor: All</option>' + vendors.map(v => `<option value="${escapeAttr(v)}">${escapeHtml(v)}</option>`).join('');
-        salesSelect.innerHTML = '<option value="ALL">Salesperson: All</option>' + salespersons.map(s => `<option value="${escapeAttr(s)}">${escapeHtml(s)}</option>`).join('');
-        vendorSelect.value = vendors.includes(prevVendor) || prevVendor === 'ALL' ? prevVendor : 'ALL';
-        salesSelect.value = salespersons.includes(prevSales) || prevSales === 'ALL' ? prevSales : 'ALL';
-
-        const vendorFilter = vendorSelect.value;
-        const salesFilter = salesSelect.value;
-
-        const tbody = document.getElementById('followupTableBody');
-        tbody.innerHTML = '';
-
-        const filtered = state.followupItems.filter((item) => {
-          const matchesSearch = !search || `${item.name} ${item.po} ${item.vendor} ${item.salesperson} ${item.note || ''}`.toLowerCase().includes(search);
-          const matchesStatus = statusFilter === 'ALL' || item.status === statusFilter;
-          const matchesVendor = vendorFilter === 'ALL' || item.vendor === vendorFilter;
-          const matchesSales = salesFilter === 'ALL' || item.salesperson === salesFilter;
-          return matchesSearch && matchesStatus && matchesVendor && matchesSales;
-        });
-
-        if (filtered.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">No items match the current filter.</td></tr>`;
-          return;
-        }
-
-        filtered.forEach((item) => {
-          const tr = document.createElement('tr');
-          tr.className = 'hover:bg-slate-50';
-          tr.innerHTML = `
-            <td class="py-3 px-4">
-              <div class="font-semibold text-slate-900">${escapeHtml(item.name)}</div>
-              <div class="text-xs text-slate-500">${escapeHtml(item.po)} • ${escapeHtml(item.vendor)}</div>
-            </td>
-            <td class="py-3 px-4">
-              <select data-fid="${escapeAttr(item.id)}" class="fu-status-select rounded-lg border border-slate-200 bg-blue-50 text-blue-700 px-2 py-1 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-blue-500">
-                ${['Order Confirmed', 'In Production', 'Dispatched', 'In Transit', 'Delivered', 'In Stitching', 'Ready for Dispatch to Customer']
-                  .map(st => `<option value="${escapeAttr(st)}" ${item.status === st ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('')}
-              </select>
-            </td>
-            <td class="py-3 px-4">
-              <div class="font-medium text-slate-800">${escapeHtml(item.salesperson)}</div>
-              <div class="text-[11px] text-slate-500">${escapeHtml(item.alertStatus)}</div>
-            </td>
-            <td class="py-3 px-4 text-slate-700">${escapeHtml(item.eta)}</td>
-            <td class="py-3 px-4 text-right whitespace-nowrap space-x-1.5">
-              <button data-fid="${escapeAttr(item.id)}" class="ping-item-btn px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700">
-                Notify Sales
-              </button>
-              <button data-fid="${escapeAttr(item.id)}" class="del-followup-btn px-2.5 py-1.5 rounded-lg border border-rose-200 hover:bg-rose-50 text-xs font-semibold text-rose-600" title="Delete follow-up">
-                ✕
-              </button>
-            </td>
-          `;
-          tbody.appendChild(tr);
-        });
-
-        tbody.querySelectorAll('.fu-status-select').forEach((sel) => {
-          sel.addEventListener('change', (e) => {
-            const item = state.followupItems.find((f) => f.id === e.target.dataset.fid);
-            if (!item) return;
-            item.status = e.target.value;
-            saveState();
-            renderFollowup();
-            syncAction('updateFollowupItem', [{ followup_id: item.id, status: item.status, alert_status: item.alertStatus, eta: item.eta }], 'Apps Script Backend: Follow-up Updated');
-          });
-        });
-
-        tbody.querySelectorAll('.ping-item-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const item = state.followupItems.find((f) => f.id === btn.dataset.fid);
-            if (!item) return;
-            item.alertStatus = 'Notified just now';
-            saveState();
-            renderFollowup();
-            notifySalesperson(item.salesperson, `Follow-up update for ${item.name} (${item.po}) — Status: ${item.status}.`);
-            syncAction('updateFollowupItem', [{ followup_id: item.id, status: item.status, alert_status: item.alertStatus, eta: item.eta }]);
-            showToast('Salesperson Alerted', `${item.salesperson} notified about ${item.po}.`, 'info');
-          });
-        });
-
-        tbody.querySelectorAll('.del-followup-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const fid = btn.dataset.fid;
-            state.followupItems = state.followupItems.filter((f) => f.id !== fid);
-            saveState();
-            renderFollowup();
-            showToast('Follow-up Removed', 'Entry deleted from tracking list.', 'info');
-            syncAction('deleteFollowup', [fid], 'Apps Script Backend: Follow-up Deleted');
-          });
-        });
-      }
-
-      const createFollowupCard = document.getElementById('createFollowupCard');
-      document.getElementById('toggleCreateFollowupBtn').addEventListener('click', () => {
-        createFollowupCard.classList.toggle('hidden');
-        if (!createFollowupCard.classList.contains('hidden')) {
-          document.getElementById('fuItemName').focus();
-        }
-      });
-      document.getElementById('closeCreateFollowupBtn').addEventListener('click', () => createFollowupCard.classList.add('hidden'));
-
-      document.getElementById('createFollowupForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const name = (document.getElementById('fuItemName').value || '').trim();
-        let po = (document.getElementById('fuPoNumber').value || '').trim() || (state.poNumber || '#PO-9941');
-        if (!po.startsWith('#')) po = '#' + po;
-        const vendor = (document.getElementById('fuVendor').value || '').trim() || 'Apex Manufacturing';
-        const status = document.getElementById('fuStatus').value || 'In Production';
-        const salesperson = (document.getElementById('fuSalesperson').value || '').trim() || 'Rajesh Kumar';
-        const eta = (document.getElementById('fuEta').value || '').trim() || 'TBD';
-        const note = (document.getElementById('fuNote').value || '').trim();
-        const shouldNotify = document.getElementById('fuNotifyCheckbox').checked;
-
-        if (!name) {
-          showToast('Item required', 'Please enter an item name for the follow-up.', 'warn');
-          return;
-        }
-
-        const newEntry = {
-          id: 'f_' + Date.now(),
-          name,
-          po,
-          vendor,
-          status,
-          salesperson,
-          alertStatus: shouldNotify ? 'Notified just now' : 'Pending alert',
-          eta,
-          note
-        };
-        state.followupItems.unshift(newEntry);
-        const stageIdx = STAGES.indexOf(status);
-        if (stageIdx >= 0) state.stageIndex = Math.max(state.stageIndex, stageIdx);
-        saveState();
-        renderFollowup();
-
-        if (shouldNotify) {
-          const msg = note
-            ? `New follow-up created for ${name} (${po}) — Status: ${status}, ETA: ${eta}. Note: ${note}`
-            : `New follow-up created for ${name} (${po}) — Status: ${status}, ETA: ${eta}.`;
-          notifySalesperson(salesperson, msg, 'Slack, Email & WhatsApp', false);
-        }
-
-        syncAction('createFollowup', [{
-          followup_id: newEntry.id,
-          po_id: po.replace(/^#/, ''),
-          item_name: name,
-          vendor_name: vendor,
-          status,
-          stage_index: stageIdx >= 0 ? stageIdx : 1,
-          salesperson,
-          eta,
-          note,
-          notify_now: shouldNotify
-        }], 'Apps Script Backend: Follow-up Saved');
-
-        e.target.reset();
-        document.getElementById('fuPoNumber').value = state.poNumber ? '#' + state.poNumber.replace(/^#/, '') : '#PO-9941';
-        document.getElementById('fuSalesperson').value = salesperson;
-        document.getElementById('fuEta').value = 'Dec 28, 2026';
-        document.getElementById('fuNotifyCheckbox').checked = true;
-        createFollowupCard.classList.add('hidden');
-        showToast('Follow-up Created', `${name} added to tracking.`, 'success');
-      });
-
-      ['followupSearch', 'followupStatusFilter', 'followupVendorFilter', 'followupSalesFilter', 'globalSearchInput'].forEach((id) => {
-        const el = document.getElementById(id);
-        el.addEventListener('input', () => {
-          renderFollowup();
-          if (id === 'globalSearchInput') renderQuotations();
-        });
-        el.addEventListener('change', renderFollowup);
-      });
-
-      document.getElementById('advanceStageBtn').addEventListener('click', () => {
-        state.stageIndex = (state.stageIndex + 1) % STAGES.length;
-        const currentStage = STAGES[state.stageIndex];
-        state.followupItems.forEach((f) => (f.status = currentStage));
-        saveState();
-        renderFollowup();
-        notifySalesperson('Rajesh Kumar', `Order pipeline moved to "${currentStage}".`);
-        showToast('Stage Updated', `All items now marked as ${currentStage}.`, 'success');
-        syncAction('updateFollowupStage', [state.stageIndex, currentStage], 'Apps Script Backend: Stage Updated');
-      });
-
-      document.getElementById('batchReminderBtn').addEventListener('click', () => {
-        const msg = 'Batch reminder dispatched to vendors for pending POs.';
-        notifySalesperson('Rajesh Kumar', msg, 'WhatsApp & Email', false);
-        showToast('Reminders Sent', 'Batch vendor reminders logged & salesperson notified.', 'info');
-        syncAction('sendBatchVendorReminder', [msg], 'Apps Script Backend: Reminder Sent');
-      });
-
-      document.getElementById('exportTrackingBtn').addEventListener('click', () => {
-        const rows = [['Item', 'PO', 'Vendor', 'Status', 'Salesperson', 'ETA']];
-        state.followupItems.forEach((f) => rows.push([f.name, f.po, f.vendor, f.status, f.salesperson, f.eta]));
-        const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'procureflow_tracking.csv';
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('Export Complete', 'Downloaded procureflow_tracking.csv', 'success');
-      });
-
-      // ---------------- TAB 3: DISPATCH ----------------
-      function renderDispatch() {
-        document.getElementById('dispatchStatusText').textContent = state.dispatch.status;
-        document.getElementById('dispatchCardStatus').textContent = state.dispatch.status;
-        document.getElementById('dispatchEtaValue').textContent = state.dispatch.eta;
-        document.getElementById('gpsProgressLabel').textContent = `${state.dispatch.gpsProgress}% Complete`;
-        const path = document.getElementById('routeCompletedPath');
-        const totalLen = 520;
-        const offset = Math.max(0, Math.round(totalLen - (totalLen * state.dispatch.gpsProgress) / 100));
-        path.setAttribute('stroke-dashoffset', String(offset));
-        const truck = document.getElementById('truckMarker');
-        const x = Math.round(70 + (375 * state.dispatch.gpsProgress) / 100);
-        const y = Math.round(205 - (150 * state.dispatch.gpsProgress) / 100);
-        truck.setAttribute('transform', `translate(${x}, ${y})`);
-      }
-
-      document.getElementById('trackGpsBtn').addEventListener('click', () => {
-        state.dispatch.gpsProgress = Math.min(100, state.dispatch.gpsProgress + 12);
-        if (state.dispatch.gpsProgress === 100) {
-          state.dispatch.status = 'Arrived at Delhi NCR Bay 4';
-        }
-        saveState();
-        renderDispatch();
-        showToast('GPS Pinged', `Vehicle MH-12-QW-7842 is now at ${state.dispatch.gpsProgress}% of route.`, 'info');
-        syncAction('pingDispatchGps', [state.dispatch.dispatchId || 'DS-2026-4421'], 'Apps Script Backend: GPS Updated');
-      });
-
-      document.getElementById('updateEtaBtn').addEventListener('click', () => {
-        state.dispatch.eta = '20 Dec 2026, 04:30 PM (Updated)';
-        saveState();
-        renderDispatch();
-        notifySalesperson('Rajesh Kumar', 'Dispatch #DS-2026-4421 ETA updated to 20 Dec 2026, 04:30 PM.', 'Slack, Email & WhatsApp', false);
-        showToast('ETA Updated', 'Rajesh Kumar notified about revised delivery time.', 'success');
-        syncAction('updateDispatchEta', [state.dispatch.dispatchId || 'DS-2026-4421', state.dispatch.eta], 'Apps Script Backend: ETA Updated');
-      });
-
-      document.getElementById('printWaybillBtn').addEventListener('click', () => window.print());
-
-      document.querySelectorAll('.doc-download-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const docName = btn.dataset.doc;
-          const blob = new Blob([`ProcureFlow Document: ${docName}\nDispatch: DS-2026-4421\nPO: #PO-9941\n`], { type: 'application/pdf' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = docName;
-          a.click();
-          URL.revokeObjectURL(url);
-          showToast('Document Downloaded', docName, 'info');
-        });
-      });
-
-      // ---------------- TAB 4: RECEIVING & GRN ----------------
-      function renderReceiving() {
-        const container = document.getElementById('receivingChecklist');
-        container.innerHTML = '';
-        let totalOrdered = 0;
-        let totalReceived = 0;
-        let totalDamaged = 0;
-        const activeRoute = state.receivingRoute || 'Stitching';
-
-        document.querySelectorAll('input[name="receivingRoute"]').forEach((radio) => {
-          radio.checked = radio.value === activeRoute;
-        });
-
-        state.receiving.forEach((item) => {
-          const itemRouting = item.routing || activeRoute;
-          totalOrdered += item.ordered;
-          totalReceived += item.received;
-          totalDamaged += item.damaged;
-          const row = document.createElement('div');
-          row.className = 'p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2.5';
-          row.innerHTML = `
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <label class="flex items-center gap-2.5 font-semibold text-sm text-slate-900 cursor-pointer">
-                <input type="checkbox" data-rid="${escapeAttr(item.id)}" class="rec-check rounded text-emerald-600" ${item.checked ? 'checked' : ''} />
-                <span>${escapeHtml(item.name)}</span>
-              </label>
-              <div class="flex items-center gap-2">
-                <select data-rid="${escapeAttr(item.id)}" class="rec-routing rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
-                  <option value="Stitching" ${itemRouting === 'Stitching' ? 'selected' : ''}>Stitching</option>
-                  <option value="Dispatch to Customer" ${itemRouting === 'Dispatch to Customer' ? 'selected' : ''}>Dispatch to Customer</option>
-                </select>
-                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${item.damaged > 0 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
-                  ${item.damaged > 0 ? 'Damaged Noted' : 'Verified'}
-                </span>
-              </div>
-            </div>
-            <div class="grid grid-cols-3 gap-2 text-xs">
-              <div class="bg-white rounded-lg border border-slate-200 px-2.5 py-1.5">
-                <span class="text-slate-400">Ordered:</span> <strong>${item.ordered}</strong>
-              </div>
-              <label class="bg-white rounded-lg border border-slate-200 px-2.5 py-1 flex items-center justify-between gap-1">
-                <span class="text-slate-500">Received:</span>
-                <input type="number" min="0" data-rid="${escapeAttr(item.id)}" data-field="received" value="${item.received}" class="rec-num w-16 text-right font-semibold text-slate-900 focus:outline-none" />
-              </label>
-              <label class="bg-white rounded-lg border border-slate-200 px-2.5 py-1 flex items-center justify-between gap-1">
-                <span class="text-slate-500">Damaged:</span>
-                <input type="number" min="0" data-rid="${escapeAttr(item.id)}" data-field="damaged" value="${item.damaged}" class="rec-num w-16 text-right font-semibold text-slate-900 focus:outline-none" />
-              </label>
-            </div>
-          `;
-          container.appendChild(row);
-        });
-
-        document.getElementById('receivingSummaryBar').textContent =
-          `✓ ${state.receiving.length} items inspected • Routing: ${activeRoute} • ${totalReceived}/${totalOrdered} total units received • ${totalDamaged} damaged.`;
-
-        container.querySelectorAll('.rec-check').forEach((chk) => {
-          chk.addEventListener('change', (e) => {
-            const target = state.receiving.find((r) => r.id === e.target.dataset.rid);
-            if (target) target.checked = e.target.checked;
-            saveState();
-          });
-        });
-
-        container.querySelectorAll('.rec-routing').forEach((sel) => {
-          sel.addEventListener('change', (e) => {
-            const target = state.receiving.find((r) => r.id === e.target.dataset.rid);
-            if (target) {
-              target.routing = e.target.value;
-              saveState();
-              renderReceiving();
-            }
-          });
-        });
-
-        container.querySelectorAll('.rec-num').forEach((inp) => {
-          inp.addEventListener('change', (e) => {
-            const target = state.receiving.find((r) => r.id === e.target.dataset.rid);
-            if (!target) return;
-            const val = Math.max(0, parseInt(e.target.value, 10) || 0);
-            target[e.target.dataset.field] = val;
-            saveState();
-            renderReceiving();
-          });
-        });
-
-        document.getElementById('photoFileName').textContent = state.photoMeta.name;
-        document.getElementById('photoFileMeta').textContent = state.photoMeta.meta;
-        document.getElementById('photoPreviewImg').src = state.photoMeta.dataUrl;
-      }
-
-      document.querySelectorAll('input[name="receivingRoute"]').forEach((radio) => {
-        radio.addEventListener('change', (e) => {
-          if (!e.target.checked) return;
-          state.receivingRoute = e.target.value;
-          state.receiving.forEach((r) => (r.routing = e.target.value));
-          saveState();
-          renderReceiving();
-        });
-      });
-
-      document.getElementById('markAllReceivedBtn').addEventListener('click', () => {
-        state.receiving.forEach((r) => {
-          r.received = r.ordered;
-          r.damaged = 0;
-          r.checked = true;
-        });
-        saveState();
-        renderReceiving();
-        showToast('Checklist Matched', 'All received quantities matched to ordered qty.', 'info');
-      });
-
-      const dropZone = document.getElementById('dropZone');
-      const photoInput = document.getElementById('receivingPhotoInput');
-      dropZone.addEventListener('click', () => photoInput.click());
-      dropZone.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        dropZone.classList.add('border-blue-500', 'bg-blue-50/60');
-      });
-      dropZone.addEventListener('dragleave', () => {
-        dropZone.classList.remove('border-blue-500', 'bg-blue-50/60');
-      });
-      dropZone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        dropZone.classList.remove('border-blue-500', 'bg-blue-50/60');
-        const file = e.dataTransfer.files && e.dataTransfer.files[0];
-        if (file) handleUploadedPhoto(file);
-      });
-      photoInput.addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (file) handleUploadedPhoto(file);
-      });
-
-      function handleUploadedPhoto(file) {
-        _pendingUploadFile = file;
-        const sizeKb = (file.size / 1024).toFixed(1);
-        const reader = new FileReader();
-        reader.onload = () => {
-          state.photoMeta = {
-            name: file.name,
-            meta: `✓ Uploaded (${sizeKb} KB) • Ready for GRN`,
-            dataUrl: file.type.startsWith('image/') ? String(reader.result) : 'https://placehold.co/120x84/dbeafe/1d4ed8?text=PDF+Doc'
-          };
-          saveState();
-          renderReceiving();
-          showToast('Photo Attached', `${file.name} attached to GRN-2026-0941.`, 'success');
-        };
-        reader.readAsDataURL(file);
-      }
-
-      document.getElementById('clearPhotoBtn').addEventListener('click', () => {
-        _pendingUploadFile = null;
-        state.photoMeta = {
-          name: 'No photo attached',
-          meta: 'Please upload a delivery photo or challan',
-          dataUrl: 'https://placehold.co/120x84/f1f5f9/64748b?text=Empty'
-        };
-        saveState();
-        renderReceiving();
-      });
-
-      function buildGrnText() {
-        const challan = document.getElementById('challanInput').value.trim();
-        const receiver = document.getElementById('receiverInput').value.trim();
-        const notes = document.getElementById('notesInput').value.trim();
-        const route = state.receivingRoute || 'Stitching';
-        const lines = state.receiving.map((r) => `- ${r.name}: Ordered ${r.ordered}, Received ${r.received}, Damaged ${r.damaged}, Routing: ${r.routing || route}`).join('\n');
-        return [
-          'PROCUREFLOW — GOODS RECEIPT NOTE (GRN-2026-0941)',
-          'Connected PO: #PO-9941 (Apex Industries)',
-          `Routing Option: ${route}`,
-          `Challan / Invoice: ${challan}`,
-          `Receiver: ${receiver}`,
-          `Photo Proof: ${state.photoMeta.name}`,
-          `Condition Notes: ${notes}`,
-          '',
-          'Items:',
-          lines
-        ].join('\n');
-      }
-
-      document.getElementById('downloadGrnBtn').addEventListener('click', () => {
-        const blob = new Blob([buildGrnText()], { type: 'text/plain;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'GRN-2026-0941-Summary.txt';
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('GRN Exported', 'Downloaded GRN-2026-0941-Summary.txt', 'success');
-      });
-
-      document.getElementById('saveGrnBtn').addEventListener('click', async () => {
-        const challan = document.getElementById('challanInput').value.trim() || 'N/A';
-        const receiver = document.getElementById('receiverInput').value.trim() || 'Warehouse Team';
-        const notes = document.getElementById('notesInput').value.trim() || '';
-        const route = state.receivingRoute || 'Stitching';
-
-        state.stageIndex = 4;
-        state.followupItems.forEach((f) => {
-          if (f.po === '#PO-9941') {
-            f.status = route === 'Stitching' ? 'In Stitching' : 'Ready for Dispatch to Customer';
-            f.alertStatus = 'GRN Notified';
-          }
-        });
-        saveState();
-        renderFollowup();
-        notifySalesperson('Rajesh Kumar', `GRN-2026-0941 saved (Challan ${challan}, Routing: ${route}) by ${receiver}. Photo proof: ${state.photoMeta.name}.`, 'Slack, Email & WhatsApp', false);
-        showToast('GRN Submitted', `Saved under ${route} & Rajesh Kumar notified!`, 'success');
-
-        let base64Data = '';
-        let mimeType = 'image/jpeg';
-        let fileName = state.photoMeta.name || 'receiving_photo.jpg';
-        if (_pendingUploadFile) {
-          base64Data = await fileToDataUrl(_pendingUploadFile);
-          mimeType = _pendingUploadFile.type || 'image/jpeg';
-          fileName = _pendingUploadFile.name;
-        }
-
-        const res = await syncAction('saveGrnReceipt', [{
-          grn_id: 'GRN-2026-0941',
-          po_id: (state.poNumber || 'PO-9941').replace(/^#/, ''),
-          dispatch_id: 'DS-2026-4421',
-          vendor_name: 'Apex Manufacturing',
-          challan_no: challan,
-          receiver_name: receiver,
-          receiving_option: route,
-          notes,
-          checklist: state.receiving,
-          photo_name: fileName,
-          base64Data,
-          mimeType
-        }], 'Apps Script Backend: GRN & Photo Saved');
-
-        if (res && res.photo && res.photo.photo_url) {
-          state.photoMeta.dataUrl = res.photo.photo_url;
-          state.photoMeta.meta = '✓ Uploaded to Drive & Sheet';
-          saveState();
-          renderReceiving();
-          showToast('Sheet Synced', 'GRN-2026-0941 saved to Google Sheet & Drive.', 'success');
-        }
-      });
-
-      // ---------------- NOTIFICATIONS DRAWER ----------------
-      function renderNotifications() {
-        const badge = document.getElementById('notifBadge');
-        badge.textContent = String(state.notifications.length);
-        const drawerList = document.getElementById('drawerLogList');
-        const followupList = document.getElementById('followupLogList');
-        const html = state.notifications.length
-          ? state.notifications.map((n) => `
-              <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
-                <div class="flex items-center justify-between text-xs">
-                  <span class="font-bold text-slate-900">${escapeHtml(n.salesperson)}</span>
-                  <span class="text-slate-400">${escapeHtml(n.time)}</span>
-                </div>
-                <div class="text-xs text-slate-700">${escapeHtml(n.message)}</div>
-                <div class="text-[11px] font-medium text-blue-600">${escapeHtml(n.channel)}</div>
-              </div>
-            `).join('')
-          : '<p class="text-xs text-slate-400 text-center py-6">No notifications yet.</p>';
-        drawerList.innerHTML = html;
-        followupList.innerHTML = html;
-      }
-
-      const drawer = document.getElementById('notifDrawer');
-      function openDrawer() { drawer.classList.remove('hidden'); }
-      function closeDrawer() { drawer.classList.add('hidden'); }
-      document.getElementById('openDrawerBtn').addEventListener('click', openDrawer);
-      document.getElementById('notifBackdrop').addEventListener('click', closeDrawer);
-      document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
-      document.getElementById('closeDrawerBtn2').addEventListener('click', closeDrawer);
-      document.getElementById('clearLogsBtn').addEventListener('click', () => {
-        state.notifications = [];
-        saveState();
-        renderNotifications();
-        syncAction('clearNotifications', [], 'Apps Script Backend: Notifications Cleared');
-      });
-
-      document.getElementById('resetDemoBtn').addEventListener('click', () => {
-        localStorage.removeItem(STORAGE_KEY);
-        localStorage.removeItem(QUEUE_KEY);
-        _dirtySinceLastSync = false;
-        state = cloneDefault();
-        renderAll();
-        showToast('Demo Reset', 'Restored initial ProcureFlow data.', 'info');
-      });
-
-      document.getElementById('syncFromSheetBtn').addEventListener('click', () => syncFromBackend(true, true));
-
-      function renderUserProfile(user) {
-        if (!user) return;
-        const name = user.name || user.email || 'Amit Verma';
-        const role = user.role || 'Procurement Lead';
-        const initials = name.split(/\s+/).map(p => p[0]).join('').slice(0, 2).toUpperCase() || 'AV';
-        const avatar = document.getElementById('userAvatarBadge');
-        const nameEl = document.getElementById('userNameLabel');
-        const roleEl = document.getElementById('userRoleLabel');
-        if (avatar) avatar.textContent = initials;
-        if (nameEl) nameEl.textContent = name;
-        if (roleEl) roleEl.textContent = role;
-      }
-
-      function renderAll() {
-        setActiveTab(state.activeTab);
-        renderQuotations();
-        renderFollowup();
-        renderDispatch();
-        renderReceiving();
-        renderNotifications();
-        renderQueueBadge();
-      }
-
-      // ---------------- AUTH & PASSWORD EYE TOGGLE ----------------
-      const loginScreen = document.getElementById('loginScreen');
-      const appShell = document.getElementById('appShell');
-      const loginForm = document.getElementById('loginForm');
-      const loginEmail = document.getElementById('loginEmail');
-      const loginPassword = document.getElementById('loginPassword');
-      const togglePasswordBtn = document.getElementById('togglePasswordBtn');
-      const eyeOpenIcon = document.getElementById('eyeOpenIcon');
-      const eyeClosedIcon = document.getElementById('eyeClosedIcon');
-      const loginErrorMsg = document.getElementById('loginErrorMsg');
-      const loginSubmitBtn = document.getElementById('loginSubmitBtn');
-
-      if (togglePasswordBtn && loginPassword) {
-        togglePasswordBtn.addEventListener('click', () => {
-          const isPassword = loginPassword.type === 'password';
-          loginPassword.type = isPassword ? 'text' : 'password';
-          eyeOpenIcon.classList.toggle('hidden', isPassword);
-          eyeClosedIcon.classList.toggle('hidden', !isPassword);
-        });
-      }
-
-      function enterApp(user) {
-        PF_BACKEND.user = user;
-        renderUserProfile(user);
-        localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(user));
-        if (loginScreen) loginScreen.classList.add('hidden');
-        if (appShell) appShell.classList.remove('hidden');
-        renderAll();
-        syncFromBackend(false, false);
-      }
-
-      if (loginForm) {
-        loginForm.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const email = (loginEmail.value || '').trim().toLowerCase();
-          const password = loginPassword.value || '';
-          loginErrorMsg.classList.add('hidden');
-          if (!email || !password) {
-            loginErrorMsg.textContent = 'Please enter both email and password.';
-            loginErrorMsg.classList.remove('hidden');
-            return;
-          }
-          loginSubmitBtn.disabled = true;
-          loginSubmitBtn.textContent = 'Signing in...';
-          try {
-            const res = await pfBackendCall('authenticateUser', [email, password]);
-            if (res && res.user && res.user.email) {
-              enterApp(res.user);
-              showToast('Signed In', 'Welcome, ' + (res.user.name || res.user.email), 'success');
-              return;
-            }
-            throw new Error('User not found in Users sheet.');
-          } catch (err) {
-            loginErrorMsg.textContent = (err && err.message) || 'Invalid credentials or user not found in Users sheet.';
-            loginErrorMsg.classList.remove('hidden');
-          } finally {
-            loginSubmitBtn.disabled = false;
-            loginSubmitBtn.textContent = 'Sign In';
-          }
-        });
-      }
-
-      const logoutBtn = document.getElementById('logoutBtn');
-      if (logoutBtn) {
-        logoutBtn.addEventListener('click', () => {
-          localStorage.removeItem(AUTH_SESSION_KEY);
-          if (loginPassword) {
-            loginPassword.value = '';
-            loginPassword.type = 'password';
-          }
-          if (eyeOpenIcon) eyeOpenIcon.classList.remove('hidden');
-          if (eyeClosedIcon) eyeClosedIcon.classList.add('hidden');
-          if (appShell) appShell.classList.add('hidden');
-          if (loginScreen) loginScreen.classList.remove('hidden');
-        });
-      }
-
-      const savedUserRaw = localStorage.getItem(AUTH_SESSION_KEY);
-      if (savedUserRaw) {
-        try {
-          const savedUser = JSON.parse(savedUserRaw);
-          if (savedUser && savedUser.email) {
-            enterApp(savedUser);
-          }
-        } catch (_) {}
-      }
-
-      window.addEventListener('online', () => {
-        flushPendingQueue();
-        syncFromBackend(false, false);
-      });
-
-      renderAll();
-    })();
-  </script>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Item</th><th>Salesperson</th><th>Stage</th><th>Work needed</th><th>Next follow-up</th><th></th></tr></thead>
+    <tbody id="frows"></tbody></table>
+    <div class="empty" id="fempty" hidden>Nothing to follow up yet. Items appear here once a purchase order is saved.</div>
+  </div>
+</div>
+
+<div class="wrap" id="v-d" style="padding-top:0" hidden>
+  <div class="fsum" id="dsum"></div>
+  <h2 style="margin:4px 0 8px">Items</h2>
+  <div class="tools">
+    <input id="ds" type="search" placeholder="Search item, PO or vendor" aria-label="Search dispatch items">
+    <select id="dst" aria-label="Filter by dispatch status"><option value="">All statuses</option><option value="none">Not dispatched</option><option value="part">Partly dispatched</option><option value="full">Dispatched</option><option value="done">Delivered</option></select>
+    <span class="sp"></span><span class="muted" id="dc"></span>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Item</th><th>Dispatched</th><th>Shipments</th><th>Status</th><th></th></tr></thead>
+    <tbody id="drows"></tbody></table>
+    <div class="empty" id="dempty" hidden>No items to dispatch yet. Items appear here once a purchase order is saved.</div>
+  </div>
+  <h2 style="margin:22px 0 8px">Shipments</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Shipment</th><th>Items</th><th>Transport</th><th>Driver</th><th>Expected arrival</th><th>Status</th><th></th></tr></thead>
+    <tbody id="srows"></tbody></table>
+    <div class="empty" id="sempty" hidden>No shipments recorded yet. Use Dispatch on an item above.</div>
+  </div>
+</div>
+
+<dialog id="dd" aria-labelledby="dd-t">
+  <div class="dh"><div><h2 id="dd-t">Record dispatch</h2><div class="muted" id="dd-s"></div></div><button class="btn ghost small" data-close="dd" type="button">Close</button></div>
+  <div class="db">
+    <div class="grid">
+      <div><label for="d-no">Dispatch no.</label><input id="d-no" maxlength="30"></div>
+      <div><label for="d-dt">Dispatch date</label><input id="d-dt" type="date"></div>
+      <div><label for="d-eta">Expected arrival</label><input id="d-eta" type="date"></div>
+      <div><label for="d-tr">Transporter</label><input id="d-tr" maxlength="60"></div>
+      <div><label for="d-vh">Vehicle number</label><input id="d-vh" maxlength="20"></div>
+      <div><label for="d-lr">LR / docket / challan no.</label><input id="d-lr" maxlength="30"></div>
+      <div><label for="d-dn">Driver name</label><input id="d-dn" maxlength="40"></div>
+      <div><label for="d-dp">Driver phone</label><input id="d-dp" maxlength="20"></div>
+      <div class="wide"><label for="d-to">Deliver to (site or address)</label><input id="d-to" maxlength="120"></div>
+      <div class="wide"><label for="d-rm">Remarks</label><textarea id="d-rm" rows="2" maxlength="300"></textarea></div>
+    </div>
+    <p class="muted" style="margin:0 0 6px">Tick the items on this vehicle. Quantity can be less than the remaining quantity.</p>
+    <div class="tablewrap"><table class="lines">
+      <thead><tr><th style="width:34px"></th><th>Item</th><th class="num">Not yet dispatched</th><th style="width:110px">Dispatch qty</th></tr></thead>
+      <tbody id="dd-lines"></tbody></table></div>
+  </div>
+  <div class="df"><span class="err" id="dd-err"></span><button class="btn ghost" data-close="dd" type="button">Cancel</button><button class="btn" id="dd-save" type="button">Save dispatch</button></div>
+</dialog>
+
+<div class="wrap" id="v-r" style="padding-top:0" hidden>
+  <div class="fsum" id="rsum"></div>
+  <h2 style="margin:4px 0 8px">Items</h2>
+  <div class="tools">
+    <input id="rs" type="search" placeholder="Search item, PO or vendor" aria-label="Search items">
+    <select id="rst" aria-label="Filter by status"><option value="">All statuses</option><option value="none">Not received</option><option value="prec">Partly received</option><option value="recd">Received</option><option value="pdel">Partly delivered</option><option value="done">Delivered</option></select>
+    <span class="sp"></span><span class="muted" id="rcnt"></span>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Item</th><th>Received</th><th>Delivered</th><th>Photos</th><th>Status</th><th></th></tr></thead>
+    <tbody id="rrows"></tbody></table>
+    <div class="empty" id="rempty" hidden>No items yet. Items appear here once a purchase order is saved.</div>
+  </div>
+  <h2 style="margin:22px 0 8px">Receiving and delivery records</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Record</th><th>Items</th><th>People</th><th>Condition and remarks</th><th>Photos</th></tr></thead>
+    <tbody id="rrecs"></tbody></table>
+    <div class="empty" id="rrempty" hidden>No records yet. Use Receive on an item above.</div>
+  </div>
+</div>
+
+<dialog id="dr" aria-labelledby="dr-t">
+  <div class="dh"><div><h2 id="dr-t">Receive items</h2><div class="muted" id="dr-s"></div></div><button class="btn ghost small" data-close="dr" type="button">Close</button></div>
+  <div class="db">
+    <div class="grid">
+      <div><label for="r-no">Reference no.</label><input id="r-no" maxlength="30"></div>
+      <div><label for="r-dt">Date</label><input id="r-dt" type="date"></div>
+      <div><label for="r-by" id="r-by-l">Received by *</label><input id="r-by" maxlength="40"></div>
+      <div><label for="r-pt" id="r-pt-l">Received from</label><input id="r-pt" maxlength="80"></div>
+      <div><label for="r-doc" id="r-doc-l">Challan / invoice no.</label><input id="r-doc" maxlength="30"></div>
+      <div id="r-cw"><label for="r-cd">Condition</label><select id="r-cd"><option>Good</option><option>Damaged</option><option>Short supply</option></select></div>
+      <div class="wide"><label for="r-rm">Remarks</label><textarea id="r-rm" rows="2" maxlength="300"></textarea></div>
+    </div>
+    <div class="tablewrap"><table class="lines">
+      <thead><tr><th style="width:34px"></th><th>Item</th><th class="num" id="r-th">Can receive</th><th style="width:110px">Quantity</th></tr></thead>
+      <tbody id="r-lines"></tbody></table></div>
+    <p class="muted" style="margin:14px 0 6px">Photos of the items * (at least one)</p>
+    <div class="ph" id="r-ph"></div>
+    <p style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <label class="btn ghost small" for="r-cam" style="cursor:pointer">Take photo</label><input id="r-cam" type="file" accept="image/*" capture="environment" hidden>
+      <label class="btn ghost small" for="r-up" style="cursor:pointer">Upload photos</label><input id="r-up" type="file" accept="image/*" multiple hidden>
+      <span class="muted" id="r-pn">No photos yet</span>
+    </p>
+  </div>
+  <div class="df"><span class="err" id="r-err"></span><button class="btn ghost" data-close="dr" type="button">Cancel</button><button class="btn" id="r-save" type="button">Save record</button></div>
+</dialog>
+
+<dialog id="dv" aria-labelledby="dv-t">
+  <div class="dh"><h2 id="dv-t">Photo</h2><button class="btn ghost small" data-close="dv" type="button">Close</button></div>
+  <div class="db"><img id="dv-i" alt="Item photo" style="max-width:100%;display:block;margin:0 auto"></div>
+</dialog>
+
+<datalist id="sp-list"></datalist>
+<dialog id="dn" aria-labelledby="dn-t">
+  <div class="dh"><div><h2 id="dn-t">Salesperson notifications</h2><div class="muted">New items, assignments, stage changes, follow-ups due and pending work.</div></div><button class="btn ghost small" data-close="dn" type="button">Close</button></div>
+  <div class="db">
+    <div class="grid">
+      <div><label for="n-sp">Notifications for</label><select id="n-sp"></select></div>
+      <div><label for="n-em">Email</label><input id="n-em" type="email" maxlength="80"></div>
+      <div><label for="n-ph">WhatsApp number with country code</label><input id="n-ph" maxlength="20" placeholder="e.g. 919812345678"></div>
+    </div>
+    <div id="n-list"></div>
+  </div>
+  <div class="df"><span class="muted" id="n-hint" style="margin-right:auto"></span>
+    <button class="btn ghost" id="n-read" type="button">Mark all read</button>
+    <button class="btn ghost" id="n-copy" type="button">Copy summary</button>
+    <a class="btn ghost" id="n-mail" target="_blank" rel="noopener">Email summary</a>
+    <a class="btn" id="n-wa" target="_blank" rel="noopener">WhatsApp summary</a>
+  </div>
+</dialog>
+
+<dialog id="df" aria-labelledby="df-t">
+  <div class="dh"><div><h2 id="df-t">Follow-up</h2><div class="muted" id="df-s"></div></div><button class="btn ghost small" data-close="df" type="button">Close</button></div>
+  <div class="db">
+    <div class="grid">
+      <div><label for="f-sp">Salesperson</label><input id="f-sp" maxlength="40"></div>
+      <div><label for="f-st">Stage</label><select id="f-st"><option value="ordered">Ordered</option><option value="dispatched">Dispatched</option><option value="received">Received</option><option value="work">Work in progress</option><option value="ready">Ready to use</option></select></div>
+      <div><label for="f-nx">Next follow-up date</label><input id="f-nx" type="date"></div>
+      <div class="wide"><label for="f-wk">Work needed before use</label><textarea id="f-wk" rows="2" maxlength="200" placeholder="e.g. cutting to size, installation, testing. Leave empty if it can be used as received."></textarea></div>
+      <div class="wide"><label class="chk"><input type="checkbox" id="f-wd"> Work completed and item checked</label></div>
+      <div class="wide"><label for="f-nt">Add follow-up note</label><textarea id="f-nt" rows="2" maxlength="300"></textarea></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="f-all"> Use this salesperson for all items on this PO</label>
+    <div id="f-log" style="margin-top:14px"></div>
+  </div>
+  <div class="df"><span class="err" id="f-err"></span><button class="btn ghost" data-close="df" type="button">Cancel</button><button class="btn" id="f-save" type="button">Save follow-up</button></div>
+</dialog>
+
+<dialog id="dq" aria-labelledby="dq-t">
+  <div class="dh"><h2 id="dq-t">Add quotation</h2><button class="btn ghost small" data-close="dq" type="button">Close</button></div>
+  <div class="db">
+    <div class="grid">
+      <div><label for="q-no">Quotation no.</label><input id="q-no" maxlength="30"></div>
+      <div><label for="q-cl">Client / project</label><input id="q-cl" maxlength="80"></div>
+      <div><label for="q-dt">Quotation date</label><input id="q-dt" type="date"></div>
+    </div>
+    <div class="tablewrap"><table class="lines">
+      <thead><tr><th>Item description</th><th style="width:80px">Unit</th><th style="width:90px">Qty</th><th style="width:120px">Quoted rate</th><th style="width:40px"></th></tr></thead>
+      <tbody id="q-items"></tbody></table></div>
+    <p><button class="btn ghost small" id="q-add" type="button">Add item</button></p>
+  </div>
+  <div class="df"><span class="err" id="q-err"></span><button class="btn ghost" data-close="dq" type="button">Cancel</button><button class="btn" id="q-save" type="button">Save quotation</button></div>
+</dialog>
+
+<dialog id="dp" aria-labelledby="dp-t">
+  <div class="dh"><div><h2 id="dp-t">Purchase</h2><div class="muted" id="dp-s"></div></div><button class="btn ghost small" data-close="dp" type="button">Close</button></div>
+  <div class="db">
+    <div class="note" id="dp-prev" hidden></div>
+    <div class="grid">
+      <div><label for="p-v">Vendor *</label><input id="p-v" maxlength="80"></div>
+      <div><label for="p-vc">Vendor contact</label><input id="p-vc" maxlength="60" placeholder="Phone or email"></div>
+      <div><label for="p-sp">Salesperson to follow up *</label><input id="p-sp" maxlength="40" list="sp-list"></div>
+      <div><label for="p-no">PO number</label><input id="p-no" maxlength="30"></div>
+      <div><label for="p-dt">PO date</label><input id="p-dt" type="date"></div>
+      <div><label for="p-dl">Expected delivery</label><input id="p-dl" type="date"></div>
+      <div><label for="p-pt">Payment terms</label><select id="p-pt"><option>Advance</option><option>On delivery</option><option selected>Net 15 days</option><option>Net 30 days</option><option>Net 45 days</option></select></div>
+      <div><label for="p-gst">GST %</label><input id="p-gst" type="number" min="0" step="0.5" value="18"></div>
+      <div><label for="p-fr">Freight / other charges (₹)</label><input id="p-fr" type="number" min="0" step="0.01" value="0"></div>
+      <div class="wide"><label for="p-rm">Remarks</label><textarea id="p-rm" rows="2" maxlength="300"></textarea></div>
+    </div>
+    <p class="muted" style="margin:0 0 6px">Tick the items you are buying now. Quantity can be less than the remaining quantity.</p>
+    <div class="tablewrap"><table class="lines">
+      <thead><tr><th style="width:34px"></th><th>Item</th><th class="num">Remaining</th><th style="width:100px">Buy qty</th><th style="width:120px">Vendor rate</th><th class="num">Amount</th></tr></thead>
+      <tbody id="p-lines"></tbody></table></div>
+    <div class="tot" style="margin-top:12px">
+      <div><span>Subtotal</span><span id="t-sub">₹0</span></div><div><span>GST</span><span id="t-gst">₹0</span></div>
+      <div><span>Freight / other</span><span id="t-fr">₹0</span></div><div class="g"><span>Total</span><span id="t-tot">₹0</span></div>
+    </div>
+  </div>
+  <div class="df"><span class="err" id="p-err"></span><button class="btn ghost" data-close="dp" type="button">Cancel</button><button class="btn" id="p-save" type="button">Save purchase order</button></div>
+</dialog>
+
+<script>
+(function(){
+  var KEY="purchase-control-v2";
+  var S={q:[],p:[],seq:1,f:{},sps:{},n:[],d:[],dseq:1,r:[],rg:1,rn:1};
+  var confirmId=null,curQ=null;
+  var $=function(i){return document.getElementById(i)};
+  var money=function(n){return "₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2})};
+  var today=function(){return new Date().toISOString().slice(0,10)};
+  var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+  var uid=function(){return Date.now()+Math.floor(Math.random()*1000)};
+  var fmtD=function(d){return d?new Date(d+"T00:00:00").toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}):"–"};
+
+  function load(){
+    try{var r=localStorage.getItem(KEY);if(r){var d=JSON.parse(r);if(d&&Array.isArray(d.q)&&Array.isArray(d.p)){S=d;if(!S.f)S.f={};if(!S.sps)S.sps={};if(!S.n)S.n=[];if(!S.d)S.d=[];if(!S.dseq)S.dseq=1;if(!S.r)S.r=[];if(!S.rg)S.rg=1;if(!S.rn)S.rn=1;return}}}catch(e){}
+    S.q=[{id:1,no:"QT-1001",client:"Sharma Residence",date:today(),items:[
+      {id:11,desc:"Cement bags (50 kg)",unit:"bag",qty:200,rate:380},
+      {id:12,desc:"TMT steel bars 12 mm",unit:"kg",qty:1500,rate:64},
+      {id:13,desc:"River sand",unit:"ton",qty:12,rate:1800}]}];
+  }
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+  function bought(qid,iid){var t=0;S.p.forEach(function(p){if(p.qid===qid)p.lines.forEach(function(l){if(l.iid===iid)t+=l.qty})});return t}
+  function stats(q){var tot=0,b=0;q.items.forEach(function(i){tot+=i.qty;b+=Math.min(i.qty,bought(q.id,i.id))});
+    var st=b<=0?"pend":(b>=tot?"done":"part");return{tot:tot,b:b,st:st,pct:tot?Math.round(b/tot*100):0}}
+  var SL={pend:"Not purchased",part:"Partly purchased",done:"Fully purchased"};
+
+  function renderQ(){
+    var s=$("qs").value.trim().toLowerCase(),f=$("qf").value;
+    var list=S.q.filter(function(q){var st=stats(q).st;return(!f||st===f)&&(!s||(q.no+" "+q.client).toLowerCase().indexOf(s)>-1)});
+    $("qrows").innerHTML=list.map(function(q){
+      var st=stats(q);
+      var del=confirmId===q.id
+        ?'<span class="muted del">Delete with its POs?</span><button class="btn small ghost del" data-a="yes" data-id="'+q.id+'">Yes</button><button class="btn small ghost" data-a="no" data-id="'+q.id+'">Keep</button>'
+        :'<button class="btn small ghost del" data-a="del" data-id="'+q.id+'">Delete</button>';
+      return '<tr><td><strong>'+esc(q.no)+'</strong><div class="muted">'+fmtD(q.date)+'</div></td><td>'+esc(q.client)+'</td>'
+        +'<td class="num">'+q.items.length+'</td><td><div class="mini"><div class="bar"><i style="width:'+st.pct+'%"></i></div><span class="muted">'+st.pct+'%</span></div></td>'
+        +'<td><span class="pill p-'+st.st+'">'+SL[st.st]+'</span></td>'
+        +'<td><div class="acts"><button class="btn small" data-a="buy" data-id="'+q.id+'">'+(st.st==="done"?"View":"Purchase")+'</button>'+del+'</div></td></tr>';
+    }).join("");
+    $("qempty").hidden=list.length>0;$("qc").textContent=list.length+" of "+S.q.length+" shown";
+  }
+  function renderP(){
+    var s=$("ps").value.trim().toLowerCase();
+    var list=S.p.filter(function(p){return !s||(p.no+" "+p.vendor+" "+p.qno).toLowerCase().indexOf(s)>-1}).sort(function(a,b){return b.id-a.id});
+    $("prows").innerHTML=list.map(function(p){
+      var items=p.lines.map(function(l){return esc(l.desc)+" × "+l.qty}).join(", ");
+      return '<tr><td><strong>'+esc(p.no)+'</strong><div class="muted">'+fmtD(p.date)+'</div></td><td>'+esc(p.vendor)+'<div class="muted">'+esc(p.terms)+'</div></td>'
+        +'<td>'+esc(p.qno)+'</td><td class="muted" style="max-width:280px">'+items+'</td><td class="num">'+money(p.total)+'</td>'
+        +'<td>'+(p.received?'<span class="pill p-done">Received</span>':fmtD(p.delivery))+'</td>'
+        +'<td><div class="acts">'+(p.received?'':'<button class="btn small ghost" data-a="rec" data-id="'+p.id+'">Mark received</button>')+'</div></td></tr>';
+    }).join("");
+    $("pempty").hidden=list.length>0;$("pc").textContent=list.length+" of "+S.p.length+" shown";
+  }
+  function render(){renderQ();renderP();renderF();renderD();renderR();renderBell()}
+
+  function tab(which){
+    $("v-q").hidden=which!=="q";$("v-p").hidden=which!=="p";$("v-f").hidden=which!=="f";$("v-d").hidden=which!=="d";$("v-r").hidden=which!=="r";
+    $("t-q").setAttribute("aria-selected",which==="q");$("t-p").setAttribute("aria-selected",which==="p");$("t-f").setAttribute("aria-selected",which==="f");$("t-d").setAttribute("aria-selected",which==="d");$("t-r").setAttribute("aria-selected",which==="r");
+  }
+  $("t-q").onclick=function(){tab("q")};$("t-p").onclick=function(){tab("p")};$("t-f").onclick=function(){tab("f")};$("t-d").onclick=function(){tab("d")};$("t-r").onclick=function(){tab("r")};
+  ["qs","qf"].forEach(function(i){$(i).addEventListener("input",renderQ)});$("ps").addEventListener("input",renderP);
+  document.addEventListener("click",function(e){var c=e.target.closest("[data-close]");if(c)$(c.dataset.close).close()});
+
+  /* Quotation dialog */
+  function itemRow(it){
+    it=it||{};
+    return '<tr><td><input class="i-d" value="'+esc(it.desc)+'" maxlength="100" aria-label="Item description"></td>'
+      +'<td><input class="i-u" value="'+esc(it.unit||"nos")+'" maxlength="10" aria-label="Unit"></td>'
+      +'<td><input class="i-q" type="number" min="1" step="any" value="'+(it.qty||"")+'" aria-label="Quantity"></td>'
+      +'<td><input class="i-r" type="number" min="0" step="0.01" value="'+(it.rate||"")+'" aria-label="Quoted rate"></td>'
+      +'<td><button class="btn ghost small del i-x" type="button" aria-label="Remove item">✕</button></td></tr>';
+  }
+  $("newq").onclick=function(){
+    $("q-no").value="QT-"+(1001+S.q.length);$("q-cl").value="";$("q-dt").value=today();
+    $("q-items").innerHTML=itemRow()+itemRow();$("q-err").textContent="";$("dq").showModal();$("q-cl").focus();
+  };
+  $("q-add").onclick=function(){$("q-items").insertAdjacentHTML("beforeend",itemRow())};
+  $("q-items").addEventListener("click",function(e){var x=e.target.closest(".i-x");if(x&&$("q-items").rows.length>1)x.closest("tr").remove()});
+  $("q-save").onclick=function(){
+    var items=[];
+    Array.prototype.forEach.call($("q-items").rows,function(r){
+      var d=r.querySelector(".i-d").value.trim(),q=parseFloat(r.querySelector(".i-q").value);
+      if(d&&q>0)items.push({id:uid()+items.length,desc:d,unit:r.querySelector(".i-u").value.trim()||"nos",qty:q,rate:parseFloat(r.querySelector(".i-r").value)||0});
+    });
+    if(!$("q-no").value.trim()){$("q-err").textContent="Enter the quotation number.";return}
+    if(!items.length){$("q-err").textContent="Add at least one item with a description and quantity.";return}
+    S.q.push({id:uid(),no:$("q-no").value.trim(),client:$("q-cl").value.trim(),date:$("q-dt").value||today(),items:items});
+    save();$("dq").close();render();
+  };
+
+  /* Purchase dialog */
+  function openBuy(id){
+    var q=S.q.find(function(x){return x.id===id});if(!q)return;curQ=q;
+    $("dp-t").textContent="Purchase against "+q.no;$("dp-s").textContent=q.client||"";
+    var prev=S.p.filter(function(p){return p.qid===q.id});
+    $("dp-prev").hidden=!prev.length;
+    $("dp-prev").textContent=prev.length?"Already purchased on: "+prev.map(function(p){return p.no+" ("+p.vendor+")"}).join(", "):"";
+    $("p-v").value="";$("p-vc").value="";$("p-sp").value="";$("p-no").value="PO-"+String(S.seq).padStart(4,"0");$("p-dt").value=today();$("p-dl").value="";
+    $("p-pt").value="Net 15 days";$("p-gst").value=18;$("p-fr").value=0;$("p-rm").value="";$("p-err").textContent="";
+    var anyLeft=false;
+    $("p-lines").innerHTML=q.items.map(function(it){
+      var rem=Math.max(0,it.qty-bought(q.id,it.id));if(rem>0)anyLeft=true;
+      return '<tr data-iid="'+it.id+'" data-rem="'+rem+'"><td><input type="checkbox" class="l-c" '+(rem?"":"disabled")+' aria-label="Select item"></td>'
+        +'<td>'+esc(it.desc)+'<div class="muted">Quoted '+money(it.rate)+' / '+esc(it.unit)+'</div></td>'
+        +'<td class="num">'+rem+' '+esc(it.unit)+'<div class="muted">of '+it.qty+'</div></td>'
+        +'<td><input type="number" class="l-q" min="0" max="'+rem+'" step="any" value="'+rem+'" '+(rem?"":"disabled")+' aria-label="Buy quantity"></td>'
+        +'<td><input type="number" class="l-r" min="0" step="0.01" value="'+(it.rate||"")+'" '+(rem?"":"disabled")+' aria-label="Vendor rate"></td>'
+        +'<td class="num l-a">₹0</td></tr>';
+    }).join("");
+    $("p-save").disabled=!anyLeft;
+    if(!anyLeft)$("p-err").textContent="Every item on this quotation is already purchased.";
+    calc();$("dp").showModal();
+  }
+  function calc(){
+    var sub=0;
+    Array.prototype.forEach.call($("p-lines").rows,function(r){
+      var on=r.querySelector(".l-c").checked,q=parseFloat(r.querySelector(".l-q").value)||0,rt=parseFloat(r.querySelector(".l-r").value)||0;
+      var a=on?q*rt:0;sub+=a;r.querySelector(".l-a").textContent=on?money(a):"–";
+    });
+    var g=sub*(parseFloat($("p-gst").value)||0)/100,f=parseFloat($("p-fr").value)||0;
+    $("t-sub").textContent=money(sub);$("t-gst").textContent=money(g);$("t-fr").textContent=money(f);$("t-tot").textContent=money(sub+g+f);
+    return{sub:sub,gst:g,fr:f,total:sub+g+f};
+  }
+  $("dp").addEventListener("input",function(e){
+    var r=e.target.closest("#p-lines tr");
+    if(r&&e.target.classList.contains("l-q")&&parseFloat(e.target.value)>0)r.querySelector(".l-c").checked=true;
+    calc();
+  });
+  $("dp").addEventListener("change",calc);
+  $("p-save").onclick=function(){
+    var lines=[],bad="";
+    Array.prototype.forEach.call($("p-lines").rows,function(r){
+      if(!r.querySelector(".l-c").checked)return;
+      var q=parseFloat(r.querySelector(".l-q").value),rem=parseFloat(r.dataset.rem),rt=parseFloat(r.querySelector(".l-r").value);
+      var it=curQ.items.find(function(x){return x.id==r.dataset.iid});
+      if(!(q>0)||q>rem)bad="Buy quantity for "+it.desc+" must be between 0 and "+rem+".";
+      else if(!(rt>=0))bad="Enter the vendor rate for "+it.desc+".";
+      lines.push({iid:it.id,desc:it.desc,unit:it.unit,qty:q,rate:rt});
+    });
+    if(!$("p-v").value.trim())bad="Enter the vendor name.";else if(!$("p-sp").value.trim())bad="Enter the salesperson who will follow up.";
+    else if(!bad&&!lines.length)bad="Tick at least one item to purchase.";
+    if(bad){$("p-err").textContent=bad;return}
+    var t=calc();
+    S.p.push({id:uid(),qid:curQ.id,qno:curQ.no,no:$("p-no").value.trim()||"PO-"+String(S.seq).padStart(4,"0"),vendor:$("p-v").value.trim(),contact:$("p-vc").value.trim(),
+      date:$("p-dt").value||today(),delivery:$("p-dl").value,terms:$("p-pt").value,gstPct:parseFloat($("p-gst").value)||0,freight:t.fr,remarks:$("p-rm").value.trim(),
+      lines:lines,sub:t.sub,total:t.total,received:false});
+    var po=S.p[S.p.length-1],spn=$("p-sp").value.trim();
+    if(!S.sps[spn])S.sps[spn]={email:"",phone:""};
+    po.lines.forEach(function(l){var g=fu(po.id,l.iid);g.sp=spn;g.next=po.delivery||""});
+    notify(spn,"New purchase order "+po.no+" from "+po.vendor+": "+po.lines.map(function(l){return l.desc+" x "+l.qty+" "+l.unit}).join(", ")+(po.delivery?". Expected delivery "+fmtD(po.delivery):"")+". Please follow up until every item is ready to use.");
+    S.seq++;save();$("dp").close();render();
+  };
+
+  $("qrows").addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;var id=+b.dataset.id,a=b.dataset.a;
+    if(a==="buy"){openBuy(id);return}
+    if(a==="del")confirmId=id;else if(a==="no")confirmId=null;
+    else if(a==="yes"){S.q=S.q.filter(function(x){return x.id!==id});S.p=S.p.filter(function(x){return x.qid!==id});confirmId=null;save()}
+    render();
+  });
+  $("prows").addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b||b.dataset.a!=="rec")return;
+    var p=S.p.find(function(x){return x.id===+b.dataset.id});if(p){p.lines.forEach(function(l){var f=fu(p.id,l.iid);if(STG.indexOf(f.stage)<2)f.stage="received"});p.received=true;save();render()}
+  });
+
+  /* Follow-up */
+  var STG=["ordered","dispatched","received","work","ready"];
+  var STL={ordered:"Ordered",dispatched:"Dispatched",received:"Received",work:"Work in progress",ready:"Ready to use"};
+  var STC={ordered:"pend",dispatched:"pend",received:"part",work:"part",ready:"done"};
+  var curF=null;
+  function fu(pid,iid){var k=pid+":"+iid;if(!S.f[k])S.f[k]={sp:"",stage:"ordered",work:"",workDone:false,next:"",log:[]};return S.f[k]}
+  function fRows(){var r=[];S.p.forEach(function(p){p.lines.forEach(function(l){r.push({p:p,l:l,f:fu(p.id,l.iid)})})});return r}
+  function renderF(){
+    var rows=fRows(),s=$("fs").value.trim().toLowerCase(),sp=$("fsp").value,st=$("fst").value,t=today();
+    var names={};rows.forEach(function(r){if(r.f.sp)names[r.f.sp]=1});
+    $("fsp").innerHTML='<option value="">All salespeople</option>'+Object.keys(names).sort().map(function(n){return '<option>'+esc(n)+'</option>'}).join("");$("fsp").value=sp;sp=$("fsp").value;
+    var wait=0,work=0,ready=0,od=0;
+    rows.forEach(function(r){var f=r.f;
+      if(f.stage==="ordered"||f.stage==="dispatched")wait++;
+      if(f.work&&!f.workDone)work++;
+      if(f.stage==="ready")ready++;
+      if(f.next&&f.next<t&&f.stage!=="ready")od++;});
+    $("fsum").innerHTML=[["Waiting for delivery",wait],["Work still pending",work],["Ready to use",ready],["Follow-ups overdue",od]].map(function(x){return '<div class="box"><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'</div></div>'}).join("");
+    var list=rows.filter(function(r){var f=r.f;return(!sp||f.sp===sp)&&(!st||f.stage===st)&&(!s||(r.l.desc+" "+r.p.no+" "+r.p.vendor+" "+f.sp).toLowerCase().indexOf(s)>-1)});
+    $("frows").innerHTML=list.map(function(r){var f=r.f,l=r.l;
+      var over=f.next&&f.next<t&&f.stage!=="ready";
+      return '<tr><td>'+esc(l.desc)+' × '+l.qty+' '+esc(l.unit)+'<div class="muted">'+esc(r.p.no)+', '+esc(r.p.vendor)+'</div></td>'
+        +'<td>'+(f.sp?esc(f.sp):'<span class="muted">Not assigned</span>')+'</td>'
+        +'<td><span class="pill p-'+STC[f.stage]+'">'+STL[f.stage]+'</span></td>'
+        +'<td>'+(f.work?esc(f.work)+'<div>'+(f.workDone?'<span class="pill p-done">Work done</span>':'<span class="pill p-pend">Work pending</span>')+'</div>':'<span class="muted">None</span>')+'</td>'
+        +'<td>'+(f.next?(over?'<span class="od">'+fmtD(f.next)+'</span><div class="od">Overdue</div>':fmtD(f.next)):'–')+'</td>'
+        +'<td><div class="acts"><button class="btn small" data-p="'+r.p.id+'" data-i="'+l.iid+'">Update</button></div></td></tr>';
+    }).join("");
+    $("fempty").hidden=list.length>0;$("fc").textContent=list.length+" of "+rows.length+" shown";
+  }
+  ["fs","fsp","fst"].forEach(function(i){$(i).addEventListener("input",renderF)});
+  function openF(pid,iid){
+    var p=S.p.find(function(x){return x.id===pid}),l=p&&p.lines.find(function(x){return x.iid===iid});if(!l)return;
+    curF={p:p,l:l,f:fu(pid,iid)};var f=curF.f;
+    $("df-t").textContent=l.desc+" × "+l.qty+" "+l.unit;$("df-s").textContent=p.no+", "+p.vendor+", "+p.qno;
+    $("f-sp").value=f.sp;$("f-st").value=f.stage;$("f-nx").value=f.next;$("f-wk").value=f.work;$("f-wd").checked=!!f.workDone;$("f-nt").value="";$("f-all").checked=false;$("f-err").textContent="";
+    $("f-log").innerHTML=f.log.length?'<div class="muted" style="margin-bottom:4px">Follow-up history</div>'+f.log.slice().reverse().map(function(n){return '<div class="note">'+fmtD(n.t)+': '+esc(n.text)+'</div>'}).join(""):"";
+    $("df").showModal();
+  }
+  $("frows").addEventListener("click",function(e){var b=e.target.closest("button");if(b)openF(+b.dataset.p,+b.dataset.i)});
+  $("f-save").onclick=function(){
+    var f=curF.f,stage=$("f-st").value,work=$("f-wk").value.trim(),done=$("f-wd").checked;
+    if(stage==="ready"&&work&&!done){$("f-err").textContent="Tick 'Work completed and item checked' before marking this item ready to use.";return}
+    var oldSp=f.sp,oldStage=f.stage,newSp=$("f-sp").value.trim(),itn=curF.l.desc+" ("+curF.p.no+")";
+    f.sp=newSp;f.stage=stage;f.work=work;f.workDone=work?done:false;f.next=$("f-nx").value;
+    if(newSp&&!S.sps[newSp])S.sps[newSp]={email:"",phone:""};
+    if(newSp&&newSp!==oldSp)notify(newSp,"Assigned to you: "+itn+". Stage: "+STL[stage]+(f.next?". Next follow-up "+fmtD(f.next):"")+".");
+    else if(newSp&&stage!==oldStage)notify(newSp,itn+" moved to "+STL[stage]+".");
+    var nt=$("f-nt").value.trim();if(nt)f.log.push({t:today(),text:nt});
+    if($("f-all").checked)curF.p.lines.forEach(function(l){var g=fu(curF.p.id,l.iid);if(g.sp!==f.sp){g.sp=f.sp;if(f.sp)notify(f.sp,"Assigned to you: "+l.desc+" ("+curF.p.no+").")}});
+    curF.p.received=curF.p.lines.every(function(l){return STG.indexOf(fu(curF.p.id,l.iid).stage)>=2});
+    save();$("df").close();render();
+  };
+
+  /* Notifications */
+  function notify(sp,text){if(!sp)return;S.n.push({id:uid()+S.n.length,t:today(),sp:sp,text:text,read:false})}
+  function spNames(){var m={};S.p.forEach(function(p){p.lines.forEach(function(l){var s=fu(p.id,l.iid).sp;if(s)m[s]=1})});S.n.forEach(function(n){m[n.sp]=1});return Object.keys(m).sort()}
+  function reminders(sp){
+    var t=today(),out=[];
+    fRows().forEach(function(r){var f=r.f;if(f.sp!==sp||f.stage==="ready")return;
+      var it=r.l.desc+" ("+r.p.no+")";
+      if(f.next&&f.next<t)out.push({k:"Overdue",c:"od",text:"Follow-up was due "+fmtD(f.next)+": "+it+". Stage: "+STL[f.stage]+"."});
+      else if(f.next===t)out.push({k:"Due today",c:"",text:"Follow-up due today: "+it+". Stage: "+STL[f.stage]+"."});
+      if(f.work&&!f.workDone)out.push({k:"Work pending",c:"",text:it+": "+f.work});
+    });return out}
+  function digest(sp){
+    var rows=fRows().filter(function(r){return r.f.sp===sp});
+    var t="Purchase follow-up for "+sp+", "+fmtD(today())+"\n";
+    if(!rows.length)return t+"No items assigned.";
+    rows.forEach(function(r){var f=r.f;
+      t+="- "+r.l.desc+" x "+r.l.qty+" "+r.l.unit+" | "+r.p.no+", "+r.p.vendor+" | "+STL[f.stage]
+        +(f.work?" | Work: "+f.work+(f.workDone?" (done)":" (pending)"):"")+(f.next?" | Next follow-up "+fmtD(f.next):"")+"\n"});
+    return t;
+  }
+  function renderBell(){
+    var n=0,names=spNames();
+    names.forEach(function(sp){n+=reminders(sp).length+S.n.filter(function(x){return x.sp===sp&&!x.read}).length});
+    $("bell").textContent="Notifications"+(n?" ("+n+")":"");
+    $("sp-list").innerHTML=Object.keys(S.sps).sort().map(function(x){return '<option value="'+esc(x)+'">'}).join("");
+  }
+  function renderN(){
+    var sp=$("n-sp").value,c=S.sps[sp]||{};
+    if(document.activeElement!==$("n-em"))$("n-em").value=c.email||"";
+    if(document.activeElement!==$("n-ph"))$("n-ph").value=c.phone||"";
+    var h=reminders(sp).map(function(r){return '<div class="note"><strong class="'+r.c+'">'+r.k+'</strong> '+esc(r.text)+'</div>'}).join("");
+    h+=S.n.filter(function(n){return n.sp===sp}).slice().reverse().map(function(n){return '<div class="note">'+(n.read?'':'<span class="pill p-part">New</span> ')+fmtD(n.t)+': '+esc(n.text)+'</div>'}).join("");
+    $("n-list").innerHTML=h||'<div class="empty">No notifications for this salesperson.</div>';
+    var msg=digest(sp),em=(c.email||"").trim(),ph=(c.phone||"").replace(/\D/g,"");
+    var m=$("n-mail"),w=$("n-wa");
+    if(em){m.href="mailto:"+em+"?subject="+encodeURIComponent("Purchase follow-up: "+sp)+"&body="+encodeURIComponent(msg);m.classList.remove("off")}else{m.removeAttribute("href");m.classList.add("off")}
+    if(ph){w.href="https://wa.me/"+ph+"?text="+encodeURIComponent(msg);w.classList.remove("off")}else{w.removeAttribute("href");w.classList.add("off")}
+    $("n-hint").textContent=(em||ph)?"":"Add an email or WhatsApp number to send the summary.";
+  }
+  $("bell").onclick=function(){
+    var names=spNames(),cur=$("n-sp").value;
+    $("n-sp").innerHTML=names.length?names.map(function(n){return '<option>'+esc(n)+'</option>'}).join(""):'<option value="">No salesperson yet</option>';
+    if(names.indexOf(cur)>-1)$("n-sp").value=cur;
+    renderN();$("dn").showModal();
+  };
+  $("n-sp").addEventListener("change",renderN);
+  ["n-em","n-ph"].forEach(function(i){$(i).addEventListener("input",function(){
+    var sp=$("n-sp").value;if(!sp)return;
+    S.sps[sp]={email:$("n-em").value.trim(),phone:$("n-ph").value.trim()};save();renderN();
+  })});
+  $("n-read").onclick=function(){var sp=$("n-sp").value;S.n.forEach(function(n){if(n.sp===sp)n.read=true});save();renderN();renderBell()};
+  $("n-copy").onclick=function(){
+    var b=$("n-copy");
+    try{navigator.clipboard.writeText(digest($("n-sp").value)).then(function(){b.textContent="Copied"},function(){b.textContent="Copy blocked"})}catch(e){b.textContent="Copy blocked"}
+    setTimeout(function(){b.textContent="Copy summary"},2000);
+  };
+
+  /* Dispatch */
+  var DST={none:"Not dispatched",part:"Partly dispatched",full:"Dispatched",done:"Delivered"};
+  var DSC={none:"pend",part:"part",full:"part",done:"done"};
+  var dctx=null;
+  function poOf(id){return S.p.find(function(x){return x.id===id})}
+  function shipQty(pid,iid,del){var t=0;S.d.forEach(function(s){if(s.pid===pid&&(!del||s.delivered))s.lines.forEach(function(l){if(l.iid===iid)t+=l.qty})});return t}
+  function dStatus(pid,iid,qty){var a=shipQty(pid,iid),v=shipQty(pid,iid,true);return v>=qty?"done":a>=qty?"full":a>0?"part":"none"}
+  function renderD(){
+    var rows=[],t=today();
+    S.p.forEach(function(p){p.lines.forEach(function(l){rows.push({p:p,l:l,st:dStatus(p.id,l.iid,l.qty),n:shipQty(p.id,l.iid)})})});
+    var ships=S.d.filter(function(s){return poOf(s.pid)});
+    var wait=0,done=0;rows.forEach(function(r){if(r.st==="none"||r.st==="part")wait++;if(r.st==="done")done++});
+    var transit=ships.filter(function(s){return !s.delivered}).length;
+    var late=ships.filter(function(s){return !s.delivered&&s.eta&&s.eta<t}).length;
+    $("dsum").innerHTML=[["Items waiting to dispatch",wait],["Shipments in transit",transit],["Shipments arriving late",late],["Items delivered",done]].map(function(x){return '<div class="box"><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'</div></div>'}).join("");
+    var q=$("ds").value.trim().toLowerCase(),f=$("dst").value;
+    var list=rows.filter(function(r){return(!f||r.st===f)&&(!q||(r.l.desc+" "+r.p.no+" "+r.p.vendor).toLowerCase().indexOf(q)>-1)});
+    $("drows").innerHTML=list.map(function(r){
+      var sh=ships.filter(function(x){return x.pid===r.p.id&&x.lines.some(function(l){return l.iid===r.l.iid})}).map(function(x){
+        var n=x.lines.find(function(l){return l.iid===r.l.iid}).qty;
+        return '<div class="sh">'+esc(x.no)+': '+n+' '+esc(r.l.unit)+(x.delivered?', delivered':', in transit')+'</div>'}).join("");
+      var pct=Math.min(100,Math.round(r.n/r.l.qty*100));
+      return '<tr><td>'+esc(r.l.desc)+' \u00d7 '+r.l.qty+' '+esc(r.l.unit)+'<div class="muted">'+esc(r.p.no)+', '+esc(r.p.vendor)+'</div></td>'
+        +'<td><div class="mini"><div class="bar"><i style="width:'+pct+'%"></i></div><span class="muted">'+r.n+' of '+r.l.qty+'</span></div></td>'
+        +'<td>'+(sh||'<span class="muted">None yet</span>')+'</td>'
+        +'<td><span class="pill p-'+DSC[r.st]+'">'+DST[r.st]+'</span></td>'
+        +'<td><div class="acts">'+(r.n<r.l.qty?'<button class="btn small" data-p="'+r.p.id+'" data-i="'+r.l.iid+'">Dispatch</button>':'')+'</div></td></tr>';
+    }).join("");
+    $("dempty").hidden=list.length>0;$("dc").textContent=list.length+" of "+rows.length+" shown";
+    $("srows").innerHTML=ships.slice().reverse().map(function(x){
+      var p=poOf(x.pid),isLate=!x.delivered&&x.eta&&x.eta<t;
+      var items=x.lines.map(function(l){var it=p.lines.find(function(z){return z.iid===l.iid});return esc(it?it.desc:"Item")+' \u00d7 '+l.qty}).join(", ");
+      var tr=[x.vehicle?"Vehicle "+x.vehicle:"",x.lr?"LR "+x.lr:""].filter(Boolean).map(function(z){return esc(z)}).join(", ");
+      return '<tr><td><strong>'+esc(x.no)+'</strong><div class="muted">'+fmtD(x.date)+', '+esc(p.no)+'</div></td>'
+        +'<td class="muted" style="max-width:240px">'+items+'</td>'
+        +'<td>'+esc(x.transporter||"\u2013")+'<div class="muted">'+tr+'</div></td>'
+        +'<td>'+esc(x.driver||"\u2013")+'<div class="muted">'+esc(x.phone||"")+'</div></td>'
+        +'<td>'+(x.eta?(isLate?'<span class="od">'+fmtD(x.eta)+'</span><div class="od">Late</div>':fmtD(x.eta)):'\u2013')+(x.shipTo?'<div class="muted">To: '+esc(x.shipTo)+'</div>':'')+'</td>'
+        +'<td>'+(x.delivered?'<span class="pill p-done">Delivered</span><div class="muted">'+fmtD(x.deliveredDate)+'</div>':'<span class="pill p-part">In transit</span>')+'</td>'
+        +'<td><div class="acts">'+(x.delivered?'':'<button class="btn small ghost" data-s="'+x.id+'">Mark delivered</button>')+'</div></td></tr>';
+    }).join("");
+    $("sempty").hidden=ships.length>0;
+  }
+  ["ds","dst"].forEach(function(i){$(i).addEventListener("input",renderD)});
+  function openD(pid,pre){
+    var p=poOf(pid);if(!p)return;dctx=p;
+    $("dd-t").textContent="Record dispatch for "+p.no;$("dd-s").textContent=p.vendor+", "+p.qno;
+    $("d-no").value="DS-"+String(S.dseq).padStart(4,"0");$("d-dt").value=today();$("d-eta").value=p.delivery||"";
+    ["d-tr","d-vh","d-lr","d-dn","d-dp","d-to","d-rm"].forEach(function(i){$(i).value=""});$("dd-err").textContent="";
+    var any=false;
+    $("dd-lines").innerHTML=p.lines.map(function(l){
+      var rem=Math.max(0,l.qty-shipQty(p.id,l.iid));if(rem>0)any=true;
+      return '<tr data-iid="'+l.iid+'" data-rem="'+rem+'"><td><input type="checkbox" class="l-c" '+(rem?(l.iid===pre?"checked":""):"disabled")+' aria-label="Select item"></td>'
+        +'<td>'+esc(l.desc)+'</td><td class="num">'+rem+' '+esc(l.unit)+'<div class="muted">of '+l.qty+'</div></td>'
+        +'<td><input type="number" class="l-q" min="0" max="'+rem+'" step="any" value="'+rem+'" '+(rem?"":"disabled")+' aria-label="Dispatch quantity"></td></tr>';
+    }).join("");
+    $("dd-save").disabled=!any;
+    if(!any)$("dd-err").textContent="Every item on this PO is already dispatched.";
+    $("dd").showModal();
+  }
+  $("drows").addEventListener("click",function(e){var b=e.target.closest("button");if(b)openD(+b.dataset.p,+b.dataset.i)});
+  $("dd-save").onclick=function(){
+    var p=dctx,lines=[],bad="";
+    Array.prototype.forEach.call($("dd-lines").rows,function(r){
+      if(!r.querySelector(".l-c").checked)return;
+      var n=parseFloat(r.querySelector(".l-q").value),rem=parseFloat(r.dataset.rem),it=p.lines.find(function(z){return z.iid==r.dataset.iid});
+      if(!(n>0)||n>rem)bad="Dispatch quantity for "+it.desc+" must be between 0 and "+rem+".";
+      lines.push({iid:it.iid,qty:n});
+    });
+    if(!bad&&!lines.length)bad="Tick at least one item in this dispatch.";
+    if(!bad&&!($("d-tr").value.trim()||$("d-vh").value.trim()||$("d-lr").value.trim()))bad="Enter the transporter, vehicle number or LR number.";
+    if(bad){$("dd-err").textContent=bad;return}
+    var s={id:uid(),pid:p.id,no:$("d-no").value.trim()||"DS-"+String(S.dseq).padStart(4,"0"),date:$("d-dt").value||today(),eta:$("d-eta").value,
+      transporter:$("d-tr").value.trim(),vehicle:$("d-vh").value.trim(),lr:$("d-lr").value.trim(),driver:$("d-dn").value.trim(),phone:$("d-dp").value.trim(),
+      shipTo:$("d-to").value.trim(),remarks:$("d-rm").value.trim(),lines:lines,delivered:false,deliveredDate:""};
+    S.d.push(s);S.dseq++;
+    var bySp={};
+    lines.forEach(function(l){
+      var it=p.lines.find(function(z){return z.iid===l.iid}),f=fu(p.id,l.iid);
+      if(shipQty(p.id,l.iid)>=it.qty&&STG.indexOf(f.stage)<1)f.stage="dispatched";
+      if(f.sp)(bySp[f.sp]=bySp[f.sp]||[]).push(it.desc+" x "+l.qty+" "+it.unit);
+    });
+    Object.keys(bySp).forEach(function(sp){
+      notify(sp,"Dispatched "+s.no+" ("+p.no+"): "+bySp[sp].join(", ")+(s.transporter?". Transport: "+s.transporter:"")+(s.vehicle?", vehicle "+s.vehicle:"")+(s.lr?", LR "+s.lr:"")+(s.eta?". Expected arrival "+fmtD(s.eta):"")+".");
+    });
+    save();$("dd").close();render();
+  };
+  $("srows").addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    var s=S.d.find(function(x){return x.id===+b.dataset.s}),p=s&&poOf(s.pid);if(!s||!p)return;
+    s.delivered=true;s.deliveredDate=today();
+    var bySp={};
+    s.lines.forEach(function(l){
+      var it=p.lines.find(function(z){return z.iid===l.iid});if(!it)return;
+      var f=fu(p.id,l.iid);
+      if(shipQty(p.id,l.iid,true)>=it.qty&&STG.indexOf(f.stage)<2)f.stage="received";
+      if(f.sp)(bySp[f.sp]=bySp[f.sp]||[]).push(it.desc+" x "+l.qty+" "+it.unit);
+    });
+    Object.keys(bySp).forEach(function(sp){notify(sp,"Delivered "+s.no+" ("+p.no+"): "+bySp[sp].join(", ")+". Please check the items are ready to use.")});
+    p.received=p.lines.every(function(l){return STG.indexOf(fu(p.id,l.iid).stage)>=2});
+    save();render();
+  });
+
+  /* Receive and deliver, with photos */
+  var RST={none:"Not received",prec:"Partly received",recd:"Received",pdel:"Partly delivered",done:"Delivered"};
+  var RSC={none:"pend",prec:"part",recd:"part",pdel:"part",done:"done"};
+  var BLANK="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+  var idb=null,mem={},dbOk=false,rctx=null,pend=[],rsaved=false;
+  function pad4(n){return String(n).padStart(4,"0")}
+  function dbOpen(){return new Promise(function(res){try{var rq=indexedDB.open("pc-photos",1);rq.onupgradeneeded=function(){rq.result.createObjectStore("ph")};rq.onsuccess=function(){idb=rq.result;res(true)};rq.onerror=function(){res(false)};rq.onblocked=function(){res(false)}}catch(e){res(false)}})}
+  function dbPut(id,v){return new Promise(function(res){if(!idb){mem[id]=v;return res()}try{var tx=idb.transaction("ph","readwrite");tx.objectStore("ph").put(v,id);tx.oncomplete=function(){res()};tx.onerror=function(){mem[id]=v;res()}}catch(e){mem[id]=v;res()}})}
+  function dbGet(id){return new Promise(function(res){if(mem[id])return res(mem[id]);if(!idb)return res(null);try{var rq=idb.transaction("ph").objectStore("ph").get(id);rq.onsuccess=function(){res(rq.result||null)};rq.onerror=function(){res(null)}}catch(e){res(null)}})}
+  function dbDel(id){delete mem[id];if(!idb)return;try{idb.transaction("ph","readwrite").objectStore("ph").delete(id)}catch(e){}}
+  function shrink(file){return new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",0.7))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
+  function thumbs(ids,max){if(!ids||!ids.length)return '<span class="muted">None</span>';return '<div class="ph">'+ids.slice(0,max).map(function(id){return '<img data-ph="'+id+'" src="'+BLANK+'" alt="Item photo" title="View photo">'}).join("")+(ids.length>max?'<span class="muted">+'+(ids.length-max)+'</span>':'')+'</div>'}
+  function hydrate(root){Array.prototype.forEach.call(root.querySelectorAll("img[data-ph]"),function(im){dbGet(im.dataset.ph).then(function(u){if(u)im.src=u})})}
+  function recQty(pid,iid,type){var t=0;S.r.forEach(function(r){if(r.pid===pid&&r.type===type)r.lines.forEach(function(l){if(l.iid===iid)t+=l.qty})});return t}
+  function rStat(rc,dl,qty){return dl>=qty?"done":dl>0?"pdel":rc>=qty?"recd":rc>0?"prec":"none"}
+  function renderR(){
+    var rows=[];
+    S.p.forEach(function(p){p.lines.forEach(function(l){
+      var rc=recQty(p.id,l.iid,"receive"),dl=recQty(p.id,l.iid,"deliver"),ph=[];
+      S.r.forEach(function(r){if(r.pid===p.id&&r.lines.some(function(x){return x.iid===l.iid}))ph=ph.concat(r.photos)});
+      rows.push({p:p,l:l,rc:rc,dl:dl,ph:ph,st:rStat(rc,dl,l.qty)});
+    })});
+    var recs=S.r.filter(function(r){return poOf(r.pid)});
+    var wait=0,ready=0,done=0,np=0;
+    rows.forEach(function(r){if(r.st==="none"||r.st==="prec")wait++;if(r.rc>r.dl)ready++;if(r.st==="done")done++});
+    recs.forEach(function(r){np+=r.photos.length});
+    $("rsum").innerHTML=[["Items awaiting receipt",wait],["Received, not yet delivered",ready],["Items delivered",done],["Photos saved",np]].map(function(x){return '<div class="box"><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'</div></div>'}).join("");
+    var q=$("rs").value.trim().toLowerCase(),f=$("rst").value;
+    var list=rows.filter(function(r){return(!f||r.st===f)&&(!q||(r.l.desc+" "+r.p.no+" "+r.p.vendor).toLowerCase().indexOf(q)>-1)});
+    function bar(n,t){var pc=Math.min(100,Math.round(n/t*100));return '<div class="mini"><div class="bar"><i style="width:'+pc+'%"></i></div><span class="muted">'+n+' of '+t+'</span></div>'}
+    $("rrows").innerHTML=list.map(function(r){
+      var b=(r.rc<r.l.qty?'<button class="btn small" data-t="receive" data-p="'+r.p.id+'" data-i="'+r.l.iid+'">Receive</button>':'')+(r.dl<r.rc?'<button class="btn small ghost" data-t="deliver" data-p="'+r.p.id+'" data-i="'+r.l.iid+'">Deliver</button>':'');
+      return '<tr><td>'+esc(r.l.desc)+' \u00d7 '+r.l.qty+' '+esc(r.l.unit)+'<div class="muted">'+esc(r.p.no)+', '+esc(r.p.vendor)+'</div></td>'
+        +'<td>'+bar(r.rc,r.l.qty)+'</td><td>'+bar(r.dl,r.l.qty)+'</td><td>'+thumbs(r.ph,3)+'</td>'
+        +'<td><span class="pill p-'+RSC[r.st]+'">'+RST[r.st]+'</span></td><td><div class="acts">'+b+'</div></td></tr>';
+    }).join("");
+    $("rempty").hidden=list.length>0;$("rcnt").textContent=list.length+" of "+rows.length+" shown";
+    $("rrecs").innerHTML=recs.slice().reverse().map(function(r){
+      var p=poOf(r.pid),rcv=r.type==="receive";
+      var items=r.lines.map(function(l){var it=p.lines.find(function(z){return z.iid===l.iid});return esc(it?it.desc:"Item")+' \u00d7 '+l.qty}).join(", ");
+      return '<tr><td><strong>'+esc(r.no)+'</strong> <span class="pill '+(rcv?'p-part">Receipt':'p-done">Delivery')+'</span><div class="muted">'+fmtD(r.date)+', '+esc(p.no)+'</div></td>'
+        +'<td class="muted" style="max-width:240px">'+items+'</td>'
+        +'<td>'+esc(r.by)+'<div class="muted">'+(r.party?(rcv?'From ':'To ')+esc(r.party):'')+(r.doc?(r.party?', ':'')+'Doc '+esc(r.doc):'')+'</div></td>'
+        +'<td>'+(rcv?'<span class="pill '+(r.cond==="Good"?'p-done':'p-pend')+'">'+esc(r.cond)+'</span>':'')+'<div class="muted">'+esc(r.remarks||"")+'</div></td>'
+        +'<td>'+thumbs(r.photos,4)+'</td></tr>';
+    }).join("");
+    $("rrempty").hidden=recs.length>0;
+    hydrate($("v-r"));
+  }
+  ["rs","rst"].forEach(function(i){$(i).addEventListener("input",renderR)});
+  document.addEventListener("click",function(e){
+    var im=e.target.closest("img[data-ph]");if(!im)return;
+    dbGet(im.dataset.ph).then(function(u){if(u){$("dv-i").src=u;$("dv").showModal()}});
+  });
+  function renderPend(){
+    $("r-ph").innerHTML=pend.map(function(x,i){return '<div class="pv"><img src="'+x.url+'" alt="New photo"><button type="button" data-x="'+i+'" aria-label="Remove photo">\u2715</button></div>'}).join("");
+    $("r-pn").textContent=pend.length?pend.length+" photo"+(pend.length>1?"s":"")+" added":(dbOk?"No photos yet":"No photos yet. Photo storage is unavailable here, so photos will be lost when this page is closed.");
+  }
+  function addFiles(files){
+    var arr=Array.prototype.slice.call(files);
+    arr.reduce(function(pr,f){return pr.then(function(){return shrink(f).then(function(u){var id="ph"+uid()+pend.length;pend.push({id:id,url:u});return dbPut(id,u)}).catch(function(){$("r-err").textContent="One photo could not be read. Try another file."})})},Promise.resolve()).then(renderPend);
+  }
+  ["r-cam","r-up"].forEach(function(i){$(i).addEventListener("change",function(e){if(e.target.files&&e.target.files.length)addFiles(e.target.files);e.target.value=""})});
+  $("r-ph").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var x=pend.splice(+b.dataset.x,1)[0];if(x)dbDel(x.id);renderPend()});
+  $("dr").addEventListener("close",function(){if(!rsaved)pend.forEach(function(x){dbDel(x.id)});pend=[]});
+  function openR(pid,type,pre){
+    var p=poOf(pid);if(!p)return;var rcv=type==="receive";rctx={p:p,type:type};pend=[];rsaved=false;
+    $("dr-t").textContent=(rcv?"Receive items for ":"Deliver items for ")+p.no;$("dr-s").textContent=p.vendor+", "+p.qno;
+    $("r-no").value=rcv?"GRN-"+pad4(S.rg):"DN-"+pad4(S.rn);$("r-dt").value=today();
+    $("r-by-l").textContent=rcv?"Received by *":"Delivered by *";
+    $("r-pt-l").textContent=rcv?"Received from (vendor or transporter)":"Delivered to (client or person) *";
+    $("r-doc-l").textContent=rcv?"Challan / invoice no.":"Delivery challan no.";
+    $("r-th").textContent=rcv?"Can receive":"Can deliver";$("r-cw").hidden=!rcv;
+    $("r-by").value="";$("r-pt").value=rcv?p.vendor:"";$("r-doc").value="";$("r-cd").value="Good";$("r-rm").value="";$("r-err").textContent="";
+    var any=false;
+    $("r-lines").innerHTML=p.lines.map(function(l){
+      var rc=recQty(p.id,l.iid,"receive"),dl=recQty(p.id,l.iid,"deliver"),mx=Math.max(0,rcv?l.qty-rc:rc-dl);if(mx>0)any=true;
+      return '<tr data-iid="'+l.iid+'" data-max="'+mx+'"><td><input type="checkbox" class="l-c" '+(mx?(l.iid===pre?"checked":""):"disabled")+' aria-label="Select item"></td>'
+        +'<td>'+esc(l.desc)+'<div class="muted">Ordered '+l.qty+' '+esc(l.unit)+'</div></td><td class="num">'+mx+' '+esc(l.unit)+'</td>'
+        +'<td><input type="number" class="l-q" min="0" max="'+mx+'" step="any" value="'+mx+'" '+(mx?"":"disabled")+' aria-label="Quantity"></td></tr>';
+    }).join("");
+    $("r-save").disabled=!any;
+    if(!any)$("r-err").textContent=rcv?"Every item on this PO is already received.":"Nothing received is waiting to be delivered on this PO.";
+    renderPend();$("dr").showModal();
+  }
+  $("rrows").addEventListener("click",function(e){var b=e.target.closest("button");if(b)openR(+b.dataset.p,b.dataset.t,+b.dataset.i)});
+  $("r-save").onclick=function(){
+    var p=rctx.p,type=rctx.type,rcv=type==="receive",lines=[],bad="";
+    Array.prototype.forEach.call($("r-lines").rows,function(r){
+      if(!r.querySelector(".l-c").checked)return;
+      var n=parseFloat(r.querySelector(".l-q").value),mx=parseFloat(r.dataset.max),it=p.lines.find(function(z){return z.iid==r.dataset.iid});
+      if(!(n>0)||n>mx)bad="Quantity for "+it.desc+" must be between 0 and "+mx+".";
+      else if(!rcv){var f=fu(p.id,it.iid);if(f.work&&!f.workDone&&!bad)bad=it.desc+" still has work pending. Complete it on the Follow-up page before delivery."}
+      lines.push({iid:it.iid,qty:n});
+    });
+    if(!$("r-by").value.trim())bad=rcv?"Enter who received the items.":"Enter who delivered the items.";
+    else if(!rcv&&!$("r-pt").value.trim())bad="Enter who the items were delivered to.";
+    else if(!bad&&!lines.length)bad="Tick at least one item.";
+    else if(!bad&&!pend.length)bad="Add at least one photo of the items.";
+    if(bad){$("r-err").textContent=bad;return}
+    var rec={id:uid(),type:type,pid:p.id,no:$("r-no").value.trim()||(rcv?"GRN-"+pad4(S.rg):"DN-"+pad4(S.rn)),date:$("r-dt").value||today(),by:$("r-by").value.trim(),party:$("r-pt").value.trim(),doc:$("r-doc").value.trim(),
+      cond:rcv?$("r-cd").value:"",remarks:$("r-rm").value.trim(),lines:lines,photos:pend.map(function(x){return x.id})};
+    S.r.push(rec);if(rcv)S.rg++;else S.rn++;rsaved=true;
+    var bySp={};
+    lines.forEach(function(l){
+      var it=p.lines.find(function(z){return z.iid===l.iid}),f=fu(p.id,l.iid);
+      if(rcv){if(recQty(p.id,l.iid,"receive")>=it.qty&&STG.indexOf(f.stage)<2)f.stage="received"}
+      else if(recQty(p.id,l.iid,"deliver")>=it.qty)f.stage="ready";
+      if(f.sp)(bySp[f.sp]=bySp[f.sp]||[]).push(it.desc+" x "+l.qty+" "+it.unit);
+    });
+    p.received=p.lines.every(function(l){return STG.indexOf(fu(p.id,l.iid).stage)>=2});
+    Object.keys(bySp).forEach(function(sp){
+      notify(sp,(rcv?"Received ":"Delivered ")+rec.no+" ("+p.no+"): "+bySp[sp].join(", ")+(rcv?". Condition: "+rec.cond:". Delivered to "+rec.party)+". "+rec.photos.length+" photo(s) saved.");
+    });
+    save();$("dr").close();render();
+  };
+
+  load();render();dbOpen().then(function(ok){dbOk=ok;renderR()});
+})();
+</script>
 </body>
 </html>
