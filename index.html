@@ -128,6 +128,7 @@ html.locked #login{display:flex;position:relative;min-height:100vh;align-items:c
 tbody tr[data-v]:hover{background:color-mix(in srgb,var(--accent) 9%,transparent)}
 .box{border-radius:10px;border-top:3px solid var(--accent)}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 18px;border-radius:99px;z-index:20}
+body:not([data-role="full"]) #newq,body:not([data-role="full"]) [data-a="del"],body:not([data-role="full"]) [data-a="yes"],body:not([data-role="full"]) [data-a="buy"],body:not([data-role="full"]) [data-edit^="q:"],body:not([data-role="full"]) [data-edit^="p:"],body:not([data-role="full"]) #frows button,body:not([data-role="full"]) [data-go^="buy:"],body:not([data-role="full"]) [data-go^="fu:"],body:not([data-role="full"]) #n-read,body[data-role="view"] [data-a="rec"],body[data-role="view"] #drows button[data-p],body[data-role="view"] #srows button[data-s],body[data-role="view"] [data-edit^="s:"],body[data-role="view"] [data-edit^="rc:"],body[data-role="view"] #rrows button[data-t],body[data-role="view"] [data-go^="disp:"],body[data-role="view"] [data-go^="dlv:"],body[data-role="view"] [data-go^="rcv:"],body[data-role="view"] [data-go^="del:"]{display:none!important}
 </style>
 </head>
 <body>
@@ -378,8 +379,22 @@ tbody tr[data-v]:hover{background:color-mix(in srgb,var(--accent) 9%,transparent
 (function(){
   var KEY="purchase-control-v2";
   var API_URL="https://script.google.com/macros/s/AKfycbzTogNYyhNdtn2wF-6dK8gSbLyxd1Qu5aCVVJUclhBU4DeK8GrWEiyjSKdDezUtF1_k/exec";
-  function syncState(){if(!API_URL||API_URL.indexOf("http")!==0)return;try{fetch(API_URL,{method:"POST",body:JSON.stringify({action:"syncState",state:S})}).catch(function(){})}catch(e){}}
-  function uploadPhoto(id,file,url){if(!API_URL||API_URL.indexOf("http")!==0)return Promise.resolve();var ctx=rctx||{};var recId=er?er.id:(S.r&&S.r.length)?S.r[S.r.length-1].id:"";return fetch(API_URL,{method:"POST",body:JSON.stringify({action:"uploadPhoto",photo:{photoId:id,recordId:recId,poId:ctx.p?ctx.p.id:"",photoType:ctx.type||"receive",fileName:file&&file.name?file.name:(id+".jpg"),mimeType:(file&&file.type)||"image/jpeg",base64Data:url}})}).catch(function(){})}
+  var REV=-1,busy=false,dirty=false;
+  function tok(){try{return sessionStorage.getItem("pc-token")||""}catch(e){return""}}
+  function api(body){body.token=tok();return fetch(API_URL,{method:"POST",body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(d){if(d.code==="AUTH")$("logout").click();return d})}
+  function applyState(st,rev){
+    try{if(REV<0&&!localStorage.getItem(KEY+"-backup"))localStorage.setItem(KEY+"-backup",localStorage.getItem(KEY)||"")}catch(e){}
+    S=st;REV=rev;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}
+  function pull(){if(busy||!tok()||document.querySelector("dialog[open]"))return;
+    api({action:"getState"}).then(function(d){if(d.ok&&!busy)applyState(d.state,d.rev);else if(!d.ok&&d.code!=="AUTH")toast(d.error||"Sheet se data load nahi hua.")}).catch(function(){toast("Sheet se data load nahi hua. Internet check karein.")})}
+  function syncState(){if(busy){dirty=true;return}busy=true;dirty=false;
+    api({action:"syncState",state:S,rev:REV}).then(function(d){
+      busy=false;
+      if(d.ok){REV=d.rev;if(dirty)syncState()}
+      else if(d.code==="STALE"){dirty=false;applyState(d.state,d.rev);toast("Data kisi aur ne badla tha. Latest load ho gaya, apna change dobara karein.")}
+      else toast(d.error||"Sheet mein save nahi hua.")
+    }).catch(function(){busy=false;toast("Sheet mein save nahi hua. Internet check karein.")})}
+  function uploadPhoto(id,file,url){if(!API_URL||API_URL.indexOf("http")!==0)return Promise.resolve();var ctx=rctx||{};var recId=er?er.id:(S.r&&S.r.length)?S.r[S.r.length-1].id:"";return fetch(API_URL,{method:"POST",body:JSON.stringify({token:tok(),action:"uploadPhoto",photo:{photoId:id,recordId:recId,poId:ctx.p?ctx.p.id:"",photoType:ctx.type||"receive",fileName:file&&file.name?file.name:(id+".jpg"),mimeType:(file&&file.type)||"image/jpeg",base64Data:url}})}).catch(function(){})}
   var S={q:[],p:[],seq:1,f:{},sps:{},n:[],d:[],dseq:1,r:[],rg:1,rn:1};
   var confirmId=null,curQ=null,eq=null,ep=null,es=null,er=null;
   var $=function(i){return document.getElementById(i)};
@@ -795,7 +810,9 @@ tbody tr[data-v]:hover{background:color-mix(in srgb,var(--accent) 9%,transparent
   function pad4(n){return String(n).padStart(4,"0")}
   function dbOpen(){return new Promise(function(res){try{var rq=indexedDB.open("pc-photos",1);rq.onupgradeneeded=function(){rq.result.createObjectStore("ph")};rq.onsuccess=function(){idb=rq.result;res(true)};rq.onerror=function(){res(false)};rq.onblocked=function(){res(false)}}catch(e){res(false)}})}
   function dbPut(id,v){return new Promise(function(res){if(!idb){mem[id]=v;return res()}try{var tx=idb.transaction("ph","readwrite");tx.objectStore("ph").put(v,id);tx.oncomplete=function(){res()};tx.onerror=function(){mem[id]=v;res()}}catch(e){mem[id]=v;res()}})}
-  function dbGet(id){return new Promise(function(res){if(mem[id])return res(mem[id]);if(!idb)return res(null);try{var rq=idb.transaction("ph").objectStore("ph").get(id);rq.onsuccess=function(){res(rq.result||null)};rq.onerror=function(){res(null)}}catch(e){res(null)}})}
+  function dbGet(id){return localPhoto(id).then(function(u){if(u||!tok())return u;
+    return api({action:"getPhoto",photoId:id}).then(function(d){var x=d.ok&&d.result&&d.result.dataUrl;if(x)dbPut(id,x);return x||null}).catch(function(){return null})})}
+  function localPhoto(id){return new Promise(function(res){if(mem[id])return res(mem[id]);if(!idb)return res(null);try{var rq=idb.transaction("ph").objectStore("ph").get(id);rq.onsuccess=function(){res(rq.result||null)};rq.onerror=function(){res(null)}}catch(e){res(null)}})}
   function dbDel(id){delete mem[id];if(!idb)return;try{idb.transaction("ph","readwrite").objectStore("ph").delete(id)}catch(e){}}
   function shrink(file){return new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",0.7))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
   function thumbs(ids,max){if(!ids||!ids.length)return '<span class="muted">None</span>';return '<div class="ph">'+ids.slice(0,max).map(function(id){return '<img data-ph="'+id+'" src="'+BLANK+'" alt="Item photo" title="View photo">'}).join("")+(ids.length>max?'<span class="muted">+'+(ids.length-max)+'</span>':'')+'</div>'}
@@ -1080,6 +1097,15 @@ tbody tr[data-v]:hover{background:color-mix(in srgb,var(--accent) 9%,transparent
     else if(e.key==="n"){e.preventDefault();$("newq").click()}
   });
 
+  /* Access by Role from the Doer List sheet */
+  function setRole(r){r=String(r||"").trim().toUpperCase();var k=/^(OWNER|MANAGER|CREATER|CREATOR)$/.test(r)?"full":r==="DISPATCH"?"disp":"view";document.body.dataset.role=k;
+    $("n-em").disabled=$("n-ph").disabled=k!=="full"}
+  var FULL='#newq,[data-a="del"],[data-a="yes"],[data-a="buy"],[data-edit^="q:"],[data-edit^="p:"],#frows button,[data-go^="buy:"],[data-go^="fu:"],#n-read',OPS='[data-a="rec"],#drows button[data-p],#srows button[data-s],[data-edit^="s:"],[data-edit^="rc:"],#rrows button[data-t],[data-go^="disp:"],[data-go^="dlv:"],[data-go^="rcv:"],[data-go^="del:"]';
+  document.addEventListener("click",function(e){var k=document.body.dataset.role,l=k==="full"?"":k==="disp"?FULL:FULL+","+OPS;
+    if(l&&e.target.closest(l)){e.stopImmediatePropagation();e.preventDefault()}},true);
+  var saved="";try{saved=sessionStorage.getItem("pc-role")||""}catch(x){}
+  setRole(saved);if(!saved||!tok())document.documentElement.classList.add("locked");
+
   /* Login: checked by Apps Script against the Doer List sheet */
   $("lf").onsubmit=function(e){
     e.preventDefault();var b=$("lb"),m=$("le");m.textContent="";b.disabled=true;b.textContent="Signing in…";
@@ -1088,13 +1114,14 @@ tbody tr[data-v]:hover{background:color-mix(in srgb,var(--accent) 9%,transparent
       .then(function(d){
         if(!d||typeof d.ok!=="boolean"){m.textContent="Login code is not live yet. Add it to doPost and deploy a new version.";return}
         if(!d.ok){m.textContent=d.error||"Wrong email or password.";return}
-        try{sessionStorage.setItem("pc-user",d.name)}catch(x){}
-        $("lp").value="";document.documentElement.classList.remove("locked");$("logout").title="Signed in as "+d.name})
+        if(!d.role){m.textContent="Role nahi mila. Apps Script ka login code update karke deploy karein.";return}
+        setRole(d.role);try{sessionStorage.setItem("pc-user",d.name);sessionStorage.setItem("pc-role",d.role);sessionStorage.setItem("pc-token",d.token||"")}catch(x){}
+        $("lp").value="";document.documentElement.classList.remove("locked");REV=-1;pull();$("logout").title="Signed in as "+d.name})
       .catch(function(){m.textContent="Could not check the login. Check your internet and the Apps Script deployment."})
       .then(function(){b.disabled=false;b.textContent="Sign in"});
   };
   $("eye").onclick=function(){var s=$("lp").type==="password";$("lp").type=s?"text":"password";this.setAttribute("aria-pressed",s);this.setAttribute("aria-label",s?"Hide password":"Show password")};
-  $("logout").onclick=function(){try{sessionStorage.removeItem("pc-user")}catch(x){}document.documentElement.classList.add("locked")};
+  $("logout").onclick=function(){try{sessionStorage.removeItem("pc-user");sessionStorage.removeItem("pc-role");sessionStorage.removeItem("pc-token")}catch(x){}document.documentElement.classList.add("locked")};
 
   /* Theme */
   var MOON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
@@ -1105,7 +1132,8 @@ tbody tr[data-v]:hover{background:color-mix(in srgb,var(--accent) 9%,transparent
   try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",paintTheme)}catch(e){}
   paintTheme();
 
-  load();render();dbOpen().then(function(ok){dbOk=ok;renderR()});
+  load();render();dbOpen().then(function(ok){dbOk=ok;renderR();pull()});
+  window.addEventListener("focus",pull);
 })();
 </script>
 </body>
