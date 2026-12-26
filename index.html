@@ -237,7 +237,7 @@ html.locked #login{display:flex;position:relative;min-height:100vh;align-items:c
   </div>
   <h2 style="margin:22px 0 8px">Receiving and delivery records</h2>
   <div class="tablewrap"><table>
-    <thead><tr><th>Record</th><th>Items</th><th>People</th><th>Condition and remarks</th><th>Photos</th></tr></thead>
+    <thead><tr><th>Record</th><th>Items</th><th>People</th><th>Condition and remarks</th><th>Photos</th><th></th></tr></thead>
     <tbody id="rrecs"></tbody></table>
     <div class="empty" id="rrempty" hidden>No records yet. Use Receive on an item above.</div>
   </div>
@@ -365,9 +365,9 @@ html.locked #login{display:flex;position:relative;min-height:100vh;align-items:c
   var KEY="purchase-control-v2";
   var API_URL="https://script.google.com/macros/s/AKfycbzTogNYyhNdtn2wF-6dK8gSbLyxd1Qu5aCVVJUclhBU4DeK8GrWEiyjSKdDezUtF1_k/exec";
   function syncState(){if(!API_URL||API_URL.indexOf("http")!==0)return;try{fetch(API_URL,{method:"POST",body:JSON.stringify({action:"syncState",state:S})}).catch(function(){})}catch(e){}}
-  function uploadPhoto(id,file,url){if(!API_URL||API_URL.indexOf("http")!==0)return Promise.resolve();var ctx=rctx||{};var recId=(S.r&&S.r.length)?S.r[S.r.length-1].id:"";return fetch(API_URL,{method:"POST",body:JSON.stringify({action:"uploadPhoto",photo:{photoId:id,recordId:recId,poId:ctx.p?ctx.p.id:"",photoType:ctx.type||"receive",fileName:file&&file.name?file.name:(id+".jpg"),mimeType:(file&&file.type)||"image/jpeg",base64Data:url}})}).catch(function(){})}
+  function uploadPhoto(id,file,url){if(!API_URL||API_URL.indexOf("http")!==0)return Promise.resolve();var ctx=rctx||{};var recId=er?er.id:(S.r&&S.r.length)?S.r[S.r.length-1].id:"";return fetch(API_URL,{method:"POST",body:JSON.stringify({action:"uploadPhoto",photo:{photoId:id,recordId:recId,poId:ctx.p?ctx.p.id:"",photoType:ctx.type||"receive",fileName:file&&file.name?file.name:(id+".jpg"),mimeType:(file&&file.type)||"image/jpeg",base64Data:url}})}).catch(function(){})}
   var S={q:[],p:[],seq:1,f:{},sps:{},n:[],d:[],dseq:1,r:[],rg:1,rn:1};
-  var confirmId=null,curQ=null;
+  var confirmId=null,curQ=null,eq=null,ep=null,es=null,er=null;
   var $=function(i){return document.getElementById(i)};
   var money=function(n){return "₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2})};
   var today=function(){return new Date().toISOString().slice(0,10)};
@@ -399,7 +399,7 @@ html.locked #login{display:flex;position:relative;min-height:100vh;align-items:c
       return '<tr><td><strong>'+esc(q.no)+'</strong><div class="muted">'+fmtD(q.date)+'</div></td><td>'+esc(q.client)+'</td>'
         +'<td class="num">'+q.items.length+'</td><td><div class="mini"><div class="bar"><i style="width:'+st.pct+'%"></i></div><span class="muted">'+st.pct+'%</span></div></td>'
         +'<td><span class="pill p-'+st.st+'">'+SL[st.st]+'</span></td>'
-        +'<td><div class="acts"><button class="btn small" data-a="buy" data-id="'+q.id+'">'+(st.st==="done"?"View":"Purchase")+'</button>'+del+'</div></td></tr>';
+        +'<td><div class="acts"><button class="btn small" data-a="buy" data-id="'+q.id+'">'+(st.st==="done"?"View":"Purchase")+'</button>'+'<button class="btn small ghost" type="button" data-edit="q:'+q.id+'">Edit</button>'+del+'</div></td></tr>';
     }).join("");
     tagRows("qrows",list.map(function(q){return "q:"+q.id}));$("qempty").hidden=list.length>0;$("qc").textContent=list.length+" of "+S.q.length+" shown";
   }
@@ -411,7 +411,7 @@ html.locked #login{display:flex;position:relative;min-height:100vh;align-items:c
       return '<tr><td><strong>'+esc(p.no)+'</strong><div class="muted">'+fmtD(p.date)+'</div></td><td>'+esc(p.vendor)+'<div class="muted">'+esc(p.terms)+'</div></td>'
         +'<td>'+esc(p.qno)+'</td><td class="muted" style="max-width:280px">'+items+'</td><td class="num">'+money(p.total)+'</td>'
         +'<td>'+(p.received?'<span class="pill p-done">Received</span>':fmtD(p.delivery))+'</td>'
-        +'<td><div class="acts">'+(p.received?'':'<button class="btn small ghost" data-a="rec" data-id="'+p.id+'">Mark received</button>')+'</div></td></tr>';
+        +'<td><div class="acts">'+(p.received?'':'<button class="btn small ghost" data-a="rec" data-id="'+p.id+'">Mark received</button>')+'<button class="btn small ghost" type="button" data-edit="p:'+p.id+'">Edit</button></div></td></tr>';
     }).join("");
     tagRows("prows",list.map(function(p){return "p:"+p.id}));$("pempty").hidden=list.length>0;$("pc").textContent=list.length+" of "+S.p.length+" shown";
   }
@@ -428,13 +428,14 @@ html.locked #login{display:flex;position:relative;min-height:100vh;align-items:c
   /* Quotation dialog */
   function itemRow(it){
     it=it||{};
-    return '<tr><td><input class="i-d" value="'+esc(it.desc)+'" maxlength="100" aria-label="Item description"></td>'
+    return '<tr data-iid="'+(it.id||"")+'"><td><input class="i-d" value="'+esc(it.desc)+'" maxlength="100" aria-label="Item description"></td>'
       +'<td><input class="i-u" value="'+esc(it.unit||"nos")+'" maxlength="10" aria-label="Unit"></td>'
       +'<td><input class="i-q" type="number" min="1" step="any" value="'+(it.qty||"")+'" aria-label="Quantity"></td>'
       +'<td><input class="i-r" type="number" min="0" step="0.01" value="'+(it.rate||"")+'" aria-label="Quoted rate"></td>'
       +'<td><button class="btn ghost small del i-x" type="button" aria-label="Remove item">✕</button></td></tr>';
   }
   $("newq").onclick=function(){
+    eq=null;$("dq-t").textContent="Add quotation";$("q-save").textContent="Save quotation";
     $("q-no").value="QT-"+(1001+S.q.length);$("q-cl").value="";$("q-dt").value=today();
     $("q-items").innerHTML=itemRow()+itemRow();$("q-err").textContent="";$("dq").showModal();$("q-cl").focus();
   };
@@ -444,35 +445,44 @@ html.locked #login{display:flex;position:relative;min-height:100vh;align-items:c
     var items=[];
     Array.prototype.forEach.call($("q-items").rows,function(r){
       var d=r.querySelector(".i-d").value.trim(),q=parseFloat(r.querySelector(".i-q").value);
-      if(d&&q>0)items.push({id:uid()+items.length,desc:d,unit:r.querySelector(".i-u").value.trim()||"nos",qty:q,rate:parseFloat(r.querySelector(".i-r").value)||0});
+      if(d&&q>0)items.push({id:+r.dataset.iid||uid()+items.length,desc:d,unit:r.querySelector(".i-u").value.trim()||"nos",qty:q,rate:parseFloat(r.querySelector(".i-r").value)||0});
     });
     if(!$("q-no").value.trim()){$("q-err").textContent="Enter the quotation number.";return}
     if(!items.length){$("q-err").textContent="Add at least one item with a description and quantity.";return}
-    S.q.push({id:uid(),no:$("q-no").value.trim(),client:$("q-cl").value.trim(),date:$("q-dt").value||today(),items:items});
+    var no=$("q-no").value.trim(),client=$("q-cl").value.trim(),date=$("q-dt").value||today();
+    if(eq){
+      var miss="";eq.items.forEach(function(o){var b=bought(eq.id,o.id),n=items.find(function(x){return x.id===o.id});if(b>0&&(!n||n.qty<b))miss=o.desc+": "+b+" already purchased, so it cannot be removed or reduced below that."});
+      if(miss){$("q-err").textContent=miss;return}
+      eq.no=no;eq.client=client;eq.date=date;eq.items=items;
+      S.p.forEach(function(p){if(p.qid===eq.id)p.qno=no});
+    }else S.q.push({id:uid(),no:no,client:client,date:date,items:items});
     save();$("dq").close();render();
   };
 
   /* Purchase dialog */
-  function openBuy(id){
+  function openBuy(id,po){
+    ep=po||null;$("p-save").textContent=ep?"Save changes":"Save purchase order";
     var q=S.q.find(function(x){return x.id===id});if(!q)return;curQ=q;
-    $("dp-t").textContent="Purchase against "+q.no;$("dp-s").textContent=q.client||"";
-    var prev=S.p.filter(function(p){return p.qid===q.id});
+    $("dp-t").textContent=ep?"Edit "+ep.no:"Purchase against "+q.no;$("dp-s").textContent=q.client||"";
+    var prev=S.p.filter(function(p){return p.qid===q.id&&p!==ep});
     $("dp-prev").hidden=!prev.length;
     $("dp-prev").textContent=prev.length?"Already purchased on: "+prev.map(function(p){return p.no+" ("+p.vendor+")"}).join(", "):"";
     $("p-v").value="";$("p-vc").value="";$("p-sp").value="";$("p-no").value="PO-"+String(S.seq).padStart(4,"0");$("p-dt").value=today();$("p-dl").value="";
     $("p-pt").value="Net 15 days";$("p-gst").value=18;$("p-fr").value=0;$("p-rm").value="";$("p-err").textContent="";
-    var anyLeft=false;
+    var anyLeft=!!ep;
     $("p-lines").innerHTML=q.items.map(function(it){
-      var rem=Math.max(0,it.qty-bought(q.id,it.id));if(rem>0)anyLeft=true;
-      return '<tr data-iid="'+it.id+'" data-rem="'+rem+'"><td><input type="checkbox" class="l-c" '+(rem?"":"disabled")+' aria-label="Select item"></td>'
+      var old=ep&&ep.lines.find(function(z){return z.iid===it.id}),rem=Math.max(0,it.qty-bought(q.id,it.id)+(old?old.qty:0));if(rem>0)anyLeft=true;
+      return '<tr data-iid="'+it.id+'" data-rem="'+rem+'"><td><input type="checkbox" class="l-c" '+(rem?(old?"checked":""):"disabled")+' aria-label="Select item"></td>'
         +'<td>'+esc(it.desc)+'<div class="muted">Quoted '+money(it.rate)+' / '+esc(it.unit)+'</div></td>'
         +'<td class="num">'+rem+' '+esc(it.unit)+'<div class="muted">of '+it.qty+'</div></td>'
-        +'<td><input type="number" class="l-q" min="0" max="'+rem+'" step="any" value="'+rem+'" '+(rem?"":"disabled")+' aria-label="Buy quantity"></td>'
-        +'<td><input type="number" class="l-r" min="0" step="0.01" value="'+(it.rate||"")+'" '+(rem?"":"disabled")+' aria-label="Vendor rate"></td>'
+        +'<td><input type="number" class="l-q" min="0" max="'+rem+'" step="any" value="'+(old?old.qty:rem)+'" '+(rem?"":"disabled")+' aria-label="Buy quantity"></td>'
+        +'<td><input type="number" class="l-r" min="0" step="0.01" value="'+(old?old.rate:(it.rate||""))+'" '+(rem?"":"disabled")+' aria-label="Vendor rate"></td>'
         +'<td class="num l-a">₹0</td></tr>';
     }).join("");
     $("p-save").disabled=!anyLeft;
     if(!anyLeft)$("p-err").textContent="Every item on this quotation is already purchased.";
+    if(ep){$("p-v").value=ep.vendor;$("p-vc").value=ep.contact||"";$("p-sp").value=ep.lines.length?fu(ep.id,ep.lines[0].iid).sp:"";$("p-sp").dataset.old=$("p-sp").value;
+      $("p-no").value=ep.no;$("p-dt").value=ep.date;$("p-dl").value=ep.delivery||"";$("p-pt").value=ep.terms;$("p-gst").value=ep.gstPct||0;$("p-fr").value=ep.freight||0;$("p-rm").value=ep.remarks||""}
     calc();$("dp").showModal();
   }
   function calc(){
@@ -505,6 +515,20 @@ html.locked #login{display:flex;position:relative;min-height:100vh;align-items:c
     else if(!bad&&!lines.length)bad="Tick at least one item to purchase.";
     if(bad){$("p-err").textContent=bad;return}
     var t=calc();
+    if(ep){
+      ep.lines.forEach(function(o){var used=Math.max(shipQty(ep.id,o.iid),recQty(ep.id,o.iid,"receive")),n=lines.find(function(x){return x.iid===o.iid});
+        if(used>0&&(!n||n.qty<used))bad=o.desc+": "+used+" already dispatched or received, so it cannot be removed or reduced below that."});
+      if(bad){$("p-err").textContent=bad;return}
+      var sp=$("p-sp").value.trim(),changed=sp!==$("p-sp").dataset.old,oldDl=ep.delivery||"",had={};
+      ep.lines.forEach(function(o){had[o.iid]=1;if(!lines.some(function(x){return x.iid===o.iid}))delete S.f[ep.id+":"+o.iid]});
+      ep.vendor=$("p-v").value.trim();ep.contact=$("p-vc").value.trim();ep.no=$("p-no").value.trim()||ep.no;ep.date=$("p-dt").value||ep.date;ep.delivery=$("p-dl").value;ep.terms=$("p-pt").value;
+      ep.gstPct=parseFloat($("p-gst").value)||0;ep.freight=t.fr;ep.remarks=$("p-rm").value.trim();ep.lines=lines;ep.sub=t.sub;ep.total=t.total;
+      lines.forEach(function(l){var g=fu(ep.id,l.iid);if(!had[l.iid]||changed)g.sp=sp;if(!had[l.iid]||g.next===oldDl)g.next=ep.delivery});
+      ep.received=lines.every(function(l){return STG.indexOf(fu(ep.id,l.iid).stage)>=2});
+      if(!S.sps[sp])S.sps[sp]={email:"",phone:""};
+      notify(sp,"Purchase order "+ep.no+" was edited. Please check the items and dates.");
+      save();$("dp").close();render();return;
+    }
     S.p.push({id:uid(),qid:curQ.id,qno:curQ.no,no:$("p-no").value.trim()||"PO-"+String(S.seq).padStart(4,"0"),vendor:$("p-v").value.trim(),contact:$("p-vc").value.trim(),
       date:$("p-dt").value||today(),delivery:$("p-dl").value,terms:$("p-pt").value,gstPct:parseFloat($("p-gst").value)||0,freight:t.fr,remarks:$("p-rm").value.trim(),
       lines:lines,sub:t.sub,total:t.total,received:false});
@@ -553,7 +577,7 @@ html.locked #login{display:flex;position:relative;min-height:100vh;align-items:c
         +'<td><span class="pill p-'+STC[f.stage]+'">'+STL[f.stage]+'</span></td>'
         +'<td>'+(f.work?esc(f.work)+'<div>'+(f.workDone?'<span class="pill p-done">Work done</span>':'<span class="pill p-pend">Work pending</span>')+'</div>':'<span class="muted">None</span>')+'</td>'
         +'<td>'+(f.next?(over?'<span class="od">'+fmtD(f.next)+'</span><div class="od">Overdue</div>':fmtD(f.next)):'–')+'</td>'
-        +'<td><div class="acts"><button class="btn small" data-p="'+r.p.id+'" data-i="'+l.iid+'">Update</button></div></td></tr>';
+        +'<td><div class="acts"><button class="btn small" data-p="'+r.p.id+'" data-i="'+l.iid+'">Edit</button></div></td></tr>';
     }).join("");
     tagRows("frows",list.map(function(r){return "f:"+r.p.id+":"+r.l.iid}));$("fempty").hidden=list.length>0;$("fc").textContent=list.length+" of "+rows.length+" shown";
   }
@@ -664,7 +688,7 @@ html.locked #login{display:flex;position:relative;min-height:100vh;align-items:c
         +'<td><div class="mini"><div class="bar"><i style="width:'+pct+'%"></i></div><span class="muted">'+r.n+' of '+r.l.qty+'</span></div></td>'
         +'<td>'+(sh||'<span class="muted">None yet</span>')+'</td>'
         +'<td><span class="pill p-'+DSC[r.st]+'">'+DST[r.st]+'</span></td>'
-        +'<td><div class="acts">'+(r.n<r.l.qty?'<button class="btn small" data-p="'+r.p.id+'" data-i="'+r.l.iid+'">Dispatch</button>':'')+'</div></td></tr>';
+        +'<td><div class="acts">'+(r.n<r.l.qty?'<button class="btn small" data-p="'+r.p.id+'" data-i="'+r.l.iid+'">Dispatch</button>':'')+'<button class="btn small ghost" type="button" data-edit="p:'+r.p.id+'">Edit</button></div></td></tr>';
     }).join("");
     tagRows("drows",list.map(function(r){return "d:"+r.p.id+":"+r.l.iid}));$("dempty").hidden=list.length>0;$("dc").textContent=list.length+" of "+rows.length+" shown";
     $("srows").innerHTML=ships.slice().reverse().map(function(x){
@@ -677,25 +701,26 @@ html.locked #login{display:flex;position:relative;min-height:100vh;align-items:c
         +'<td>'+esc(x.driver||"\u2013")+'<div class="muted">'+esc(x.phone||"")+'</div></td>'
         +'<td>'+(x.eta?(isLate?'<span class="od">'+fmtD(x.eta)+'</span><div class="od">Late</div>':fmtD(x.eta)):'\u2013')+(x.shipTo?'<div class="muted">To: '+esc(x.shipTo)+'</div>':'')+'</td>'
         +'<td>'+(x.delivered?'<span class="pill p-done">Delivered</span><div class="muted">'+fmtD(x.deliveredDate)+'</div>':'<span class="pill p-part">In transit</span>')+'</td>'
-        +'<td><div class="acts">'+(x.delivered?'':'<button class="btn small ghost" data-s="'+x.id+'">Mark delivered</button>')+'</div></td></tr>';
+        +'<td><div class="acts">'+(x.delivered?'':'<button class="btn small ghost" data-s="'+x.id+'">Mark delivered</button>')+'<button class="btn small ghost" type="button" data-edit="s:'+x.id+'">Edit</button></div></td></tr>';
     }).join("");
     tagRows("srows",ships.slice().reverse().map(function(x){return "s:"+x.id}));$("sempty").hidden=ships.length>0;
   }
   ["ds","dst"].forEach(function(i){$(i).addEventListener("input",renderD)});
-  function openD(pid,pre){
-    var p=poOf(pid);if(!p)return;dctx=p;
+  function openD(pid,pre,ship){
+    var p=poOf(pid);if(!p)return;dctx=p;es=ship||null;$("dd-save").textContent=es?"Save changes":"Save dispatch";
     $("dd-t").textContent="Record dispatch for "+p.no;$("dd-s").textContent=p.vendor+", "+p.qno;
     $("d-no").value="DS-"+String(S.dseq).padStart(4,"0");$("d-dt").value=today();$("d-eta").value=p.delivery||"";
     ["d-tr","d-vh","d-lr","d-dn","d-dp","d-to","d-rm"].forEach(function(i){$(i).value=""});$("dd-err").textContent="";
     var any=false;
     $("dd-lines").innerHTML=p.lines.map(function(l){
-      var rem=Math.max(0,l.qty-shipQty(p.id,l.iid));if(rem>0)any=true;
-      return '<tr data-iid="'+l.iid+'" data-rem="'+rem+'"><td><input type="checkbox" class="l-c" '+(rem?(l.iid===pre?"checked":""):"disabled")+' aria-label="Select item"></td>'
+      var old=es&&es.lines.find(function(z){return z.iid===l.iid}),rem=Math.max(0,l.qty-shipQty(p.id,l.iid)+(old?old.qty:0));if(rem>0)any=true;
+      return '<tr data-iid="'+l.iid+'" data-rem="'+rem+'"><td><input type="checkbox" class="l-c" '+(rem?(old||l.iid===pre?"checked":""):"disabled")+' aria-label="Select item"></td>'
         +'<td>'+esc(l.desc)+'</td><td class="num">'+rem+' '+esc(l.unit)+'<div class="muted">of '+l.qty+'</div></td>'
-        +'<td><input type="number" class="l-q" min="0" max="'+rem+'" step="any" value="'+rem+'" '+(rem?"":"disabled")+' aria-label="Dispatch quantity"></td></tr>';
+        +'<td><input type="number" class="l-q" min="0" max="'+rem+'" step="any" value="'+(old?old.qty:rem)+'" '+(rem?"":"disabled")+' aria-label="Dispatch quantity"></td></tr>';
     }).join("");
     $("dd-save").disabled=!any;
     if(!any)$("dd-err").textContent="Every item on this PO is already dispatched.";
+    if(es){$("dd-t").textContent="Edit "+es.no;[["d-no","no"],["d-dt","date"],["d-eta","eta"],["d-tr","transporter"],["d-vh","vehicle"],["d-lr","lr"],["d-dn","driver"],["d-dp","phone"],["d-to","shipTo"],["d-rm","remarks"]].forEach(function(x){$(x[0]).value=es[x[1]]||""})}
     $("dd").showModal();
   }
   $("drows").addEventListener("click",function(e){var b=e.target.closest("button");if(b)openD(+b.dataset.p,+b.dataset.i)});
@@ -710,6 +735,13 @@ html.locked #login{display:flex;position:relative;min-height:100vh;align-items:c
     if(!bad&&!lines.length)bad="Tick at least one item in this dispatch.";
     if(!bad&&!($("d-tr").value.trim()||$("d-vh").value.trim()||$("d-lr").value.trim()))bad="Enter the transporter, vehicle number or LR number.";
     if(bad){$("dd-err").textContent=bad;return}
+    if(es){
+      var ids=p.lines.map(function(l){return l.iid}),was=ids.map(function(i){return autoStage(p,i)});
+      es.no=$("d-no").value.trim()||es.no;es.date=$("d-dt").value||es.date;es.eta=$("d-eta").value;
+      es.transporter=$("d-tr").value.trim();es.vehicle=$("d-vh").value.trim();es.lr=$("d-lr").value.trim();es.driver=$("d-dn").value.trim();es.phone=$("d-dp").value.trim();
+      es.shipTo=$("d-to").value.trim();es.remarks=$("d-rm").value.trim();es.lines=lines;
+      restage(p,ids,was);save();$("dd").close();render();return;
+    }
     var s={id:uid(),pid:p.id,no:$("d-no").value.trim()||"DS-"+String(S.dseq).padStart(4,"0"),date:$("d-dt").value||today(),eta:$("d-eta").value,
       transporter:$("d-tr").value.trim(),vehicle:$("d-vh").value.trim(),lr:$("d-lr").value.trim(),driver:$("d-dn").value.trim(),phone:$("d-dp").value.trim(),
       shipTo:$("d-to").value.trim(),remarks:$("d-rm").value.trim(),lines:lines,delivered:false,deliveredDate:""};
@@ -775,7 +807,7 @@ html.locked #login{display:flex;position:relative;min-height:100vh;align-items:c
       var b=(r.rc<r.l.qty?'<button class="btn small" data-t="receive" data-p="'+r.p.id+'" data-i="'+r.l.iid+'">Receive</button>':'')+(r.dl<r.rc?'<button class="btn small ghost" data-t="deliver" data-p="'+r.p.id+'" data-i="'+r.l.iid+'">Deliver</button>':'');
       return '<tr><td>'+esc(r.l.desc)+' \u00d7 '+r.l.qty+' '+esc(r.l.unit)+'<div class="muted">'+esc(r.p.no)+', '+esc(r.p.vendor)+'</div></td>'
         +'<td>'+bar(r.rc,r.l.qty)+'</td><td>'+bar(r.dl,r.l.qty)+'</td><td>'+thumbs(r.ph,3)+'</td>'
-        +'<td><span class="pill p-'+RSC[r.st]+'">'+RST[r.st]+'</span></td><td><div class="acts">'+b+'</div></td></tr>';
+        +'<td><span class="pill p-'+RSC[r.st]+'">'+RST[r.st]+'</span></td><td><div class="acts">'+b+'<button class="btn small ghost" type="button" data-edit="p:'+r.p.id+'">Edit</button></div></td></tr>';
     }).join("");
     tagRows("rrows",list.map(function(r){return "r:"+r.p.id+":"+r.l.iid}));$("rempty").hidden=list.length>0;$("rcnt").textContent=list.length+" of "+rows.length+" shown";
     $("rrecs").innerHTML=recs.slice().reverse().map(function(r){
@@ -785,7 +817,7 @@ html.locked #login{display:flex;position:relative;min-height:100vh;align-items:c
         +'<td class="muted" style="max-width:240px">'+items+'</td>'
         +'<td>'+esc(r.by)+'<div class="muted">'+(r.party?(rcv?'From ':'To ')+esc(r.party):'')+(r.doc?(r.party?', ':'')+'Doc '+esc(r.doc):'')+'</div></td>'
         +'<td>'+(rcv?'<span class="pill '+(r.cond==="Good"?'p-done':'p-pend')+'">'+esc(r.cond)+'</span>':'')+'<div class="muted">'+esc(r.remarks||"")+'</div></td>'
-        +'<td>'+thumbs(r.photos,4)+'</td></tr>';
+        +'<td>'+thumbs(r.photos,4)+'</td><td><div class="acts"><button class="btn small ghost" type="button" data-edit="rc:'+r.id+'">Edit</button></div></td></tr>';
     }).join("");
     tagRows("rrecs",recs.slice().reverse().map(function(r){return "rc:"+r.id}));$("rrempty").hidden=recs.length>0;
     hydrate($("v-r"));
@@ -795,6 +827,13 @@ html.locked #login{display:flex;position:relative;min-height:100vh;align-items:c
     var im=e.target.closest("img[data-ph]");if(!im)return;
     dbGet(im.dataset.ph).then(function(u){if(u){$("dv-i").src=u;$("dv").showModal()}});
   });
+  /* Stage implied by quantities; follow-up stages set by hand are left alone */
+  function autoStage(p,iid){var l=p.lines.find(function(z){return z.iid===iid});if(!l)return"ordered";
+    if(recQty(p.id,iid,"deliver")>=l.qty)return"ready";
+    if(recQty(p.id,iid,"receive")>=l.qty||shipQty(p.id,iid,true)>=l.qty)return"received";
+    return shipQty(p.id,iid)>=l.qty?"dispatched":"ordered"}
+  function restage(p,ids,was){ids.forEach(function(i,n){var f=fu(p.id,i),now=autoStage(p,i);if(now!==was[n]&&(f.stage===was[n]||STG.indexOf(now)>STG.indexOf(f.stage)))f.stage=now});
+    p.received=p.lines.every(function(l){return STG.indexOf(fu(p.id,l.iid).stage)>=2})}
   function renderPend(){
     $("r-ph").innerHTML=pend.map(function(x,i){return '<div class="pv"><img src="'+x.url+'" alt="New photo"><button type="button" data-x="'+i+'" aria-label="Remove photo">\u2715</button></div>'}).join("");
     $("r-pn").textContent=pend.length?pend.length+" photo"+(pend.length>1?"s":"")+" added":(dbOk?"No photos yet":"No photos yet. Photo storage is unavailable here, so photos will be lost when this page is closed.");
@@ -804,9 +843,10 @@ html.locked #login{display:flex;position:relative;min-height:100vh;align-items:c
     arr.reduce(function(pr,f){return pr.then(function(){return shrink(f).then(function(u){var id="ph"+uid()+pend.length;pend.push({id:id,url:u});return dbPut(id,u).then(function(){return uploadPhoto(id,f,u)})}).catch(function(){$("r-err").textContent="One photo could not be read. Try another file."})})},Promise.resolve()).then(renderPend);
   }
   ["r-cam","r-up"].forEach(function(i){$(i).addEventListener("change",function(e){if(e.target.files&&e.target.files.length)addFiles(e.target.files);e.target.value=""})});
-  $("r-ph").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var x=pend.splice(+b.dataset.x,1)[0];if(x)dbDel(x.id);renderPend()});
-  $("dr").addEventListener("close",function(){if(!rsaved)pend.forEach(function(x){dbDel(x.id)});pend=[]});
-  function openR(pid,type,pre){
+  $("r-ph").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var x=pend.splice(+b.dataset.x,1)[0];if(x&&!x.old)dbDel(x.id);renderPend()});
+  $("dr").addEventListener("close",function(){if(!rsaved)pend.forEach(function(x){if(!x.old)dbDel(x.id)});pend=[]});
+  function openR(pid,type,pre,rec){
+    er=rec||null;$("r-save").textContent=er?"Save changes":"Save record";
     var p=poOf(pid);if(!p)return;var rcv=type==="receive";rctx={p:p,type:type};pend=[];rsaved=false;
     $("dr-t").textContent=(rcv?"Receive items for ":"Deliver items for ")+p.no;$("dr-s").textContent=p.vendor+", "+p.qno;
     $("r-no").value=rcv?"GRN-"+pad4(S.rg):"DN-"+pad4(S.rn);$("r-dt").value=today();
@@ -817,13 +857,15 @@ html.locked #login{display:flex;position:relative;min-height:100vh;align-items:c
     $("r-by").value="";$("r-pt").value=rcv?p.vendor:"";$("r-doc").value="";$("r-cd").value="Good";$("r-rm").value="";$("r-err").textContent="";
     var any=false;
     $("r-lines").innerHTML=p.lines.map(function(l){
-      var rc=recQty(p.id,l.iid,"receive"),dl=recQty(p.id,l.iid,"deliver"),mx=Math.max(0,rcv?l.qty-rc:rc-dl);if(mx>0)any=true;
-      return '<tr data-iid="'+l.iid+'" data-max="'+mx+'"><td><input type="checkbox" class="l-c" '+(mx?(l.iid===pre?"checked":""):"disabled")+' aria-label="Select item"></td>'
+      var old=er&&er.lines.find(function(z){return z.iid===l.iid}),rc=recQty(p.id,l.iid,"receive"),dl=recQty(p.id,l.iid,"deliver"),mx=Math.max(0,(rcv?l.qty-rc:rc-dl)+(old?old.qty:0));if(mx>0)any=true;
+      return '<tr data-iid="'+l.iid+'" data-max="'+mx+'"><td><input type="checkbox" class="l-c" '+(mx?(old||l.iid===pre?"checked":""):"disabled")+' aria-label="Select item"></td>'
         +'<td>'+esc(l.desc)+'<div class="muted">Ordered '+l.qty+' '+esc(l.unit)+'</div></td><td class="num">'+mx+' '+esc(l.unit)+'</td>'
-        +'<td><input type="number" class="l-q" min="0" max="'+mx+'" step="any" value="'+mx+'" '+(mx?"":"disabled")+' aria-label="Quantity"></td></tr>';
+        +'<td><input type="number" class="l-q" min="0" max="'+mx+'" step="any" value="'+(old?old.qty:mx)+'" '+(mx?"":"disabled")+' aria-label="Quantity"></td></tr>';
     }).join("");
     $("r-save").disabled=!any;
     if(!any)$("r-err").textContent=rcv?"Every item on this PO is already received.":"Nothing received is waiting to be delivered on this PO.";
+    if(er){$("dr-t").textContent="Edit "+er.no;[["r-no","no"],["r-dt","date"],["r-by","by"],["r-pt","party"],["r-doc","doc"],["r-rm","remarks"]].forEach(function(x){$(x[0]).value=er[x[1]]||""});if(rcv)$("r-cd").value=er.cond;
+      pend=er.photos.map(function(id){var x={id:id,url:BLANK,old:true};dbGet(id).then(function(u){if(u){x.url=u;renderPend()}});return x})}
     renderPend();$("dr").showModal();
   }
   $("rrows").addEventListener("click",function(e){var b=e.target.closest("button");if(b)openR(+b.dataset.p,b.dataset.t,+b.dataset.i)});
@@ -841,6 +883,16 @@ html.locked #login{display:flex;position:relative;min-height:100vh;align-items:c
     else if(!bad&&!lines.length)bad="Tick at least one item.";
     else if(!bad&&!pend.length)bad="Add at least one photo of the items.";
     if(bad){$("r-err").textContent=bad;return}
+    if(er){
+      var ids=p.lines.map(function(l){return l.iid}),was=ids.map(function(i){return autoStage(p,i)});
+      if(rcv)er.lines.forEach(function(o){var n=lines.find(function(x){return x.iid===o.iid}),tot=recQty(p.id,o.iid,"receive")-o.qty+(n?n.qty:0),d=recQty(p.id,o.iid,"deliver");
+        if(tot<d)bad="Received quantity cannot be less than the "+d+" already delivered."});
+      if(bad){$("r-err").textContent=bad;return}
+      er.photos.forEach(function(id){if(!pend.some(function(x){return x.id===id}))dbDel(id)});
+      er.no=$("r-no").value.trim()||er.no;er.date=$("r-dt").value||er.date;er.by=$("r-by").value.trim();er.party=$("r-pt").value.trim();er.doc=$("r-doc").value.trim();
+      er.cond=rcv?$("r-cd").value:"";er.remarks=$("r-rm").value.trim();er.lines=lines;er.photos=pend.map(function(x){return x.id});
+      rsaved=true;restage(p,ids,was);save();$("dr").close();render();return;
+    }
     var rec={id:uid(),type:type,pid:p.id,no:$("r-no").value.trim()||(rcv?"GRN-"+pad4(S.rg):"DN-"+pad4(S.rn)),date:$("r-dt").value||today(),by:$("r-by").value.trim(),party:$("r-pt").value.trim(),doc:$("r-doc").value.trim(),
       cond:rcv?$("r-cd").value:"",remarks:$("r-rm").value.trim(),lines:lines,photos:pend.map(function(x){return x.id})};
     S.r.push(rec);if(rcv)S.rg++;else S.rn++;rsaved=true;
@@ -940,6 +992,18 @@ html.locked #login{display:flex;position:relative;min-height:100vh;align-items:c
     else if(a[0]==="dlv"){var x=document.querySelector('#srows button[data-s="'+a[1]+'"]');if(x)x.click()}
   });
 
+
+  /* Edit buttons on every list */
+  document.addEventListener("click",function(e){
+    var b=e.target.closest("button[data-edit]");if(!b)return;
+    var a=b.dataset.edit.split(":"),id=+a[1],x;
+    var by=function(arr){return arr.find(function(z){return z.id===id})};
+    if(a[0]==="q"&&(x=by(S.q))){$("newq").onclick();eq=x;$("dq-t").textContent="Edit "+x.no;$("q-save").textContent="Save changes";
+      $("q-no").value=x.no;$("q-cl").value=x.client;$("q-dt").value=x.date;$("q-items").innerHTML=x.items.map(itemRow).join("")}
+    else if(a[0]==="p"&&(x=by(S.p)))openBuy(x.qid,x);
+    else if(a[0]==="s"&&(x=by(S.d)))openD(x.pid,null,x);
+    else if(a[0]==="rc"&&(x=by(S.r)))openR(x.pid,x.type,null,x);
+  });
 
   /* Login: checked by Apps Script against the Doer List sheet */
   $("lf").onsubmit=function(e){
