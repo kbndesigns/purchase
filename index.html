@@ -114,6 +114,20 @@ html.locked #login{display:flex;position:relative;min-height:100vh;align-items:c
 #eye{position:absolute;right:2px;top:50%;transform:translateY(-50%);background:none;border:0;padding:8px 10px;color:var(--muted);cursor:pointer;display:flex}
 #eye .slash{display:none}
 #eye[aria-pressed="true"] .slash{display:inline}
+
+/* enhanced look */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:8px;transition:transform .12s,filter .12s}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:scale(.96)}
+.ic{width:16px;height:16px;flex:none}
+.tabs .tab{display:inline-flex;align-items:center;gap:7px}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(128px,1fr));gap:4px;overflow-x:auto;margin:4px 0 16px}
+.flow button{font:inherit;color:var(--ink);text-align:left;cursor:pointer;border:0;background:var(--panel);padding:12px 22px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%,14px 50%)}
+.flow button:first-child{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%)}
+.flow b{display:block;font-size:24px;line-height:1.2}.flow span{display:flex;gap:6px;align-items:center;font-size:13px}
+.flow .hot{box-shadow:inset 0 -4px 0 var(--accent)}
+tbody tr[data-v]:hover{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.box{border-radius:10px;border-top:3px solid var(--accent)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 18px;border-radius:99px;z-index:20}
 </style>
 </head>
 <body>
@@ -411,7 +425,7 @@ html.locked #login{display:flex;position:relative;min-height:100vh;align-items:c
       return '<tr><td><strong>'+esc(p.no)+'</strong><div class="muted">'+fmtD(p.date)+'</div></td><td>'+esc(p.vendor)+'<div class="muted">'+esc(p.terms)+'</div></td>'
         +'<td>'+esc(p.qno)+'</td><td class="muted" style="max-width:280px">'+items+'</td><td class="num">'+money(p.total)+'</td>'
         +'<td>'+(p.received?'<span class="pill p-done">Received</span>':fmtD(p.delivery))+'</td>'
-        +'<td><div class="acts">'+(p.received?'':'<button class="btn small ghost" data-a="rec" data-id="'+p.id+'">Mark received</button>')+'<button class="btn small ghost" type="button" data-edit="p:'+p.id+'">Edit</button></div></td></tr>';
+        +'<td><div class="acts">'+(p.received?'':'<button class="btn small ghost" data-a="rec" data-id="'+p.id+'">Mark received</button>')+'<button class="btn small ghost" type="button" data-edit="p:'+p.id+'">Edit</button><button class="btn small ghost" type="button" data-x="print:'+p.id+'">Print</button><button class="btn small ghost" type="button" data-x="wa:'+p.id+'">WhatsApp</button></div></td></tr>';
     }).join("");
     tagRows("prows",list.map(function(p){return "p:"+p.id}));$("pempty").hidden=list.length>0;$("pc").textContent=list.length+" of "+S.p.length+" shown";
   }
@@ -1003,6 +1017,67 @@ html.locked #login{display:flex;position:relative;min-height:100vh;align-items:c
     else if(a[0]==="p"&&(x=by(S.p)))openBuy(x.qid,x);
     else if(a[0]==="s"&&(x=by(S.d)))openD(x.pid,null,x);
     else if(a[0]==="rc"&&(x=by(S.r)))openR(x.pid,x.type,null,x);
+  });
+
+  /* Icons, added to any button by its label */
+  var IP={"Add quotation":"M12 5v14M5 12h14","Add item":"M12 5v14M5 12h14",Edit:"M4 20h4L19 9l-4-4L4 16zM14 6l4 4",Delete:"M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13",
+    Purchase:"M3 4h2l2 11h11l2-8H6M9 20h.01M17 20h.01",View:"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 .01 0",Print:"M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z",
+    WhatsApp:"M4 20l1.5-4.5A8 8 0 1 1 9 19z",Export:"M12 3v12m-5-5 5 5 5-5M4 21h16",Dispatch:"M2 6h11v10H2zM13 10h5l3 3v3h-8M6 19h.01M17 19h.01",
+    Receive:"M12 3v10m-4-4 4 4 4-4M4 14v6h16v-6",Deliver:"M3 11l18-8-8 18-2-8z",Save:"M5 12l5 5 9-10",Mark:"M5 12l5 5 9-10",Notifications:"M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4",
+    "Log out":"M10 4H4v16h6M15 8l4 4-4 4M19 12H9",Quotations:"M6 3h9l4 4v14H6zM9 12h7M9 16h7","Purchase orders":"M3 4h2l2 11h11l2-8H6M9 20h.01M17 20h.01",
+    "Follow-up":"M12 3a9 9 0 1 0 .01 0M12 7v5l3 2","Take photo":"M3 8h4l2-3h6l2 3h4v12H3zM12 10a4 4 0 1 0 .01 0","Upload":"M12 16V4m-5 5 5-5 5 5M4 20h16"};
+  IP["Receive & deliver"]=IP.Receive;
+  var KEYS=Object.keys(IP).sort(function(a,b){return b.length-a.length});
+  function icon(k){return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+IP[k]+'"/></svg>'}
+  function paint(){document.querySelectorAll(".btn,.tab").forEach(function(b){if(b.querySelector("svg"))return;var t=b.textContent.trim(),k=KEYS.find(function(k){return t.indexOf(k)===0});if(k)b.insertAdjacentHTML("afterbegin",icon(k))})}
+  new MutationObserver(paint).observe(document.body,{childList:true,subtree:true});
+
+  /* Live pipeline: what is waiting at each step */
+  var flow=document.createElement("div"),tabs=document.querySelector(".tabs");flow.className="flow";tabs.parentNode.insertBefore(flow,tabs);
+  function drawFlow(){
+    var toBuy=0,fol=0,disp=0,rec=0,del=0;
+    S.q.forEach(function(q){if(stats(q).st!=="done")toBuy++});
+    fRows().forEach(function(r){var i=r.l.iid,q=r.l.qty,rc=recQty(r.p.id,i,"receive"),dl=recQty(r.p.id,i,"deliver");
+      if(r.f.next&&r.f.next<=today()&&r.f.stage!=="ready")fol++;if(shipQty(r.p.id,i)<q&&STG.indexOf(r.f.stage)<2)disp++;if(rc<q)rec++;if(rc>dl)del++});
+    flow.innerHTML=[["q","Quotations","To purchase",toBuy],["f","Follow-up","Follow-up due",fol],["d","Dispatch","To dispatch",disp],["r","Receive","To receive",rec],["r","Deliver","To deliver",del]]
+      .map(function(x){return '<button type="button" data-tab="'+x[0]+'" class="'+(x[3]?"hot":"")+'"><b>'+x[3]+'</b><span>'+icon(x[1])+x[2]+'</span></button>'}).join("");
+  }
+  flow.onclick=function(e){var b=e.target.closest("button");if(b)tab(b.dataset.tab)};
+  var baseRender=render;render=function(){baseRender();drawFlow()};
+
+  /* Toast after a successful save */
+  function toast(m){var t=document.createElement("div");t.id="toast";t.setAttribute("role","status");t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},2200)}
+  [["q","dq","Quotation saved"],["p","dp","Purchase order saved"],["f","df","Follow-up saved"],["dd","dd","Dispatch saved"],["r","dr","Record saved"]].forEach(function(x){
+    var b=$(x[0]+"-save"),old=b.onclick;b.onclick=function(){old.call(b);if(!$(x[1]).open)toast(x[2])}});
+
+  /* Export the open page to Excel (CSV) */
+  var ex=document.createElement("button");ex.type="button";ex.className="btn ghost";ex.textContent="Export to Excel";$("bell").parentNode.insertBefore(ex,$("bell"));
+  ex.onclick=function(){
+    var out=[];
+    document.querySelectorAll("#v-q,#v-p,#v-f,#v-d,#v-r").forEach(function(v){if(v.hidden)return;v.querySelectorAll("table").forEach(function(tb){
+      Array.prototype.forEach.call(tb.rows,function(tr){out.push(Array.prototype.slice.call(tr.cells,0,-1).map(function(c){var t=c.innerText.replace(/\s+/g," ").trim();if(/^[=+\-@]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'}).join(","))});out.push("")})});
+    var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+out.join("\r\n")],{type:"text/csv"}));a.download="purchase-"+today()+".csv";a.click();toast("Excel file downloaded");
+  };
+
+  /* Print a PO, or send it to the vendor on WhatsApp */
+  document.addEventListener("click",function(e){
+    var b=e.target.closest("button[data-x]");if(!b||b.closest("#r-ph"))return;var a=b.dataset.x.split(":"),p=poOf(+a[1]);if(!p)return;
+    if(a[0]==="wa"){
+      var n=(p.contact||"").replace(/\D/g,"");if(n.length===10)n="91"+n;
+      var m="Purchase order "+p.no+" ("+fmtD(p.date)+")\n"+p.lines.map(function(l){return "- "+l.desc+": "+l.qty+" "+l.unit+" @ "+money(l.rate)}).join("\n")+"\nTotal: "+money(p.total)+(p.delivery?"\nDelivery by "+fmtD(p.delivery):"");
+      window.open("https://wa.me/"+(n.length>10?n:"")+"?text="+encodeURIComponent(m),"_blank");return}
+    var w=window.open("","_blank");if(!w){toast("Allow pop-ups to print");return}
+    w.document.write('<title>'+esc(p.no)+'</title><style>body{font-family:sans-serif;padding:24px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #999;padding:6px;text-align:left}</style><h1>Purchase order '+esc(p.no)+'</h1><p>Vendor: <b>'+esc(p.vendor)+'</b> '+esc(p.contact||"")+'<br>Date: '+fmtD(p.date)+'<br>Delivery: '+fmtD(p.delivery)+'<br>Payment: '+esc(p.terms)+'</p><table><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>'
+      +p.lines.map(function(l){return '<tr><td>'+esc(l.desc)+'</td><td>'+l.qty+' '+esc(l.unit)+'</td><td>'+money(l.rate)+'</td><td>'+money(l.qty*l.rate)+'</td></tr>'}).join("")
+      +'</table><p>Subtotal: '+money(p.sub)+'<br>GST '+p.gstPct+'%: '+money(p.sub*p.gstPct/100)+'<br>Freight: '+money(p.freight)+'<br><b>Total: '+money(p.total)+'</b></p><p>'+esc(p.remarks||"")+'</p><p style="margin-top:60px">Authorised signature</p>');
+    w.document.close();w.focus();w.print();
+  });
+
+  /* Shortcuts: / to search, N for a new quotation */
+  document.addEventListener("keydown",function(e){
+    if(document.documentElement.classList.contains("locked")||document.querySelector("dialog[open]")||e.ctrlKey||e.metaKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+    if(e.key==="/"){var i=Array.prototype.find.call(document.querySelectorAll("input[type=search]"),function(x){return x.offsetParent});if(i){e.preventDefault();i.focus()}}
+    else if(e.key==="n"){e.preventDefault();$("newq").click()}
   });
 
   /* Login: checked by Apps Script against the Doer List sheet */
